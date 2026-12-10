@@ -1935,15 +1935,15 @@
   "seed": "ddp-eu-L484-score-c0",
   "objective": {
    "type": "score",
-   "min": 33,
-   "gold": 43
+   "min": 32,
+   "gold": 38
   },
   "hand": "4♠ 9♠ J♠ K♠ 6♥ 9♥ A♥ 7♦ 9♦ A♦ 7♣ Q♣ K♣",
   "ceiling": 50,
   "aim": 0.1,
-  "measuredClear": 0.096,
-  "measuredGold": 0.02,
-  "trials": 250,
+  "measuredClear": 0.11,
+  "measuredGold": 0.045,
+  "trials": 600,
   "inBand": true
  },
  {
@@ -1951,21 +1951,21 @@
   "country": 9,
   "table": 6,
   "type": "Mission",
-  "kind": "trickCount",
+  "kind": "score",
   "forcePassDir": "left",
   "hands": 1,
   "seed": "ddp-eu-L486-tricks-c0",
   "objective": {
-   "type": "trickCount",
-   "minTricks": 8,
-   "goldTricks": 9
+   "type": "score",
+   "min": 19,
+   "gold": 30
   },
   "hand": "5♠ 4♥ J♥ K♥ 2♦ 5♦ 2♣ 3♣ 4♣ 7♣ 8♣ J♣ K♣",
   "ceiling": 9,
   "aim": 0.1,
-  "measuredClear": 0.084,
-  "measuredGold": 0.012,
-  "trials": 250,
+  "measuredClear": 0.105,
+  "measuredGold": 0.053,
+  "trials": 600,
   "inBand": true
  },
  {

@@ -3243,11 +3243,33 @@ const CAMPAIGN_CHAPTER_ROSTER = {
   39: { regulars: chapter39Companions, bossSeat: 2 },
   40: { regulars: chapter40Companions, bossSeat: 2 },
 };
+// Levels whose own story text says exactly who is at the PLAYER's table, where the chapter's rotation would seat someone else. A level listed here
+// uses these three ids instead of the roster's (a boss still replaces the roster's boss seat afterwards). Mirrored in index.html (the level popup).
+// - 189: the Chamberlain takes the empty fourth seat (the table already held the player and two of the seven).
+// - 272 / 277 (Clubs): "The PLAYER sits with THE SCHOLAR and THE JESTER against one House regular" / "THE CLOSER sits opposite THE JESTER".
+// - 304 / 305 / 393 / 394 (Diamonds): the narration puts one named member beside the player.
+// - 310-370 (Diamonds bosses): the boss intro names the two members at the table; the rotation gave Closer + Sharp at every one of them.
+const CAMPAIGN_SEAT_OVERRIDES = {
+  189: ['the_optimist', 'the_jester', 'the_chamberlain'],
+  272: ['the_scholar', 'the_jester', 'council1'],
+  277: ['the_closer', 'the_jester', 'council1'],
+  304: ['the_scholar', 'diamond_regular3', 'diamond_regular1'],
+  305: ['the_wildcard', 'diamond_regular1', 'diamond_regular2'],
+  310: ['the_sharp', 'the_scholar', 'the_assessor'],
+  320: ['the_wildcard', 'the_closer', 'exchange_broker'],
+  330: ['the_scholar', 'the_charmer', 'the_doubter'],
+  340: ['the_optimist', 'the_sharp', 'the_divider'],
+  350: ['the_jester', 'the_charmer', 'the_rival'],
+  360: ['the_wildcard', 'the_optimist', 'the_collector'],
+  370: ['the_closer', 'the_scholar', 'the_judge'],
+  393: ['the_charmer', 'diamond_champion', 'diamond_champion'],
+  394: ['the_closer', 'diamond_champion', 'diamond_champion'],
+};
 // The three AI seats (1..3) for a level, boss substitution applied.
 function campaignSeatCharacters(level) {
   const chapter = level.chapter;   // (World Tour chapters 41-50 are in WT_CHAPTERS, not CAMPAIGN_CHAPTERS, so this is not looked up there)
   const roster = CAMPAIGN_CHAPTER_ROSTER[chapter] || CAMPAIGN_CHAPTER_ROSTER[1];
-  const ids = (typeof roster.regulars === 'function' ? roster.regulars(level.id) : roster.regulars).slice();
+  const ids = (CAMPAIGN_SEAT_OVERRIDES[level.id] || (typeof roster.regulars === 'function' ? roster.regulars(level.id) : roster.regulars)).slice();
   if (level.type === 'BOSS' && level.bossId) ids[roster.bossSeat] = level.bossId;
   return ids;
 }

@@ -11601,13 +11601,30 @@ const CAMP_PASS_DIR_TEXT={left:'Pass 2 cards left',right:'Pass 2 cards right',ac
 // matches the screenplay's own "one opponent leaves, the boss takes
 // that seat" staging. Falls back to Chapter 1's roster if a level's
 // chapter isn't in the table yet (shouldn't happen, but degrades to
+// Mirrors server.js's CAMPAIGN_SEAT_OVERRIDES: levels whose story text names who sits at the table (see the server for why). Keep the two in step.
+const CAMPAIGN_SEAT_OVERRIDES={
+  189:['the_optimist','the_jester','the_chamberlain'],
+  272:['the_scholar','the_jester','council1'],
+  277:['the_closer','the_jester','council1'],
+  304:['the_scholar','diamond_regular3','diamond_regular1'],
+  305:['the_wildcard','diamond_regular1','diamond_regular2'],
+  310:['the_sharp','the_scholar','the_assessor'],
+  320:['the_wildcard','the_closer','exchange_broker'],
+  330:['the_scholar','the_charmer','the_doubter'],
+  340:['the_optimist','the_sharp','the_divider'],
+  350:['the_jester','the_charmer','the_rival'],
+  360:['the_wildcard','the_optimist','the_collector'],
+  370:['the_closer','the_scholar','the_judge'],
+  393:['the_charmer','diamond_champion','diamond_champion'],
+  394:['the_closer','diamond_champion','diamond_champion'],
+};
 // something sensible rather than an empty popup).
 function campaignOpponentsHTML(level){
   let ids;
   if(level&&level.seats) ids=level.seats.slice();          // World Tour: the server sends who sits at the table
   else{
     const roster=CAMPAIGN_CHAPTER_ROSTER[level&&level.chapter]||CAMPAIGN_CHAPTER_ROSTER[1];
-    ids=(typeof roster.regulars==='function'?roster.regulars(level&&level.id):roster.regulars).slice();
+    ids=((level&&CAMPAIGN_SEAT_OVERRIDES[level.id])||(typeof roster.regulars==='function'?roster.regulars(level&&level.id):roster.regulars)).slice();
     if(level&&level.type==='BOSS'&&level.bossId) ids[roster.bossSeat]=level.bossId;
   }
   return ids.map(id=>{

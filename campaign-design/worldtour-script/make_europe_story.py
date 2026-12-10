@@ -165,6 +165,39 @@ def convert(bid, cues, spec):
     return out
 
 
+# Text corrections applied to the finished cues (script lines that disagree with what the game really seats).
+# A Keeper's Table is a FOUR-seat table: the player, the champion and the country's two Great Eight members (WT_COUNTRIES in
+# make_server_block.py). The script's "<three names> vs CHAMPION + TWO LOCAL PLAYERS" put six people at it; the locals sit at tables
+# 1-9 only. Each entry is (old text, new text); the old text is replaced wherever it occurs inside a ["u"] / ["b"] cue.
+FIXES = [
+    ("PLAYER + CLOSER + OPTIMIST vs SPANISH CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + OPTIMIST vs SPANISH CHAMPION"),
+    ("PLAYER + CLOSER + SHARP vs PORTUGUESE CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + SHARP vs PORTUGUESE CHAMPION"),
+    ("Player, Closer and Charmer face the Dutch Champion and two local players.", "Player, Closer and Charmer face the Dutch Champion."),
+    ("PLAYER + CLOSER + WILDCARD vs BELGIAN CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + WILDCARD vs BELGIAN CHAMPION"),
+    ("PLAYER + CLOSER + SCHOLAR vs GERMAN CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + SCHOLAR vs GERMAN CHAMPION"),
+    ("PLAYER + CLOSER + JESTER vs POLISH CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + JESTER vs POLISH CHAMPION"),
+    # Denmark's seats are Sharp (lead) and Scholar (second member); the script's "CLOSER + TWO GREAT EIGHT ALLIES" was five on one side.
+    ("PLAYER + CLOSER + TWO GREAT EIGHT ALLIES vs DANISH CHAMPION + TWO LOCAL PLAYERS", "PLAYER + SHARP + SCHOLAR vs DANISH CHAMPION"),
+    # Paris: the script seats Closer and Charmer (the server roster now matches: FR = Closer + Charmer).
+    ("PLAYER + CLOSER + CHARMER vs FRENCH CHAMPION + TWO LOCAL PLAYERS", "PLAYER + CLOSER + CHARMER vs FRENCH CHAMPION"),
+]
+
+
+def apply_fixes(node):
+    n = 0
+    if isinstance(node, list):
+        if node and node[0] in ('u', 'b') and len(node) > 1 and isinstance(node[1], str):
+            for old, new in FIXES:
+                if old in node[1]:
+                    node[1] = node[1].replace(old, new); n += 1
+        for x in node:
+            n += apply_fixes(x)
+    elif isinstance(node, dict):
+        for x in node.values():
+            n += apply_fixes(x)
+    return n
+
+
 def build():
     d = json.load(io.open(SRC, encoding='utf-8'))
     ovr = json.load(io.open(OVR, encoding='utf-8')) if os.path.exists(OVR) else {}
@@ -182,6 +215,7 @@ def build():
             else: e['after'][rest] = conv
     build.missing = missing
     story.setdefault('world', {})['first'] = FIRST_WORLD
+    build.fixed = apply_fixes(story)
     return story
 
 

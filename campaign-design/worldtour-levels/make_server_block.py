@@ -26,7 +26,7 @@ COUNTRIES = [
     ('DE', 'German', 'Berlin', 'the_scholar', 'the_closer'),
     ('PL', 'Polish', 'Warsaw', 'the_jester', 'the_closer'),
     ('DK', 'Danish', 'Copenhagen', 'the_sharp', 'the_scholar'),     # group chapters: two of the group
-    ('FR', 'French', 'Paris', 'the_closer', 'the_wildcard'),
+    ('FR', 'French', 'Paris', 'the_closer', 'the_charmer'),  # the script seats Closer and Charmer at Paris's Keeper's Table
     # ASIA (tables 501-600). Lead = the Great Eight member the script focuses on in that country; mate = my choice for the second member at the Keeper's
     # Table (the script says "selected members of the Eight"). Jakarta (PLAYER), Taipei (full group) and Shanghai (PLAYER / SCHOLAR / GROUP) have no single lead.
     ('SAU', 'Saudi', 'Riyadh', 'the_closer', 'the_sharp'),

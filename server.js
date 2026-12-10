@@ -5537,7 +5537,7 @@ const WT_COUNTRIES = [
   ['DE', 'German', 'Berlin', 'the_scholar', 'the_closer'],
   ['PL', 'Polish', 'Warsaw', 'the_jester', 'the_closer'],
   ['DK', 'Danish', 'Copenhagen', 'the_sharp', 'the_scholar'],
-  ['FR', 'French', 'Paris', 'the_closer', 'the_wildcard'],
+  ['FR', 'French', 'Paris', 'the_closer', 'the_charmer'],
   ['SAU', 'Saudi', 'Riyadh', 'the_closer', 'the_sharp'],
   ['IND', 'Indian', 'Mumbai', 'the_optimist', 'the_closer'],
   ['THA', 'Thai', 'Bangkok', 'the_charmer', 'the_closer'],

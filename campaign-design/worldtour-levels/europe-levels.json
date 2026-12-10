@@ -668,8 +668,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 3,
-   "minMargin": 76,
-   "goldMargin": 76,
+   "minMargin": 34,
+   "goldMargin": 34,
    "goldFirst": true
   },
   "handList": [
@@ -684,9 +684,9 @@
   ],
   "ceiling": null,
   "aim": 0.132,
-  "measuredClear": 0.1,
-  "measuredGold": 0.03,
-  "trials": 100,
+  "measuredClear": 0.028,
+  "measuredGold": 0.005,
+  "trials": 216,
   "inBand": true
  },
  {
@@ -2101,14 +2101,14 @@
   "objective": {
    "type": "score",
    "min": 7,
-   "gold": 19
+   "gold": 11
   },
   "hand": "2♠ 3♠ 7♠ J♠ Q♠ K♠ 2♥ 4♥ J♥ 9♦ 10♦ J♦ 5♣",
   "ceiling": 27,
   "aim": 0.1,
-  "measuredClear": 0.088,
-  "measuredGold": 0.016,
-  "trials": 250,
+  "measuredClear": 0.14,
+  "measuredGold": 0.057,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -2144,14 +2144,14 @@
   "objective": {
    "type": "score",
    "min": 11,
-   "gold": 22
+   "gold": 18
   },
   "hand": "2♠ 5♠ 6♠ 8♠ J♠ 5♥ Q♥ 5♦ 9♦ J♦ 5♣ 8♣ Q♣",
   "ceiling": 30,
   "aim": 0.1,
-  "measuredClear": 0.088,
-  "measuredGold": 0.008,
-  "trials": 250,
+  "measuredClear": 0.083,
+  "measuredGold": 0.033,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -2165,15 +2165,15 @@
   "seed": "ddp-eu-L497-score-a1c0",
   "objective": {
    "type": "score",
-   "min": 18,
-   "gold": 25
+   "min": 12,
+   "gold": 18
   },
   "hand": "4♠ 7♠ K♠ 9♥ A♥ 3♦ 4♦ Q♦ K♦ 4♣ 6♣ 7♣ 10♣",
   "ceiling": 29,
   "aim": 0.1,
-  "measuredClear": 0.096,
-  "measuredGold": 0.008,
-  "trials": 250,
+  "measuredClear": 0.143,
+  "measuredGold": 0.037,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -2230,15 +2230,15 @@
   "seed": "ddp-eu-L448-score-a1c0",
   "objective": {
    "type": "score",
-   "min": 49,
-   "gold": 53
+   "min": 35,
+   "gold": 41
   },
   "hand": "4♠ 5♥ 10♥ J♥ K♥ Q♦ A♦ 3♣ 5♣ 6♣ J♣ Q♣ A♣",
   "ceiling": 55,
   "aim": 0.1,
-  "measuredClear": 0.088,
-  "measuredGold": 0.02,
-  "trials": 250,
+  "measuredClear": 0.117,
+  "measuredGold": 0.047,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -2253,14 +2253,14 @@
   "objective": {
    "type": "score",
    "min": 10,
-   "gold": 22
+   "gold": 16
   },
   "hand": "9♠ Q♠ 3♥ 5♥ 8♥ 4♦ 5♦ 10♦ J♦ 5♣ 8♣ 10♣ J♣",
   "ceiling": 30,
   "aim": 0.1,
-  "measuredClear": 0.112,
-  "measuredGold": 0.016,
-  "trials": 250,
+  "measuredClear": 0.12,
+  "measuredGold": 0.06,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -2275,8 +2275,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 2,
-   "minMargin": 53,
-   "goldMargin": 53,
+   "minMargin": 12,
+   "goldMargin": 30,
    "goldFirst": true
   },
   "handList": [
@@ -2291,9 +2291,9 @@
   ],
   "ceiling": null,
   "aim": 0.1,
-  "measuredClear": 0.1,
-  "measuredGold": 0.03,
-  "trials": 100,
+  "measuredClear": 0.13,
+  "measuredGold": 0.014,
+  "trials": 216,
   "inBand": true
  }
 ]

@@ -504,6 +504,9 @@ async function ensureSchema() {
       PRIMARY KEY (account_id, level_id)
     );
   `);
+  // The table's own "mission figure", for objectives that are not about the score: the champion's winning margin at a
+  // Keeper's Table (beatChampion), tricks won (trickCount). NULL for every other level, which keep showing best_score.
+  await pool.query(`ALTER TABLE campaign_level_results ADD COLUMN IF NOT EXISTS best_metric INTEGER`);
 
   // ── One-time migrations ──────────────────────────────────────
   // Runs LAST and in its own try/catch on purpose: a failure here must never
@@ -1728,7 +1731,7 @@ async function getCampaignState(accountId, maxAttempts, refillMs) {
   );
   const p = prows[0];
   const { rows: results } = await pool.query(
-    `SELECT level_id, best_score, cleared, gold, times_played
+    `SELECT level_id, best_score, best_metric, cleared, gold, times_played
      FROM campaign_level_results WHERE account_id = $1`,
     [accountId]
   );
@@ -1743,7 +1746,7 @@ async function getCampaignState(accountId, maxAttempts, refillMs) {
     },
     storyCuesSeen: p.story_cues_seen ? p.story_cues_seen.split(',').filter(Boolean) : [],
     results: results.map(r => ({
-      levelId: r.level_id, bestScore: r.best_score, cleared: r.cleared, gold: r.gold, timesPlayed: r.times_played,
+      levelId: r.level_id, bestScore: r.best_score, bestMetric: r.best_metric, cleared: r.cleared, gold: r.gold, timesPlayed: r.times_played,
     })),
   };
 }
@@ -1924,18 +1927,20 @@ async function ackDailyRewards(accountId, dates) {
 // the CALLER guards with an in-memory one-shot flag before ever invoking
 // this (see submitCampaignLevelResult in server.js), same as every other
 // trackStat-wrapped write in this codebase.
-async function upsertCampaignLevelResult(accountId, levelId, score, cleared, gold) {
+// `metric` is the level's own mission figure (margin / tricks won) or null; GREATEST ignores a NULL on either side.
+async function upsertCampaignLevelResult(accountId, levelId, score, cleared, gold, metric) {
   const { rows } = await pool.query(
-    `INSERT INTO campaign_level_results (account_id, level_id, best_score, cleared, gold, times_played)
-     VALUES ($1, $2, $3, $4, $5, 1)
+    `INSERT INTO campaign_level_results (account_id, level_id, best_score, cleared, gold, times_played, best_metric)
+     VALUES ($1, $2, $3, $4, $5, 1, $6::int)
      ON CONFLICT (account_id, level_id) DO UPDATE SET
        best_score = GREATEST(campaign_level_results.best_score, $3),
+       best_metric = GREATEST(campaign_level_results.best_metric, $6::int),
        cleared = campaign_level_results.cleared OR $4,
        gold = campaign_level_results.gold OR $5,
        times_played = campaign_level_results.times_played + 1,
        updated_at = now()
      RETURNING cleared, gold, times_played`,
-    [accountId, levelId, score, !!cleared, !!gold]
+    [accountId, levelId, score, !!cleared, !!gold, metric == null ? null : Math.round(metric)]
   );
   return rows[0];
 }
@@ -2076,20 +2081,20 @@ async function getCampaignFriendsResults(accountId, levelId) {
   );
   if (!mine[0] || !mine[0].cleared) return { locked: true, rows: [] };
   const { rows } = await pool.query(
-    `SELECT a.id, a.nickname, a.avatar, r.best_score, r.cleared, r.gold
+    `SELECT a.id, a.nickname, a.avatar, r.best_score, r.best_metric, r.cleared, r.gold
      FROM friendships f
      JOIN accounts a ON a.id = f.friend_id
      LEFT JOIN campaign_level_results r ON r.account_id = a.id AND r.level_id = $2
      WHERE f.account_id = $1
      ORDER BY r.cleared DESC NULLS LAST, r.gold DESC NULLS LAST,
-              r.best_score DESC NULLS LAST, a.nickname ASC`,
+              r.best_metric DESC NULLS LAST, r.best_score DESC NULLS LAST, a.nickname ASC`,
     [accountId, levelId]
   );
   return {
     locked: false,
     rows: rows.map(r => ({
       id: r.id, nickname: r.nickname, avatar: r.avatar,
-      played: r.best_score !== null, bestScore: r.best_score,
+      played: r.best_score !== null, bestScore: r.best_score, bestMetric: r.best_metric,
       cleared: !!r.cleared, gold: !!r.gold,
     })),
   };

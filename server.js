@@ -3243,6 +3243,7 @@ const CAMPAIGN_CHAPTER_ROSTER = {
   39: { regulars: chapter39Companions, bossSeat: 2 },
   40: { regulars: chapter40Companions, bossSeat: 2 },
 };
+// The three AI seats (1..3) for a level, boss substitution applied.
 // Levels whose own story text says exactly who is at the PLAYER's table, where the chapter's rotation would seat someone else. A level listed here
 // uses these three ids instead of the roster's (a boss still replaces the roster's boss seat afterwards). Mirrored in index.html (the level popup).
 // - 189: the Chamberlain takes the empty fourth seat (the table already held the player and two of the seven).
@@ -3265,7 +3266,6 @@ const CAMPAIGN_SEAT_OVERRIDES = {
   393: ['the_charmer', 'diamond_champion', 'diamond_champion'],
   394: ['the_closer', 'diamond_champion', 'diamond_champion'],
 };
-// The three AI seats (1..3) for a level, boss substitution applied.
 function campaignSeatCharacters(level) {
   const chapter = level.chapter;   // (World Tour chapters 41-50 are in WT_CHAPTERS, not CAMPAIGN_CHAPTERS, so this is not looked up there)
   const roster = CAMPAIGN_CHAPTER_ROSTER[chapter] || CAMPAIGN_CHAPTER_ROSTER[1];
@@ -5621,7 +5621,7 @@ const WT_EUROPE_DATA = [
   {"id":427,"k":"score","s":"ddp-eu-L448-score-c0","o":{"type":"score","min":15,"gold":18},"p":"keep","h":"8♠ A♠ 3♥ 4♥ 8♥ Q♥ 6♦ 7♦ 8♦ 2♣ 3♣ 5♣ A♣"},
   {"id":428,"k":"score","s":"ddp-eu-L445-score-a3c0","o":{"type":"score","min":16,"gold":24},"p":"left","h":"5♠ 6♠ 8♠ 10♠ J♠ 2♥ 10♥ Q♥ 4♦ 6♦ 10♦ A♦ 3♣"},
   {"id":429,"k":"score","s":"ddp-eu-L402-score-a1c0","o":{"type":"score","min":10,"gold":27},"p":"right","h":"3♠ 4♥ 8♥ 10♥ A♥ 3♦ 4♦ 5♦ 7♦ Q♦ A♦ 2♣ K♣"},
-  {"id":430,"k":"boss","s":"ddp-eu-L430-boss-a2c0","o":{"type":"beatChampion","championSeat":3,"minMargin":76,"goldMargin":76,"goldFirst":true},"hl":["2♠ 4♠ J♠ 3♥ 4♥ K♥ 5♦ 7♦ 8♦ K♦ 3♣ 10♣ Q♣","5♠ 9♠ J♠ K♠ 3♥ 7♥ 8♥ J♥ Q♥ 10♦ Q♦ 3♣ 7♣","7♠ 8♠ 5♥ 6♥ 8♥ J♥ Q♥ A♥ 9♦ 10♦ 3♣ 10♣ Q♣","3♠ 6♠ J♠ K♠ 8♥ K♥ A♥ 2♦ 3♦ 4♦ 8♦ Q♦ A♣","5♠ 6♠ K♠ 3♥ 5♥ 6♥ 9♥ 10♥ Q♥ A♦ 5♣ 10♣ Q♣","2♠ 5♠ 7♠ J♠ Q♠ 7♥ 10♥ Q♥ 5♦ 6♣ Q♣ K♣ A♣","3♠ 4♠ 6♠ 7♠ Q♥ 2♦ 8♦ Q♦ K♦ 8♣ 9♣ J♣ Q♣","6♠ 7♠ 10♠ Q♠ A♠ 5♥ 9♥ K♥ 9♦ K♦ A♦ 4♣ K♣"]},
+  {"id":430,"k":"boss","s":"ddp-eu-L430-boss-a2c0","o":{"type":"beatChampion","championSeat":3,"minMargin":34,"goldMargin":34,"goldFirst":true},"hl":["2♠ 4♠ J♠ 3♥ 4♥ K♥ 5♦ 7♦ 8♦ K♦ 3♣ 10♣ Q♣","5♠ 9♠ J♠ K♠ 3♥ 7♥ 8♥ J♥ Q♥ 10♦ Q♦ 3♣ 7♣","7♠ 8♠ 5♥ 6♥ 8♥ J♥ Q♥ A♥ 9♦ 10♦ 3♣ 10♣ Q♣","3♠ 6♠ J♠ K♠ 8♥ K♥ A♥ 2♦ 3♦ 4♦ 8♦ Q♦ A♣","5♠ 6♠ K♠ 3♥ 5♥ 6♥ 9♥ 10♥ Q♥ A♦ 5♣ 10♣ Q♣","2♠ 5♠ 7♠ J♠ Q♠ 7♥ 10♥ Q♥ 5♦ 6♣ Q♣ K♣ A♣","3♠ 4♠ 6♠ 7♠ Q♥ 2♦ 8♦ Q♦ K♦ 8♣ 9♣ J♣ Q♣","6♠ 7♠ 10♠ Q♠ A♠ 5♥ 9♥ K♥ 9♦ K♦ A♦ 4♣ K♣"]},
   {"id":431,"k":"score","s":"ddp-eu-L415-score-a2c0","o":{"type":"score","min":19,"gold":26},"p":"across","h":"3♠ 7♠ 10♠ 3♥ 6♥ 9♥ Q♥ 2♦ 4♦ 7♦ Q♦ 6♣ 10♣"},
   {"id":432,"k":"score","s":"ddp-eu-L464-score-a1c0","o":{"type":"score","min":4,"gold":10},"p":"keep","h":"3♠ 6♠ 9♠ 5♥ 10♥ J♥ A♥ 5♦ 9♦ J♦ 2♣ 8♣ J♣"},
   {"id":433,"k":"cleanHand","s":"ddp-eu-L433-cleanHand-a3c0","o":{"type":"cleanHand","goldScoreBar":10},"p":"left","h":"2♠ 3♠ 8♠ 10♠ Q♠ 7♥ 8♥ 6♦ 8♦ 2♣ 5♣ 8♣ J♣"},
@@ -5683,15 +5683,15 @@ const WT_EUROPE_DATA = [
   {"id":489,"k":"score","s":"ddp-eu-L452-score-c0","o":{"type":"score","min":25,"gold":33},"p":"keep","h":"3♠ J♠ Q♠ 3♥ 4♥ 6♥ 8♦ 9♦ K♦ A♦ 3♣ 5♣ 9♣"},
   {"id":490,"k":"boss","s":"ddp-eu-L490-boss-c0","o":{"type":"beatChampion","championSeat":3,"minMargin":5,"goldMargin":5,"goldFirst":true},"hl":["2♠ 10♠ 9♥ 3♦ 4♦ 7♦ 10♦ Q♦ 4♣ 6♣ 8♣ J♣ A♣","2♠ 3♠ 5♠ 7♠ K♠ 2♥ 10♥ J♥ 5♦ 9♦ 10♦ J♦ 10♣","4♠ 8♠ 8♥ A♥ 2♦ 8♦ 10♦ K♦ 5♣ 8♣ 9♣ J♣ A♣","2♠ 4♠ 7♠ Q♠ K♠ A♠ 5♥ 9♥ 8♦ 9♦ Q♦ 6♣ 10♣","4♠ 6♠ 9♠ 2♥ 3♥ 8♥ 9♥ Q♥ 5♦ 3♣ 4♣ K♣ A♣","6♠ 7♠ 8♠ 10♠ J♠ 7♥ 8♥ 5♦ J♦ A♦ 2♣ 4♣ 10♣","3♥ 6♥ 7♥ A♥ 2♦ 5♦ 8♦ 5♣ 6♣ 7♣ 9♣ 10♣ Q♣","3♠ 5♠ Q♠ 2♥ 3♥ 10♥ Q♥ 4♦ 10♦ Q♦ 2♣ 8♣ 10♣"]},
   {"id":491,"k":"score","s":"ddp-eu-L485-score-c0","o":{"type":"score","min":19,"gold":26},"p":"left","h":"4♠ 7♠ J♠ Q♠ 5♥ 6♥ 8♥ 6♦ 7♦ 8♦ 5♣ 9♣ Q♣"},
-  {"id":492,"k":"score","s":"ddp-eu-L414-score-c1","o":{"type":"score","min":7,"gold":19},"p":"right","h":"2♠ 3♠ 7♠ J♠ Q♠ K♠ 2♥ 4♥ J♥ 9♦ 10♦ J♦ 5♣"},
+  {"id":492,"k":"score","s":"ddp-eu-L414-score-c1","o":{"type":"score","min":7,"gold":11},"p":"right","h":"2♠ 3♠ 7♠ J♠ Q♠ K♠ 2♥ 4♥ J♥ 9♦ 10♦ J♦ 5♣"},
   {"id":493,"k":"cleanHand","s":"ddp-eu-L493-cleanHand-a5c27","o":{"type":"cleanHand","goldScoreBar":10},"p":"across","h":"2♠ 7♠ 8♠ 10♠ A♠ 5♥ 6♦ 9♦ Q♦ 2♣ 8♣ 10♣ J♣"},
-  {"id":494,"k":"score","s":"ddp-eu-L444-score-c1","o":{"type":"score","min":11,"gold":22},"p":"keep","h":"2♠ 5♠ 6♠ 8♠ J♠ 5♥ Q♥ 5♦ 9♦ J♦ 5♣ 8♣ Q♣"},
-  {"id":495,"k":"score","s":"ddp-eu-L497-score-a1c0","o":{"type":"score","min":18,"gold":25},"p":"left","h":"4♠ 7♠ K♠ 9♥ A♥ 3♦ 4♦ Q♦ K♦ 4♣ 6♣ 7♣ 10♣"},
+  {"id":494,"k":"score","s":"ddp-eu-L444-score-c1","o":{"type":"score","min":11,"gold":18},"p":"keep","h":"2♠ 5♠ 6♠ 8♠ J♠ 5♥ Q♥ 5♦ 9♦ J♦ 5♣ 8♣ Q♣"},
+  {"id":495,"k":"score","s":"ddp-eu-L497-score-a1c0","o":{"type":"score","min":12,"gold":18},"p":"left","h":"4♠ 7♠ K♠ 9♥ A♥ 3♦ 4♦ Q♦ K♦ 4♣ 6♣ 7♣ 10♣"},
   {"id":496,"k":"avoidQueen","s":"ddp-eu-L496-avoidQueen-a3c37","o":{"type":"avoidQueen","goldScoreBar":7},"p":"right","h":"K♠ J♥ Q♥ K♥ A♥ 2♦ 3♦ 5♦ A♦ 3♣ 7♣ 9♣ 10♣"},
   {"id":497,"k":"score","s":"ddp-eu-L495-score-a2c0","o":{"type":"score","min":1,"gold":9},"p":"across","h":"6♠ 9♠ 8♥ 10♥ J♥ K♥ 2♦ 4♦ 7♦ Q♦ 6♣ 10♣ K♣"},
-  {"id":498,"k":"score","s":"ddp-eu-L448-score-a1c0","o":{"type":"score","min":49,"gold":53},"p":"keep","h":"4♠ 5♥ 10♥ J♥ K♥ Q♦ A♦ 3♣ 5♣ 6♣ J♣ Q♣ A♣"},
-  {"id":499,"k":"score","s":"ddp-eu-L457-score-c1","o":{"type":"score","min":10,"gold":22},"p":"left","h":"9♠ Q♠ 3♥ 5♥ 8♥ 4♦ 5♦ 10♦ J♦ 5♣ 8♣ 10♣ J♣"},
-  {"id":500,"k":"boss","s":"ddp-eu-L500-boss-a1c0","o":{"type":"beatChampion","championSeat":2,"minMargin":53,"goldMargin":53,"goldFirst":true},"hl":["3♠ 4♠ 10♠ 2♥ 10♥ K♥ 5♦ 9♦ 10♦ 7♣ 8♣ 10♣ K♣","3♠ 6♠ 8♠ 4♥ 5♥ 6♥ 8♥ 9♥ K♥ 7♦ J♦ Q♣ K♣","2♠ 3♠ 5♠ 7♠ 10♠ K♠ 8♥ Q♥ 5♦ 8♦ Q♦ 2♣ 3♣","4♠ 5♠ 6♠ 8♠ J♠ 3♥ A♥ 3♦ 4♦ 9♦ 10♦ 3♣ 10♣","5♠ 7♠ J♠ Q♠ K♠ A♠ 3♥ 8♥ 9♥ 4♦ K♦ 2♣ Q♣","3♥ 4♥ 7♥ 9♥ 10♥ K♥ 5♦ 8♦ A♦ 5♣ 6♣ 8♣ 9♣","8♠ J♠ 3♥ 4♥ 8♥ 10♥ 3♦ 5♦ J♦ Q♦ K♦ 4♣ J♣","7♠ J♠ 9♥ J♥ A♥ 3♦ 7♦ 8♦ Q♦ 3♣ 8♣ 9♣ 10♣"]},
+  {"id":498,"k":"score","s":"ddp-eu-L448-score-a1c0","o":{"type":"score","min":35,"gold":41},"p":"keep","h":"4♠ 5♥ 10♥ J♥ K♥ Q♦ A♦ 3♣ 5♣ 6♣ J♣ Q♣ A♣"},
+  {"id":499,"k":"score","s":"ddp-eu-L457-score-c1","o":{"type":"score","min":10,"gold":16},"p":"left","h":"9♠ Q♠ 3♥ 5♥ 8♥ 4♦ 5♦ 10♦ J♦ 5♣ 8♣ 10♣ J♣"},
+  {"id":500,"k":"boss","s":"ddp-eu-L500-boss-a1c0","o":{"type":"beatChampion","championSeat":2,"minMargin":12,"goldMargin":30,"goldFirst":true},"hl":["3♠ 4♠ 10♠ 2♥ 10♥ K♥ 5♦ 9♦ 10♦ 7♣ 8♣ 10♣ K♣","3♠ 6♠ 8♠ 4♥ 5♥ 6♥ 8♥ 9♥ K♥ 7♦ J♦ Q♣ K♣","2♠ 3♠ 5♠ 7♠ 10♠ K♠ 8♥ Q♥ 5♦ 8♦ Q♦ 2♣ 3♣","4♠ 5♠ 6♠ 8♠ J♠ 3♥ A♥ 3♦ 4♦ 9♦ 10♦ 3♣ 10♣","5♠ 7♠ J♠ Q♠ K♠ A♠ 3♥ 8♥ 9♥ 4♦ K♦ 2♣ Q♣","3♥ 4♥ 7♥ 9♥ 10♥ K♥ 5♦ 8♦ A♦ 5♣ 6♣ 8♣ 9♣","8♠ J♠ 3♥ 4♥ 8♥ 10♥ 3♦ 5♦ J♦ Q♦ K♦ 4♣ J♣","7♠ J♠ 9♥ J♥ A♥ 3♦ 7♦ 8♦ Q♦ 3♣ 8♣ 9♣ 10♣"]},
   {"id":501,"k":"score","s":"ddp-eu-L424-score-c0","o":{"type":"score","min":40,"gold":45},"p":"keep","h":"4♠ 6♠ 9♠ Q♠ 2♥ 4♥ 6♥ 4♦ 10♦ K♦ 3♣ Q♣ K♣"},
   {"id":502,"k":"score","s":"ddp-eu-L429-score-c0","o":{"type":"score","min":10,"gold":15},"p":"left","h":"5♠ 7♠ 8♠ Q♠ 4♥ 5♥ 7♥ 10♥ 2♦ 6♦ 9♣ J♣ Q♣"},
   {"id":503,"k":"cleanHand","s":"ddp-eu-L503-cleanHand-a2c3","o":{"type":"cleanHand","goldScoreBar":20},"p":"right","h":"4♠ 7♠ 8♠ 6♥ Q♦ A♦ 3♣ 7♣ 8♣ 10♣ J♣ Q♣ A♣"},
@@ -11226,7 +11226,10 @@ function submitCampaignLevelResult(G) {
   const queensThisLevel = (G.ach && G.ach.queens[0]) || 0;
 
   trackStat(async () => {
-    await db.upsertCampaignLevelResult(p.accountId, level.id, p.score, cleared, gold);
+    // Keeper's Tables (beatChampion) and trick missions bank their own figure (margin / tricks won) next to the score,
+    // so the "best scores" list can show what the mission is actually about. Other objectives keep showing the score.
+    const missionMetric = (level.objective && (level.objective.type === 'beatChampion' || level.objective.type === 'trickCount')) ? metric : null;
+    await db.upsertCampaignLevelResult(p.accountId, level.id, p.score, cleared, gold, missionMetric);
     await db.recordCampaignHandStats(p.accountId, {
       moons: moonsThisLevel, queens: queensThisLevel, bestHand, worstHand,
     });
@@ -11280,7 +11283,7 @@ async function buildCampaignMapPayload(accountId) {
     })),
     // World Tour (tables 401+) results, for the Europe map: id -> { cleared, gold, bestScore }.
     wtResults: Object.fromEntries(state.results.filter(r => r.levelId > 400)
-      .map(r => [r.levelId, { cleared: !!r.cleared, gold: !!r.gold, bestScore: r.bestScore }])),
+      .map(r => [r.levelId, { cleared: !!r.cleared, gold: !!r.gold, bestScore: r.bestScore, bestMetric: r.bestMetric }])),
     // While the playtest flag is on, the pool is reported as unlimited
     // rather than faked to a full 15 — the client shows ∞ so it's always
     // obvious this is the temporary mode and not a real full bar.

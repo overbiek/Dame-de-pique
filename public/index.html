@@ -11601,6 +11601,7 @@ const CAMP_PASS_DIR_TEXT={left:'Pass 2 cards left',right:'Pass 2 cards right',ac
 // matches the screenplay's own "one opponent leaves, the boss takes
 // that seat" staging. Falls back to Chapter 1's roster if a level's
 // chapter isn't in the table yet (shouldn't happen, but degrades to
+// something sensible rather than an empty popup).
 // Mirrors server.js's CAMPAIGN_SEAT_OVERRIDES: levels whose story text names who sits at the table (see the server for why). Keep the two in step.
 const CAMPAIGN_SEAT_OVERRIDES={
   189:['the_optimist','the_jester','the_chamberlain'],
@@ -11618,7 +11619,6 @@ const CAMPAIGN_SEAT_OVERRIDES={
   393:['the_charmer','diamond_champion','diamond_champion'],
   394:['the_closer','diamond_champion','diamond_champion'],
 };
-// something sensible rather than an empty popup).
 function campaignOpponentsHTML(level){
   let ids;
   if(level&&level.seats) ids=level.seats.slice();          // World Tour: the server sends who sits at the table
@@ -11637,13 +11637,30 @@ function campaignOpponentsHTML(level){
 // +/- score are now shown TOGETHER — the score used to be suppressed
 // whenever a badge was showing, which hid exactly the number you'd want
 // to compare against.
-function campaignResultRowHTML(o){
+function campaignAnyLevel(id){
+  return (campaignData&&campaignData.levels||[]).find(l=>l.id===id)||(campaignData&&campaignData.wtLevels||[]).find(l=>l.id===id)||null;
+}
+// What a level's best-score figure is: the Keeper's Table's champion margin or a trick mission's tricks won, else the score.
+function campaignMetricKind(level){
+  const t=level&&level.objective&&level.objective.type;
+  return (t==='beatChampion'||t==='trickCount')?t:null;
+}
+function campaignMetricHTML(o,kind){
+  const m=o.bestMetric;
+  if(m==null) return '<span class="camp-mf-score">&mdash;</span>';
+  if(kind==='trickCount') return `<span class="camp-mf-score camp-mf-pos">${m} ${m===1?'trick':'tricks'}</span>`;
+  const cls=m>0?' camp-mf-pos':(m<0?' camp-mf-neg':'');
+  return `<span class="camp-mf-score${cls}" title="How far the champion finished behind the next-lowest player">${m>0?'+':''}${m} pts</span>`;
+}
+function campaignResultRowHTML(o,kind){
   const badge=!o.played?'<span class="camp-mf-badge camp-mf-notplayed">Not played</span>'
     :o.gold?'<span class="camp-mf-badge camp-mf-gold">&#9733; Gold</span>'
     :o.cleared?'<span class="camp-mf-badge camp-mf-cleared">&#10003; Cleared</span>'
     :'<span class="camp-mf-badge camp-mf-failed">Not cleared</span>';
   let score='<span class="camp-mf-score">&mdash;</span>';
-  if(o.played){
+  if(o.played&&kind){
+    score=campaignMetricHTML(o,kind);
+  }else if(o.played){
     const s=o.bestScore;
     const cls=s>0?' camp-mf-pos':(s<0?' camp-mf-neg':'');
     score=`<span class="camp-mf-score${cls}">${s>0?'+':''}${s}</span>`;
@@ -11660,13 +11677,14 @@ function campaignMyResultRowHTML(level){
   const r=level&&level.result;
   return campaignResultRowHTML({
     me:true, avatar:account&&account.avatar, nickname:(identity().name||'You'),
-    played:!!r, bestScore:r?r.bestScore:null, cleared:!!(r&&r.cleared), gold:!!(r&&r.gold),
-  });
+    played:!!r, bestScore:r?r.bestScore:null, bestMetric:r?r.bestMetric:null, cleared:!!(r&&r.cleared), gold:!!(r&&r.gold),
+  },campaignMetricKind(level));
 }
-function campaignFriendsRowsHTML(rows,locked){
+function campaignFriendsRowsHTML(rows,locked,level){
   if(locked) return '<div class="camp-modal-empty">Clear this table yourself to see how your friends did.</div>';
   if(!rows||!rows.length) return '<div class="camp-modal-empty">Add friends to see how they did here.</div>';
-  return rows.map(r=>campaignResultRowHTML(r)).join('');
+  const kind=campaignMetricKind(level);
+  return rows.map(r=>campaignResultRowHTML(r,kind)).join('');
 }
 function campaignOpenLevelModal(levelId){
   // World Tour tables (401+) come in campaignData.wtLevels and use the very same popup
@@ -11687,7 +11705,7 @@ function campaignOpenLevelModal(levelId){
   // reply below still overwrites this once it lands, since it's the
   // authoritative check (see getCampaignFriendsResults' own note).
   const clearedLocally=!!(level.result&&level.result.cleared);
-  $('camp-modal-friends').innerHTML=clearedLocally?'<div class="camp-modal-empty">Loading…</div>':campaignFriendsRowsHTML([],true);
+  $('camp-modal-friends').innerHTML=clearedLocally?'<div class="camp-modal-empty">Loading…</div>':campaignFriendsRowsHTML([],true,level);
   $('camp-modal-play').textContent=clearedLocally?'Play Again':'Play';
   $('camp-level-modal').classList.add('show');
   socket.emit('getCampaignLevelFriends',{accountToken:accountToken||'',levelId});
@@ -11698,7 +11716,8 @@ function campaignCloseLevelModal(){
 }
 socket.on('campaignLevelFriendsOk',d=>{
   if(campaignModalLevelId!==d.levelId) return; // stale reply for a since-closed/changed popup
-  $('camp-modal-friends').innerHTML=campaignFriendsRowsHTML(d.rows,d.locked);
+  const lv=(campaignData&&campaignData.levels||[]).find(l=>l.id===d.levelId)||(campaignData&&campaignData.wtLevels||[]).find(l=>l.id===d.levelId);
+  $('camp-modal-friends').innerHTML=campaignFriendsRowsHTML(d.rows,d.locked,lv);
 });
 function campaignModalPlay(){
   const levelId=campaignModalLevelId;
@@ -11798,13 +11817,15 @@ function renderCampaignResult(){
   let h='<div class="empty-state" style="padding-top:14px">';
   h+=d.gold?`<div class="empty-icon" style="opacity:1;font-size:inherit">${campaignCrestHTML(d.levelId)}</div>`:`<div class="empty-icon">${d.cleared?'✓':'↻'}</div>`;
   h+=`<h3>Table ${campaignTableLabel(d.levelId)}${isBoss?' — Boss Cleared':''} ${d.gold?'— Gold':d.cleared?'— Cleared':'— Not this time'}</h3>`;
-  h+=`<p>Score <span class="cb-figure" id="camp-result-score">0</span>`
+  const metricKind=campaignMetricKind(campaignAnyLevel(d.levelId));
+  const showMetric=metricKind&&typeof d.metric==='number';
+  h+=`<p>${showMetric?(metricKind==='trickCount'?'Tricks won':'Champion finished last by'):'Score'} <span class="cb-figure" id="camp-result-score">0</span>`
     +(d.creditsAwarded?` &middot; +<span class="cb-figure" id="camp-result-credits">0</span> credits`:'')+'</p>';
   if(d.guest) h+='<p>Log in to keep your progress and earn credits.</p>';
   h+='</div>';
   el.innerHTML=h;
   el.style.display='block';
-  animateNumber($('camp-result-score'),0,d.score,650);
+  animateNumber($('camp-result-score'),0,showMetric?d.metric:d.score,650);
   if(d.creditsAwarded) animateNumber($('camp-result-credits'),0,d.creditsAwarded,650);
 
   const queue=d.cleared?['postClear']:['postFail'];

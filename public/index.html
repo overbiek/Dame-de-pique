@@ -6004,6 +6004,11 @@ html.landscape-mode #s-campaign .camp-bg{position:fixed}
 @media (prefers-reduced-motion:reduce){
   .camp-modal-card,.camp-modal-scrim.show .camp-modal-card{transition:opacity .16s ease;transform:none}
 }
+/* Short phone screens: the level popup may use nearly the whole height, so it doesn't have to scroll. */
+@media (max-height:400px){
+  #camp-level-modal{padding-top:8px;padding-bottom:8px}
+  #camp-level-modal .camp-modal-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+}
 .camp-modal-close{
   position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;
   background:rgba(var(--ddp-scrim-rgb),.4);border:1px solid rgba(var(--ddp-brass-rgb),.3);
@@ -11699,7 +11704,10 @@ function campaignOpenLevelModal(levelId){
   const obj=campaignObjectiveParts(level);
   $('camp-modal-goal-main').innerHTML=obj.main;
   $('camp-modal-goal-gold').innerHTML=obj.gold;
-  $('camp-modal-goal-dir').textContent=obj.dir;
+  // Keeper's Tables drop the pass-cycle line under the gold bar: that popup is the tallest one and has to fit a phone without scrolling.
+  const keeper=level.type==='BOSS'&&levelId>400;
+  $('camp-modal-goal-dir').textContent=keeper?'':obj.dir;
+  $('camp-modal-goal-dir').style.display=keeper?'none':'';
   $('camp-modal-opponents').innerHTML=campaignOpponentsHTML(level);
   $('camp-modal-you').innerHTML=campaignMyResultRowHTML(level);
   // Instant local gate using campaignData's own result — avoids a

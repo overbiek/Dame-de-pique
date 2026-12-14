@@ -897,8 +897,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 2,
-   "minMargin": 13,
-   "goldMargin": 13,
+   "minMargin": 5,
+   "goldMargin": 5,
    "goldFirst": true
   },
   "handList": [
@@ -1127,8 +1127,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 1,
-   "minMargin": 57,
-   "goldMargin": 57,
+   "minMargin": 7,
+   "goldMargin": 7,
    "goldFirst": true
   },
   "handList": [
@@ -1143,9 +1143,9 @@
   ],
   "ceiling": null,
   "aim": 0.119,
-  "measuredClear": 0.09,
+  "measuredClear": 0.043,
   "measuredGold": 0.05,
-  "trials": 100,
+  "trials": 300,
   "inBand": true
  },
  {
@@ -1357,8 +1357,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 3,
-   "minMargin": 126,
-   "goldMargin": 141,
+   "minMargin": 90,
+   "goldMargin": 90,
    "goldFirst": true
   },
   "handList": [
@@ -1373,9 +1373,9 @@
   ],
   "ceiling": null,
   "aim": 0.113,
-  "measuredClear": 0.1,
+  "measuredClear": 0.043,
   "measuredGold": 0.01,
-  "trials": 100,
+  "trials": 300,
   "inBand": true
  },
  {

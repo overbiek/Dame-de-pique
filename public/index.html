@@ -11040,15 +11040,18 @@ function wtBlockToCues(id,block){
   const loc0=/\.open$/.test(id)?1:m?(m<=4?1:m<=9?2:3):0;
   const bgKey=l=>WT_EUROPE_BG[cc+l]?cc+l:'none';
   let pending=bgKey(loc0), out=[], pairs={};
+  // The story builders soften the script's "PLAYER" to "Player" in scene lines. Put it back, so campaignPlayerText swaps in the
+  // account's own name when the card is shown. Lower-case "player" (a local player) is someone else and stays.
+  const you=t=>String(t).replace(/\bPlayer\b/g,'PLAYER');
   block.forEach(c=>{
     let cue=null;
     if(c[0]==='loc'){ pending=bgKey(c[1]); return; }
     if(c[0]==='s'){
       const mid=WT_MEMBER_ID[c[1]];
-      cue={text:(mid?'THE '+c[1]:c[1])+': '+c[2]};
+      cue={text:(mid?'THE '+c[1]:c[1])+': '+you(c[2])};
       if(c[4]) cue.tr=c[4];   // translation shown under a line in another language
       if(mid){ cue.mood=c[3]; cue.look=wtLookFor(mid,country); pairs[mid+'|'+cue.look]=[mid,cue.look]; }
-    }else if(c[0]==='h'||c[0]==='b'||(c[0]==='u'&&!WT_PROGRESS_UI.test(c[1]))) cue={text:c[1]};
+    }else if(c[0]==='h'||c[0]==='b'||(c[0]==='u'&&!WT_PROGRESS_UI.test(c[1]))) cue={text:you(c[1])};
     if(!cue) return;
     if(pending){ cue.bg=pending; pending=null; }
     out.push(cue);

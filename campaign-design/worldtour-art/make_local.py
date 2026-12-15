@@ -21,7 +21,7 @@ RING_PATH = os.path.join(HERE, 'rings', 'ring_local.png')
 FOLDERS = {'it': 'italy locals', 'es': 'spain locals', 'be': 'belgium locals', 'dk': 'denmark locals', 'nl': 'netherlands locals', 'de': 'germany locals', 'gb': 'great britain locals', 'fr': 'france locals', 'pt': 'portugal locals', 'pl': 'poland locals'}
 # Asia: one folder per country under Asia/local portraits; file names vary (sau_01.jpg, SAU-25.png, ind_03.png), so find them by number.
 ASIA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Asia', 'local portraits')
-ASIA_FOLDERS = {'sau': 'Saudi arabia', 'ind': 'India', 'tha': 'Thailand', 'vnm': 'Vietnam', 'phl': 'Philippines', 'idn': 'Indonesia', 'twn': 'Taiwan', 'chn': 'China', 'kor': 'Korea', 'jpn': 'Japan'}
+ASIA_FOLDERS = {'sau': 'Saudi arabia', 'ind': 'India', 'tha': 'Thailand', 'vnm': 'Vietnam', 'phl': 'phillipines', 'idn': 'Indonesia', 'twn': 'Taiwan', 'chn': 'China', 'kor': 'Korea', 'jpn': 'Japan'}
 OUT_PX = 384
 sys.path.insert(0, HERE)
 import make_portrait as mp

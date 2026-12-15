@@ -11123,12 +11123,12 @@ var wtStartWasCleared=false;      // was the table already cleared when it was s
   CAMPAIGN_CHARACTERS['wt_local_'+cc]={name:adj+' Player',initial:cc.toUpperCase()};
 });
 // Countries with their own local portraits (server.js WT_LOCALS, made by campaign-design/worldtour-art/make_local.py): wt_local_<cc>_01..26 are
-// /campaign/worldtour/locals/<cc>/NN.webp (a thin octagon line); _27 is the champion-to-be, seated among tables 1-9 under a local's name, with the champion's own picture.
-[['it','Italian'],['es','Spanish'],['nl','Dutch'],['be','Belgian'],['de','German'],['dk','Danish'],['gb','British'],['fr','French'],['pt','Portuguese'],['pl','Polish']].forEach(([cc,adj])=>{
+// /campaign/worldtour/locals/<cc>/NN.webp (a thin octagon line); _27 is the champion-to-be, seated among tables 1-9 under a local's name, with the champion's own face in the same plain local ring (his gold seal shows only at the Keeper's Table, so the surprise is kept; made by make_local.py --champion).
+[['it','Italian'],['es','Spanish'],['nl','Dutch'],['be','Belgian'],['de','German'],['dk','Danish'],['gb','British'],['fr','French'],['pt','Portuguese'],['pl','Polish'],['sau','Saudi'],['ind','Indian']].forEach(([cc,adj])=>{
   for(let k=1;k<=27;k++){
     const nn=String(k).padStart(2,'0'), id='wt_local_'+cc+'_'+nn;
     CAMPAIGN_CHARACTERS[id]={name:adj+' Player',initial:cc.toUpperCase()};
-    CAMPAIGN_PORTRAIT_SRC[id]=k===27?CAMPAIGN_PORTRAIT_SRC['wt_champion_'+cc]:'/campaign/worldtour/locals/'+cc+'/'+nn+'.webp';
+    CAMPAIGN_PORTRAIT_SRC[id]='/campaign/worldtour/locals/'+cc+'/'+nn+'.webp';   // _27 is the champion in the plain local ring: no gold seal until the Keeper's Table
   }
 });
 /* Called by wt-map.js when Play is pressed (abs = table 1-100 across Europe). The server does the rest: the same startCampaignLevel the

@@ -3,6 +3,7 @@ ornament) so an ordinary local never reads as one of the Great Eight (ornate rin
 
   python make_local.py it            # every afbeeldingen/World Tour/Europe/Local portraits/<name> locals/<cc>_NN.jpg -> public/campaign/worldtour/locals/<cc>/NN.webp
   python make_local.py es 07         # one portrait
+  python make_local.py --champion it sau   # the champion-to-be (27.webp) in the plain local ring, from the champion's raw portrait
   python make_local.py --contact it  # also write processed/locals_<cc>_contact.png to check the cutouts by eye
 
 Cutout, head size and backdrop glow are make_portrait.make, the same as the Great Eight and the champions. A warm backdrop needs the
@@ -18,6 +19,9 @@ SRC_DIR = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Europe', 'Local port
 OUT_DIR = os.environ.get('WT_LOCALS_OUT') or os.path.join(ROOT, 'public', 'campaign', 'worldtour', 'locals')
 RING_PATH = os.path.join(HERE, 'rings', 'ring_local.png')
 FOLDERS = {'it': 'italy locals', 'es': 'spain locals', 'be': 'belgium locals', 'dk': 'denmark locals', 'nl': 'netherlands locals', 'de': 'germany locals', 'gb': 'great britain locals', 'fr': 'france locals', 'pt': 'portugal locals', 'pl': 'poland locals'}
+# Asia: one folder per country under Asia/local portraits; file names vary (sau_01.jpg, SAU-25.png, ind_03.png), so find them by number.
+ASIA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Asia', 'local portraits')
+ASIA_FOLDERS = {'sau': 'Saudi arabia', 'ind': 'India', 'tha': 'Thailand', 'vnm': 'Vietnam', 'phl': 'Philippines', 'idn': 'Indonesia', 'twn': 'Taiwan', 'chn': 'China', 'kor': 'Korea', 'jpn': 'Japan'}
 OUT_PX = 384
 sys.path.insert(0, HERE)
 import make_portrait as mp
@@ -87,10 +91,34 @@ if os.environ.get('WT_CUTOUT') == 'model':
     mp.cutout = cutout_model
 
 
+def find_src(cc, nn):
+    if cc in ASIA_FOLDERS:
+        d = os.path.join(ASIA_SRC, ASIA_FOLDERS[cc])
+        for f in sorted(os.listdir(d)):
+            stem, ext = os.path.splitext(f)
+            if ext.lower() in ('.jpg', '.jpeg', '.png', '.webp') and stem.lower().replace('-', '_') == '%s_%s' % (cc, nn):
+                return os.path.join(d, f)
+        raise FileNotFoundError('%s_%s in %s' % (cc, nn, d))
+    return os.path.join(SRC_DIR, FOLDERS[cc], '%s_%s.jpg' % (cc, nn))
+
+
 def one(cc, nn, ring):
-    src = os.path.join(SRC_DIR, FOLDERS[cc], '%s_%s.jpg' % (cc, nn))
+    src = find_src(cc, nn)
     dst_dir = os.path.join(OUT_DIR, cc); os.makedirs(dst_dir, exist_ok=True)
     dst = os.path.join(dst_dir, nn + '.webp')
+    mp.make(src, dst, tint='#6b5a40', ring_path=ring)
+    im = Image.open(dst).convert('RGBA').resize((OUT_PX, OUT_PX), Image.LANCZOS)
+    im.save(dst, quality=88, method=5)
+    return dst
+
+
+def champion_one(cc, ring):
+    """The champion-to-be (wt_local_<cc>_27): the champion's own raw portrait inside the plain LOCAL ring, so before the Keeper's Table he looks
+    like any other local. The gold seal (public/campaign/worldtour/champions/<cc>.webp) is only shown at table 10, where he is crowned."""
+    import make_champion as mc
+    src = os.path.join(mc.ASIA_DIR, mc.ASIA_RAW[cc]) if cc in mc.ASIA_RAW else os.path.join(mc.CHAMP_DIR, mc.RAW[cc])
+    dst_dir = os.path.join(OUT_DIR, cc); os.makedirs(dst_dir, exist_ok=True)
+    dst = os.path.join(dst_dir, '27.webp')
     mp.make(src, dst, tint='#6b5a40', ring_path=ring)
     im = Image.open(dst).convert('RGBA').resize((OUT_PX, OUT_PX), Image.LANCZOS)
     im.save(dst, quality=88, method=5)
@@ -100,7 +128,13 @@ def one(cc, nn, ring):
 def main():
     args = sys.argv[1:]
     contact = '--contact' in args
+    champ = '--champion' in args       # python make_local.py --champion <cc> [<cc> ...]: only the champion-to-be (27.webp) of each country
     args = [a for a in args if not a.startswith('--')]
+    if champ:
+        ring = build_ring()
+        for c in args:
+            print('wrote', champion_one(c, ring))
+        return
     cc = args[0]
     ring = build_ring()
     nums = [args[1]] if len(args) > 1 else ['%02d' % i for i in range(1, 27)]

@@ -6438,6 +6438,36 @@ html.scene-on[data-theme="sable"]{
 [data-theme="sable"] .hub-tile-hearts .tile-sub,
 [data-theme="sable"] .hub-tile-clubs .tile-sub,
 [data-theme="sable"] .hub-tile-diamonds .tile-sub{color:#C9B8A8}
+/* ── World Tour games: every player avatar is an octagon, like the rest of the World Tour (the Great Eight ring, the table nodes). ──
+   html.wt-av is set by syncWtShape() on the lobby/draw/pass/play/summary/final screens of a World Tour table only (level id > 400);
+   the Hundred Tables, casual, ranked and daily keep their round avatars. The octagon is drawn by two clipped pseudo-elements (edge colour,
+   then the fill) instead of clipping .avatar itself, so the dealer button, which hangs off the corner, is not cut off, and the turn glow
+   (a drop-shadow, since a box-shadow would stay a rectangle) follows the outline. A portrait that already carries its own octagon ring
+   (.camp-portrait.wt-oct: locals, champions) skips the extra outline. */
+html.wt-av .avatar{
+  --wt-oct:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%);
+  --wt-edge:var(--line);
+  border:0;border-radius:0;background:none;box-shadow:none;isolation:isolate;
+}
+html.wt-av .avatar::before,html.wt-av .avatar::after{
+  content:'';position:absolute;z-index:-1;clip-path:var(--wt-oct);pointer-events:none;
+}
+html.wt-av .avatar::before{inset:0;background:var(--wt-edge)}
+html.wt-av .avatar::after{inset:2px;background:rgba(var(--ddp-scrim-rgb),.55)}
+html.wt-av .avatar.md::after,html.wt-av .avatar.lg::after{inset:3px}
+html.wt-av .avatar .av-img,html.wt-av .avatar .camp-portrait-img,html.wt-av .avatar .camp-portrait-svg{
+  border-radius:0;clip-path:var(--wt-oct);
+}
+html.wt-av .avatar .camp-portrait{border-radius:0}
+html.wt-av .avatar:has(.camp-portrait.wt-oct)::before,
+html.wt-av .avatar:has(.camp-portrait.wt-oct)::after{display:none}
+html.wt-av .avatar .camp-portrait.wt-oct .camp-portrait-img{clip-path:none}
+html.wt-av .seat.ai .avatar{--wt-edge:rgba(var(--ddp-ai-rgb),.5)}
+html.wt-av .seat.turn .avatar,html.wt-av .ros.turn .ros-av{
+  --wt-edge:var(--gold);box-shadow:none;filter:drop-shadow(0 0 5px rgba(var(--ddp-brass-rgb),.55));
+}
+html.wt-av .avatar.rank-framed{--wt-edge:var(--rm-edge);border-color:transparent !important;box-shadow:none}
+html.wt-av .dealer-badge{z-index:3}
 </style>
 </head>
 <body>
@@ -8712,6 +8742,12 @@ function sceneArtImg(id,eager){
          ` loading="${eager?'eager':'lazy'}" decoding="sync" onerror="sceneArtFailed('${id}',this)"/>`;
 }
 function sceneArtFailed(id,el){
+// World Tour tables show octagon avatars (html.wt-av, see the CSS block "World Tour games: every player avatar is an octagon").
+// Only the table screens of a World Tour level (id > 400); everything else keeps round avatars.
+function syncWtShape(){
+  const on=!!(S&&S.campaign&&S.campaignLevel>400&&['lobby','draw','pass','play','summary','final'].indexOf(currentScreenId)>=0);
+  document.documentElement.classList.toggle('wt-av',on);
+}
   sceneArtMissing[id]=true;
   if(el&&el.remove) el.remove();
 }

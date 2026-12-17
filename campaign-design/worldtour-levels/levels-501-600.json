@@ -184,15 +184,15 @@
   "seed": "ddp-eu-L509-score-a1c0",
   "objective": {
    "type": "score",
-   "min": 33,
+   "min": 31,
    "gold": 37
   },
   "hand": "7♠ Q♠ A♠ 2♥ 9♥ 10♥ Q♥ 3♦ 5♦ Q♦ A♦ 10♣ A♣",
   "ceiling": 40,
   "aim": 0.145,
-  "measuredClear": 0.152,
-  "measuredGold": 0.104,
-  "trials": 250,
+  "measuredClear": 0.095,
+  "measuredGold": 0.05,
+  "trials": 400,
   "inBand": true
  },
  {
@@ -748,21 +748,22 @@
   "id": 533,
   "country": 4,
   "table": 3,
-  "type": "Mission",
-  "kind": "cleanHand",
+  "type": "Normal",
+  "kind": "score",
   "forcePassDir": "left",
   "hands": 1,
   "seed": "ddp-eu-L533-cleanHand-a1c12",
   "objective": {
-   "type": "cleanHand",
-   "goldScoreBar": 30
+   "type": "score",
+   "min": 39,
+   "gold": 41
   },
   "hand": "2♠ 5♠ 9♠ J♠ K♠ 4♥ 9♥ Q♥ 2♦ K♦ 7♣ K♣ A♣",
   "ceiling": 30,
   "aim": 0.13,
-  "measuredClear": 0.096,
-  "measuredGold": 0.084,
-  "trials": 250,
+  "measuredClear": 0.087,
+  "measuredGold": 0.052,
+  "trials": 400,
   "inBand": true
  },
  {
@@ -1442,15 +1443,15 @@
   "seed": "ddp-eu-L475-score-c0",
   "objective": {
    "type": "score",
-   "min": 24,
+   "min": 21,
    "gold": 28
   },
   "hand": "3♠ 6♠ J♠ Q♠ 3♥ 6♥ 8♥ 10♥ 8♦ A♦ 6♣ 7♣ 9♣",
   "ceiling": 38,
   "aim": 0.111,
-  "measuredClear": 0.08,
-  "measuredGold": 0.047,
-  "trials": 250,
+  "measuredClear": 0.1,
+  "measuredGold": 0.05,
+  "trials": 400,
   "inBand": true,
   "goldTrials": 300,
   "goldBarWas": 32
@@ -1554,15 +1555,15 @@
   "seed": "ddp-eu-L567-score-c0",
   "objective": {
    "type": "score",
-   "min": -3,
+   "min": -5,
    "gold": 6
   },
   "hand": "4♠ 8♠ 9♠ J♠ Q♠ 10♥ A♥ 6♦ 8♦ 10♦ 3♣ 6♣ 10♣",
   "ceiling": 12,
   "aim": 0.108,
-  "measuredClear": 0.084,
-  "measuredGold": 0.02,
-  "trials": 250,
+  "measuredClear": 0.113,
+  "measuredGold": 0.022,
+  "trials": 400,
   "inBand": true
  },
  {
@@ -1747,15 +1748,15 @@
   "seed": "ddp-eu-L419-score-a3c0",
   "objective": {
    "type": "score",
-   "min": 13,
+   "min": 12,
    "gold": 18
   },
   "hand": "2♠ 6♠ 7♥ 8♥ J♥ A♥ 4♦ 8♦ 10♦ 3♣ 7♣ 8♣ 10♣",
   "ceiling": 22,
   "aim": 0.103,
-  "measuredClear": 0.068,
-  "measuredGold": 0.02,
-  "trials": 250,
+  "measuredClear": 0.212,
+  "measuredGold": 0.013,
+  "trials": 400,
   "inBand": true
  },
  {
@@ -2265,15 +2266,15 @@
   "seed": "ddp-eu-L597-score-c0",
   "objective": {
    "type": "score",
-   "min": 13,
+   "min": 12,
    "gold": 18
   },
   "hand": "3♠ 5♠ 6♠ 10♠ 8♥ 10♥ 2♦ 6♦ A♦ 4♣ 5♣ 6♣ Q♣",
   "ceiling": 21,
   "aim": 0.1,
-  "measuredClear": 0.084,
-  "measuredGold": 0.036,
-  "trials": 250,
+  "measuredClear": 0.107,
+  "measuredGold": 0.048,
+  "trials": 400,
   "inBand": true
  },
  {

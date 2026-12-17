@@ -5700,7 +5700,7 @@ const WT_EUROPE_DATA = [
   {"id":506,"k":"avoidQueen","s":"ddp-eu-L453-avoidQueen-c41","o":{"type":"avoidQueen","goldScoreBar":6},"p":"left","h":"Q♠ A♠ 7♥ 8♥ 6♦ 8♦ Q♦ K♦ A♦ 3♣ 6♣ 10♣ Q♣"},
   {"id":507,"k":"score","s":"ddp-eu-L414-score-a2c0","o":{"type":"score","min":-2,"gold":3},"p":"right","h":"6♠ 2♥ 7♥ 9♥ 10♥ 3♦ 4♦ 7♦ 3♣ 4♣ 10♣ Q♣ K♣"},
   {"id":508,"k":"score","s":"ddp-eu-L415-score-c0","o":{"type":"score","min":8,"gold":16},"p":"across","h":"3♠ 10♠ 8♥ K♥ 3♦ 8♦ Q♦ K♦ A♦ 2♣ 3♣ 4♣ 9♣"},
-  {"id":509,"k":"score","s":"ddp-eu-L509-score-a1c0","o":{"type":"score","min":33,"gold":37},"p":"keep","h":"7♠ Q♠ A♠ 2♥ 9♥ 10♥ Q♥ 3♦ 5♦ Q♦ A♦ 10♣ A♣"},
+  {"id":509,"k":"score","s":"ddp-eu-L509-score-a1c0","o":{"type":"score","min":31,"gold":37},"p":"keep","h":"7♠ Q♠ A♠ 2♥ 9♥ 10♥ Q♥ 3♦ 5♦ Q♦ A♦ 10♣ A♣"},
   {"id":510,"k":"boss","s":"ddp-eu-L510-boss-a2c0","o":{"type":"beatChampion","championSeat":2,"minMargin":69,"goldMargin":69,"goldFirst":true},"hl":["3♠ 10♠ Q♠ 2♥ 9♥ J♥ 6♦ Q♦ A♦ 2♣ 6♣ 9♣ K♣","3♠ 4♠ 10♠ K♠ 2♥ 3♥ 5♥ A♥ 4♦ 5♦ 8♦ 9♣ J♣","2♠ 4♠ 3♥ 5♥ 7♥ 8♥ K♥ 2♦ 8♦ 10♦ K♦ 4♣ J♣","8♠ 10♠ J♠ A♠ 6♥ 8♥ J♥ 6♦ 7♦ 5♣ 7♣ 8♣ K♣","A♠ 3♥ 8♥ 9♥ K♥ A♥ 3♦ 10♦ K♦ 4♣ J♣ Q♣ K♣","4♠ 8♠ 10♠ Q♥ 2♦ 5♦ 6♦ 9♦ 10♦ Q♦ 6♣ 8♣ 10♣","6♠ A♠ 5♥ Q♥ K♥ 4♦ 6♦ A♦ 2♣ 5♣ 6♣ 9♣ Q♣","2♠ 10♠ J♠ K♠ 2♥ 5♥ 6♥ A♥ 3♦ 9♦ K♦ 3♣ A♣"]},
   {"id":511,"k":"score","s":"ddp-eu-L465-score-c0","o":{"type":"score","min":33,"gold":37},"p":"left","h":"10♠ J♠ K♠ 3♥ 4♥ 7♥ 8♥ K♥ 2♦ 5♦ 6♣ J♣ A♣"},
   {"id":512,"k":"score","s":"ddp-eu-L422-score-c0","o":{"type":"score","min":8,"gold":17},"p":"right","h":"4♠ 5♠ 7♠ 9♠ A♠ 6♥ 7♥ K♥ 4♦ K♦ 6♣ 7♣ Q♣"},
@@ -5724,7 +5724,7 @@ const WT_EUROPE_DATA = [
   {"id":530,"k":"boss","s":"ddp-eu-L530-boss-c0","o":{"type":"beatChampion","championSeat":3,"minMargin":32,"goldMargin":32,"goldFirst":true},"hl":["2♠ 5♠ 7♠ 10♠ A♠ K♥ 5♦ 6♦ 8♦ A♦ 10♣ Q♣ K♣","5♠ K♠ 2♥ 4♥ 8♥ J♥ K♥ 9♦ J♦ 2♣ 3♣ 4♣ 5♣","2♠ 5♠ 6♠ 5♥ 7♥ J♥ 6♦ 7♦ 8♦ 9♦ 10♦ Q♦ K♣","2♠ 4♠ J♠ 2♥ 6♥ 8♥ A♥ 3♦ 6♦ 9♦ 5♣ 6♣ Q♣","2♠ 4♠ 10♠ J♠ A♠ K♥ 3♦ 2♣ 5♣ 6♣ Q♣ K♣ A♣","4♠ 6♠ 5♥ 6♥ 8♥ Q♥ K♥ A♥ 8♦ 10♦ 7♣ K♣ A♣","3♠ 4♠ 10♠ 5♥ 7♥ 8♥ 10♥ 9♦ Q♦ 7♣ 10♣ Q♣ K♣","3♠ 7♠ K♠ A♠ 6♥ A♥ 3♦ 4♦ J♦ Q♦ K♦ 2♣ 8♣"]},
   {"id":531,"k":"score","s":"ddp-eu-L531-score-c0","o":{"type":"score","min":16,"gold":24},"p":"across","h":"5♠ Q♠ A♠ 5♥ 6♥ 10♥ 2♦ 4♦ 7♦ 8♦ 9♦ 5♣ A♣"},
   {"id":532,"k":"score","s":"ddp-eu-L532-score-a1c0","o":{"type":"score","min":8,"gold":39},"p":"keep","h":"5♠ 7♥ 8♥ 10♥ 9♦ J♦ Q♦ 3♣ 4♣ 6♣ 7♣ 10♣ J♣"},
-  {"id":533,"k":"cleanHand","s":"ddp-eu-L533-cleanHand-a1c12","o":{"type":"cleanHand","goldScoreBar":30},"p":"left","h":"2♠ 5♠ 9♠ J♠ K♠ 4♥ 9♥ Q♥ 2♦ K♦ 7♣ K♣ A♣"},
+  {"id":533,"k":"score","s":"ddp-eu-L533-cleanHand-a1c12","o":{"type":"score","min":39,"gold":41},"p":"left","h":"2♠ 5♠ 9♠ J♠ K♠ 4♥ 9♥ Q♥ 2♦ K♦ 7♣ K♣ A♣"},
   {"id":534,"k":"score","s":"ddp-eu-L534-score-c1","o":{"type":"score","min":21,"gold":28},"p":"right","h":"9♠ Q♠ A♠ 3♥ 9♥ Q♥ K♥ 5♦ 4♣ 7♣ 8♣ J♣ A♣"},
   {"id":535,"k":"score","s":"ddp-eu-L535-score-c0","o":{"type":"score","min":8,"gold":14},"p":"across","h":"3♠ A♠ 7♥ 10♥ J♥ Q♥ 4♦ 9♦ 10♦ 4♣ J♣ K♣ A♣"},
   {"id":536,"k":"avoidQueen","s":"ddp-eu-L536-avoidQueen-a7c73","o":{"type":"avoidQueen","goldScoreBar":24},"p":"keep","h":"8♠ J♠ A♠ 2♥ 10♥ 5♦ 8♦ Q♦ K♦ A♦ J♣ Q♣ K♣"},
@@ -5753,12 +5753,12 @@ const WT_EUROPE_DATA = [
   {"id":559,"k":"score","s":"ddp-eu-L559-score-c0","o":{"type":"score","min":33,"gold":38},"p":"left","h":"2♠ 9♠ J♠ Q♠ J♥ Q♥ K♥ 3♦ 6♦ A♦ 8♣ Q♣ A♣"},
   {"id":560,"k":"boss","s":"ddp-eu-L560-boss-a1c0","o":{"type":"beatChampion","championSeat":3,"minMargin":40,"goldMargin":40,"goldFirst":true},"hl":["3♠ 5♠ 8♠ 3♥ 5♥ 8♥ 9♥ K♥ 8♦ 9♦ 3♣ 5♣ Q♣","5♠ 9♠ A♠ 6♥ 8♥ 10♥ Q♥ K♥ 2♦ 9♦ 5♣ J♣ A♣","5♠ K♠ 3♥ 6♥ 10♥ 7♦ A♦ 4♣ 5♣ 6♣ 7♣ K♣ A♣","2♠ 4♠ K♠ 5♥ 6♥ 2♦ 6♦ 7♦ 8♦ K♦ 5♣ 6♣ 8♣","5♠ A♠ 4♥ 7♥ Q♥ K♥ 10♦ 2♣ 3♣ 5♣ 6♣ J♣ Q♣","10♠ 2♥ 3♥ 4♥ 10♥ A♥ 5♦ 9♦ 10♦ A♦ 5♣ 8♣ A♣","8♠ 9♠ J♠ Q♠ K♠ 2♦ 3♦ 8♦ K♦ 4♣ 5♣ 10♣ A♣","8♠ 9♠ J♠ 3♥ 5♥ 6♥ 8♥ 9♥ K♥ 2♦ 8♦ 5♣ 10♣"]},
   {"id":561,"k":"score","s":"ddp-eu-L561-score-c0","o":{"type":"score","min":9,"gold":14},"p":"right","h":"3♠ 5♠ 6♠ 7♠ 9♠ A♠ J♥ 4♦ 9♦ J♦ Q♦ 3♣ J♣"},
-  {"id":562,"k":"score","s":"ddp-eu-L475-score-c0","o":{"type":"score","min":24,"gold":28},"p":"across","h":"3♠ 6♠ J♠ Q♠ 3♥ 6♥ 8♥ 10♥ 8♦ A♦ 6♣ 7♣ 9♣"},
+  {"id":562,"k":"score","s":"ddp-eu-L475-score-c0","o":{"type":"score","min":21,"gold":28},"p":"across","h":"3♠ 6♠ J♠ Q♠ 3♥ 6♥ 8♥ 10♥ 8♦ A♦ 6♣ 7♣ 9♣"},
   {"id":563,"k":"cleanHand","s":"ddp-eu-L563-cleanHand-a5c33","o":{"type":"cleanHand","goldScoreBar":30},"p":"keep","h":"A♠ 4♥ 7♥ 9♥ K♥ 7♦ 8♦ Q♦ A♦ 6♣ 7♣ 8♣ 10♣"},
   {"id":564,"k":"score","s":"ddp-eu-L564-score-c0","o":{"type":"score","min":11,"gold":18},"p":"left","h":"4♠ 7♠ 8♠ K♠ 6♥ 7♥ Q♥ K♥ A♥ 4♦ 6♦ 7♦ 9♣"},
   {"id":565,"k":"score","s":"ddp-eu-L414-score-a1c1","o":{"type":"score","min":32,"gold":32},"p":"right","h":"2♥ 4♥ 7♥ J♥ Q♥ 2♦ 7♦ 8♦ 9♦ A♦ 5♣ K♣ A♣"},
   {"id":566,"k":"avoidQueen","s":"ddp-eu-L566-avoidQueen-a2c88","o":{"type":"avoidQueen","goldScoreBar":13},"p":"across","h":"6♠ 9♠ 5♥ 7♥ 8♥ J♥ Q♦ A♦ 9♣ 10♣ J♣ K♣ A♣"},
-  {"id":567,"k":"score","s":"ddp-eu-L567-score-c0","o":{"type":"score","min":-3,"gold":6},"p":"keep","h":"4♠ 8♠ 9♠ J♠ Q♠ 10♥ A♥ 6♦ 8♦ 10♦ 3♣ 6♣ 10♣"},
+  {"id":567,"k":"score","s":"ddp-eu-L567-score-c0","o":{"type":"score","min":-5,"gold":6},"p":"keep","h":"4♠ 8♠ 9♠ J♠ Q♠ 10♥ A♥ 6♦ 8♦ 10♦ 3♣ 6♣ 10♣"},
   {"id":568,"k":"score","s":"ddp-eu-L489-score-c0","o":{"type":"score","min":30,"gold":32},"p":"left","h":"3♠ 5♠ 8♠ 4♥ 8♥ K♥ 7♦ Q♦ K♦ 5♣ 7♣ 9♣ A♣"},
   {"id":569,"k":"score","s":"ddp-eu-L569-score-c0","o":{"type":"score","min":40,"gold":52},"p":"right","h":"J♠ Q♠ A♠ 4♥ 9♥ 10♥ 6♦ 9♦ 3♣ 5♣ J♣ Q♣ A♣"},
   {"id":570,"k":"boss","s":"ddp-eu-L570-boss-c0","o":{"type":"beatChampion","championSeat":2,"minMargin":6,"goldMargin":6,"goldFirst":true},"hl":["3♠ 4♠ 10♠ 3♥ 6♥ 7♥ J♥ 2♦ 9♦ A♦ 8♣ J♣ K♣","J♠ K♠ 2♥ 9♥ J♥ 3♦ 6♦ 7♦ 8♦ 10♦ K♦ 8♣ J♣","3♠ 2♥ 4♥ 5♥ 7♥ K♥ 2♦ 10♦ J♦ 2♣ 4♣ 6♣ J♣","5♠ 8♠ 10♠ A♠ 2♥ 5♥ A♥ 2♦ A♦ 2♣ 4♣ J♣ A♣","4♠ 6♠ 7♠ 9♠ 10♠ J♠ K♠ 3♥ K♥ J♦ 7♣ 9♣ A♣","2♠ K♠ 2♥ 4♥ 5♥ J♥ Q♥ A♥ 4♦ K♦ A♦ K♣ A♣","4♠ 10♠ A♥ 2♦ 5♦ 6♦ 7♦ 4♣ 5♣ 8♣ J♣ Q♣ A♣","5♠ 6♠ 9♠ J♠ 6♥ 8♥ 3♦ 9♦ K♦ 4♣ 8♣ 9♣ Q♣"]},
@@ -5766,7 +5766,7 @@ const WT_EUROPE_DATA = [
   {"id":572,"k":"score","s":"ddp-eu-L572-score-c0","o":{"type":"score","min":6,"gold":12},"p":"keep","h":"4♠ 2♥ 10♥ Q♥ 5♦ 6♦ K♦ 5♣ 6♣ 9♣ 10♣ Q♣ K♣"},
   {"id":573,"k":"trickCount","s":"ddp-eu-L573-tricks-c0","o":{"type":"trickCount","minTricks":4,"goldTricks":5},"p":"left","h":"3♠ 5♠ 6♠ 7♠ K♠ 5♥ 9♥ J♥ 2♦ 4♦ 6♦ K♦ K♣"},
   {"id":574,"k":"score","s":"ddp-eu-L462-score-a2c0","o":{"type":"score","min":20,"gold":44},"p":"right","h":"2♠ 4♠ 8♠ J♠ K♠ 2♥ 6♥ 7♥ A♥ 3♦ 7♦ 10♦ A♣"},
-  {"id":575,"k":"score","s":"ddp-eu-L419-score-a3c0","o":{"type":"score","min":13,"gold":18},"p":"across","h":"2♠ 6♠ 7♥ 8♥ J♥ A♥ 4♦ 8♦ 10♦ 3♣ 7♣ 8♣ 10♣"},
+  {"id":575,"k":"score","s":"ddp-eu-L419-score-a3c0","o":{"type":"score","min":12,"gold":18},"p":"across","h":"2♠ 6♠ 7♥ 8♥ J♥ A♥ 4♦ 8♦ 10♦ 3♣ 7♣ 8♣ 10♣"},
   {"id":576,"k":"cleanHand","s":"ddp-eu-L576-cleanHand-c12","o":{"type":"cleanHand","goldScoreBar":40},"p":"keep","h":"5♠ 9♠ K♠ 3♥ 7♥ 10♥ A♥ K♦ A♦ 8♣ 9♣ J♣ K♣"},
   {"id":577,"k":"score","s":"ddp-eu-L469-score-c0","o":{"type":"score","min":-3,"gold":31},"p":"left","h":"Q♠ K♠ 8♥ 10♥ K♥ 6♦ 8♦ 9♦ J♦ Q♦ A♦ 10♣ A♣"},
   {"id":578,"k":"score","s":"ddp-eu-L578-score-c0","o":{"type":"score","min":20,"gold":22},"p":"right","h":"9♠ K♠ 3♥ 4♥ 10♥ J♥ A♥ 2♦ 3♦ 9♦ 10♦ 7♣ J♣"},
@@ -5788,7 +5788,7 @@ const WT_EUROPE_DATA = [
   {"id":594,"k":"score","s":"ddp-eu-L594-score-c0","o":{"type":"score","min":10,"gold":20},"p":"keep","h":"3♠ 8♠ Q♠ A♠ 3♥ A♥ 7♦ 8♦ J♦ 2♣ 7♣ 9♣ A♣"},
   {"id":595,"k":"score","s":"ddp-eu-L595-score-a1c0","o":{"type":"score","min":21,"gold":28},"p":"left","h":"9♠ J♠ K♠ A♠ 3♥ 6♥ 9♥ Q♥ Q♦ 2♣ 5♣ 7♣ J♣"},
   {"id":596,"k":"avoidQueen","s":"ddp-eu-L596-avoidQueen-a7c44","o":{"type":"avoidQueen","goldScoreBar":18},"p":"right","h":"K♠ 9♥ K♥ 2♦ 5♦ 9♦ J♦ Q♦ 2♣ 6♣ 10♣ K♣ A♣"},
-  {"id":597,"k":"score","s":"ddp-eu-L597-score-c0","o":{"type":"score","min":13,"gold":18},"p":"across","h":"3♠ 5♠ 6♠ 10♠ 8♥ 10♥ 2♦ 6♦ A♦ 4♣ 5♣ 6♣ Q♣"},
+  {"id":597,"k":"score","s":"ddp-eu-L597-score-c0","o":{"type":"score","min":12,"gold":18},"p":"across","h":"3♠ 5♠ 6♠ 10♠ 8♥ 10♥ 2♦ 6♦ A♦ 4♣ 5♣ 6♣ Q♣"},
   {"id":598,"k":"score","s":"ddp-eu-L598-score-c0","o":{"type":"score","min":5,"gold":9},"p":"keep","h":"4♠ 5♠ K♠ 4♥ 7♥ A♥ 5♦ 7♦ 8♦ 9♦ 4♣ 9♣ 10♣"},
   {"id":599,"k":"score","s":"ddp-eu-L599-score-c0","o":{"type":"score","min":4,"gold":10},"p":"left","h":"7♠ 8♠ Q♠ 4♥ A♥ 4♦ 7♦ 9♦ Q♦ 3♣ 10♣ J♣ A♣"},
   {"id":600,"k":"boss","s":"ddp-eu-L600-boss-a1c1","o":{"type":"beatChampion","championSeat":2,"minMargin":40,"goldMargin":40,"goldFirst":true},"hl":["3♠ 7♠ 9♠ Q♠ 4♥ 6♥ 7♥ Q♥ 2♦ 6♦ 8♦ 5♣ A♣","2♠ 6♠ 7♠ 9♠ 3♥ 8♥ 3♦ 4♦ 7♦ 9♦ 4♣ 7♣ 9♣","3♠ Q♠ A♠ 3♥ 4♥ 7♥ A♥ 2♦ 7♦ 3♣ 8♣ 9♣ A♣","6♠ 7♠ 8♠ J♠ Q♠ 7♥ 6♦ 8♦ J♦ Q♦ 5♣ 7♣ K♣","6♠ 9♠ 10♠ Q♠ 3♥ 8♥ Q♥ 6♦ 7♦ 8♦ J♦ 7♣ J♣","8♠ 2♥ 3♥ 4♥ 5♥ 7♥ J♥ K♥ 6♦ 7♦ K♦ 2♣ 7♣","4♠ 10♠ J♠ 2♥ 4♥ 9♥ 2♦ 8♦ 9♦ 10♦ J♦ 2♣ 4♣","7♠ J♠ A♠ 3♥ 4♥ 5♥ 9♥ K♥ 4♦ 5♦ 9♦ Q♦ A♦"]},
@@ -5997,7 +5997,7 @@ const WT_EUROPE_DATA = [
 // locals (wt_local_<cc>_01..26) fill tables 1-9 in order, and a 27th (wt_local_<cc>_27) wears the CHAMPION's picture but is still just "<Adjective> Player":
 // the champion-to-be, sitting at one seat of tables 1-9 that is picked once per country (seeded, so it is the same seat every time and after a restart).
 // Countries not listed keep the single generic wt_local_<cc> for all 27 seats.
-const WT_LOCALS = { IT: 26, ES: 26, NL: 26, BE: 26, DE: 26, DK: 26, GB: 26, FR: 26, PT: 26, PL: 26, SAU: 26, IND: 26, VNM: 26, THA: 26, PHL: 26 };
+const WT_LOCALS = { IT: 26, ES: 26, NL: 26, BE: 26, DE: 26, DK: 26, GB: 26, FR: 26, PT: 26, PL: 26, SAU: 26, IND: 26, VNM: 26, THA: 26, PHL: 26, JPN: 26 };
 function wtLocalTables(cc, lc, n) {
   const total = 27;                                     // 9 tables x 3 seats = n locals + the champion-to-be
   let h = 7; for (const ch of cc) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;

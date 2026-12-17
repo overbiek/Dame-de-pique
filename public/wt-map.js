@@ -645,11 +645,11 @@ function tapContinent(k){
   if(!euDone()&&k!=='EU')return toast('Europe comes first — the tour starts in Rome.');
   if(k==='EU')return goView({name:'continent',k:'EU'});
   if(st==='locked')return toast('Finish '+CONT[chosen()]+' first — a continent is played to the end before the next.');
-  if(st==='done')return goView({name:BUILT[k]?'continent':'cont',k});
+  if(st==='done'||st==='active')return goView({name:BUILT[k]?'continent':'cont',k});   // the one in progress opens straight onto its levels, no "Continue" sheet
   flyTo(clampCam(fitBox(D.vb[k],{t:56,b:140,l:16,r:16})),1100);   // zoom in on the tapped continent (kept inside the picture); "Not yet" zooms back out to the world
-  // Only a continent that has not been chosen yet has conversations. The one in progress goes straight to its sheet; a finished
-  // continent (handled above) and Europe never play story again.
-  (st==='avail'?previewContinent(k):Promise.resolve()).then(()=>showSheet(k,st==='active'));
+  // Only a continent that has not been chosen yet (st==='avail') has conversations and the Begin sheet; the one in progress, a finished
+  // continent and Europe open straight onto their levels (handled above) and never play story again.
+  previewContinent(k).then(()=>showSheet(k,false));
 }
 /* World Map previews, before a continent is chosen: the 1st tap plays the full preview conversation, the 2nd tap the script's short
    "revisit" lines, and from the 3rd tap on nothing (straight to Begin / Not yet). `wt_world.preview.<X>` / `wt_world.revisit.<X>`

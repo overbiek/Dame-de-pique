@@ -3193,6 +3193,18 @@ html[data-cardfront="verdant_nouveau"] .card.has-art .big{display:none}
    friends is hidden (no online friends, or not eligible) — a lone
    flex:1 item just grows to fill its container on its own. */
 .lobby-code-row{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+/* Normal / Hard computers (casual lobby): a two-button pill, the active one in brass */
+.lobby-ai-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.lai-label{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lai-seg{display:flex;border:1px solid rgba(var(--ddp-brass-rgb),.45);border-radius:999px;overflow:hidden}
+.lai-btn{font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.04em;padding:6px 20px;min-height:34px;background:transparent;color:var(--cream);border:0;cursor:pointer}
+.lai-btn.active{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ddp-on-brass,#1a1208)}
+.lai-btn:disabled{cursor:default}
+.lai-btn:not(.active):disabled{opacity:.7}
+#s-lobby .flow-header{flex-wrap:wrap;row-gap:6px}
+#s-lobby .flow-header .lobby-ai-row{margin-top:0}
+html.landscape-mode #s-lobby .lobby-ai-row{margin-top:0}
+html.landscape-mode #s-lobby .lai-btn{min-height:28px;padding:4px 16px;font-size:.7rem}
 /* Half the width means "Code" + the value no longer fit on the chip's
    normal single row (same problem .friends-codebox already solves for
    the friends tab's own half-width code box) — stacked instead, with
@@ -8067,6 +8079,15 @@ html.wt-av .dealer-badge{z-index:3}
         <button class="btn btn-ghost btn-sm" onclick="askLeave(this)">Leave lobby</button>
       </div>
     </div>
+      <!-- How the computer seats play: Normal, or Hard (they play against the human who is ahead, see hardAIChoose in server.js).
+           Only shown once a seat is a computer, host-only to change (read-only for everyone else), casual rooms only. -->
+      <div class="lobby-ai-row" id="l-ai-row" style="display:none">
+        <span class="lai-label">Computers</span>
+        <div class="lai-seg" role="group" aria-label="How the computers play">
+          <button type="button" class="lai-btn" id="l-ai-normal" onclick="setAILevel('normal')">Normal</button>
+          <button type="button" class="lai-btn" id="l-ai-hard" onclick="setAILevel('hard')">Hard</button>
+        </div>
+      </div>
     <!-- #l-start sits OUTSIDE #l-slots on purpose: renderLobby() rebuilds
          #l-slots' innerHTML from scratch on every render (see slotHTML),
          which would destroy a button living inside it. It's positioned
@@ -8382,6 +8403,78 @@ let S=null;            // latest game state
 let me=-1, room='', host=false, token='';
 let picked=[];         // cards selected to pass
 let autoDeadline=0, autoTick=null, voteDeadline=0;
+
+/* ══════════ OFFLINE · Casual vs computers ══════════
+   The game rules live in server.js only. For offline play the page runs that very
+   same file in a Web Worker (public/offline/engine-worker.js, behind a tiny socket.io
+   stand-in) and, while `offline.on`, socket.emit is steered into the worker and the
+   worker's events are handed to the page's ordinary socket.on handlers. No second
+   copy of the rules, and every screen is the one online games already use.
+   Guest-only on purpose: no accounts, stats, credits or achievements offline.
+   `var`, not `let`: functions called early (saveSession, doLogout) read it. */
+var offline={on:false,worker:null,ready:false,pending:[]};
+var OFFLINE_EVENTS=['createRoom','setAI','startGame','revealDraw','startRound','selectPass',
+                    'playCard','confirmRound','endGame','endVote','leaveRoom','setAILevel'];
+(function(){
+  const realEmit=socket.emit.bind(socket);
+  socket.emit=function(ev){
+    if(!offline.on) return realEmit.apply(socket,arguments);
+    offlineSend(ev,arguments[1]);
+    return socket;
+  };
+})();
+function offlineSend(ev,data){
+  if(OFFLINE_EVENTS.indexOf(ev)<0) return;   // friends, inbox, stats...: nothing to ask offline
+  if(offline.worker&&offline.ready) offline.worker.postMessage({type:'emit',ev:ev,data:data});
+  else offline.pending.push([ev,data]);
+}
+function offlineDeliver(ev,data){
+  socket.listeners(ev).forEach(fn=>{ try{ fn(data); }catch(e){ console.error('offline '+ev,e); } });
+  if(ev==='joined'&&data){
+    // The lobby arrives with the three computer seats already filled; Start is the player's.
+    for(let i=1;i<4;i++) offlineSend('setAI',{code:data.code,slotIndex:i,isAI:true});
+  }
+  if(ev==='gameState'&&data&&data.phase==='final'){
+    // Nothing is earned offline: clear the final screen's credits placeholder.
+    setTimeout(()=>offlineDeliver('finalCreditsOk',{credits:{0:null,1:null,2:null,3:null}}),0);
+  }
+  if(ev==='leftRoom'||ev==='roomClosed') offlineStop();
+}
+function offlineStop(){
+  offline.on=false; offline.ready=false; offline.pending=[];
+  const w=offline.worker; offline.worker=null;
+  if(w){ try{ w.postMessage({type:'stop'}); }catch(e){} setTimeout(()=>{ try{ w.terminate(); }catch(e){} },300); }
+  const b=document.getElementById('offline-btn'); if(b){ b.disabled=false; b.textContent='Play offline vs computers'; }
+}
+function offlineFail(msg){
+  offlineStop();
+  showBanner("Offline play couldn't start. Open the game once with a connection first. ("+msg+")",{dot:'gold',ms:8000});
+}
+function startOffline(){
+  if(offline.on) return;
+  const id=identity();
+  let w;
+  try{ w=new Worker('/offline/engine-worker.js'); }
+  catch(e){ offlineFail(String(e&&e.message||e)); return; }
+  offline.on=true; offline.ready=false; offline.pending=[]; offline.worker=w;
+  const b=$('offline-btn'); if(b){ b.disabled=true; b.textContent='Starting…'; }
+  $('conn').style.display='none';
+  w.onmessage=ev=>{
+    const m=ev.data||{};
+    if(m.type==='event') offlineDeliver(m.ev,m.data);
+    else if(m.type==='ready'){
+      offline.ready=true;
+      const q=offline.pending; offline.pending=[];
+      q.forEach(x=>w.postMessage({type:'emit',ev:x[0],data:x[1]}));
+    }
+    else if(m.type==='fail') offlineFail(m.msg);
+    else if(m.type==='log') console.warn('[offline engine]',m.msg);
+  };
+  w.onerror=ev=>offlineFail((ev&&ev.message)||'worker error');
+  w.postMessage({type:'start'});
+  // Queued until the engine is up, then delivered in order.
+  socket.emit('createRoom',{name:id.name||'You',avatar:id.avatar||'',accountToken:'',roundsTotal:roundsTotalPref});
+}
 
 /* ── sound effects (public/sfx.js) ── */
 const MK='ddp.sfxMuted';
@@ -15414,6 +15507,7 @@ function renderLobby(G){
   let h='';
   for(let i=0;i<4;i++) h+=slotHTML(G,i);
   $('l-slots').innerHTML=h;
+function setAILevel(level){ if(host) send('setAILevel',{level:level}); }
   const ready=G.players.every(p=>p.connected||p.isAI);
   // Length is the host's choice at creation time — everyone else finds out
   // here, so it's stated on the lobby rather than only implied by the
@@ -15428,6 +15522,14 @@ function renderLobby(G){
   if(lobbyInviteEligible&&!friendsLoadedOnce){
     friendsLoadedOnce=true;
     socket.emit('getFriends',{token:accountToken});
+  }
+  const aiOn=G.players.some(p=>p.isAI)&&!G.ranked&&!G.daily&&!G.campaign;
+  $('l-ai-row').style.display=aiOn?'flex':'none';
+  if(aiOn){
+    const hard=G.aiLevel==='hard';
+    $('l-ai-hard').classList.toggle('active',hard);   $('l-ai-hard').setAttribute('aria-pressed',hard?'true':'false');
+    $('l-ai-normal').classList.toggle('active',!hard); $('l-ai-normal').setAttribute('aria-pressed',hard?'false':'true');
+    $('l-ai-hard').disabled=$('l-ai-normal').disabled=!host;   // only the host chooses; everybody else sees it
   }
   renderLobbyFriendPicker();
 }

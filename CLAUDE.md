@@ -5506,3 +5506,34 @@ Rules:
 - **Frame**: `worldtour-art/make_local.py` puts each person inside `worldtour-art/rings/ring_local.png`, a single thin brass octagon line (no star, no lozenge, no ornament), so an ordinary local cannot be mistaken for a Great Eight member (ornate ring + star) or a champion (their country's seal). Same cutout/head size as the other portraits (`make_portrait.make`); output `public/campaign/worldtour/locals/<cc>/NN.webp`, 384px RGBA. New filenames, so no `sw.js` CACHE bump.
 - **Two cutouts in `make_local.py`.** Italy and Spain use `make_portrait.cutout` (a brightness/saturation band): fine for them, but on other sets it ate grey and white hair and beards (a hole in a white beard, bites out of white hair) and left grey islands where the backdrop was a little lighter or darker. **Every country except Italy and Spain was made with `WT_CUTOUT=model`** (`cutout_model`: the smooth backdrop is fitted from the top and side strips as a quadratic surface, a pixel is backdrop only if it matches that surface AND touches the border). **Use `WT_CUTOUT=model` for any new country.** A grey garment close to the backdrop colour needs a tighter match: `WT_TOL=9` (default 15) fixed Denmark 17's sweater, `WT_TOL=6` leaves a grey halo round the hair. A light jacket edge can still leave a small bite at 9: add `WT_CLOSE=8` (fills small concave bites in the outline; Britain 22 was made with `WT_TOL=9 WT_CLOSE=8`; closing is WRONG when long hair leaves a gap to the shoulders, it fills it with backdrop). **When a grey garment AND a lighter halo beside the hair both occur (Poland 12), split the tolerance: `WT_TOL_TOP=26 WT_TOL=9 WT_SPLIT=0.80`** (loose above the split, where there is only hair and backdrop; tight below it, where the garment is). Poland 12 was made with exactly that. `WT_LOCALS_OUT=<dir>` writes somewhere else for a test run. Run with `--contact <cc>` and LOOK at the sheet: the checks that pass on numbers (26 files, no errors) do not catch a hole in a beard.
 - Checked: the real `server.js` seats 27 unique locals over tables 1-9 for all ten countries (scratch harness) and still returns the generic id for other countries; `node --check` passes. **Not run**: a real table with the new portraits through the socket, a phone.
+
+## Hard computers (casual lobby option, 2026-12)
+- **A room option, `G.aiLevel` = `'normal'` (default) or `'hard'`**, set by the host with the `setAILevel` socket event while the room is still in the
+  lobby (casual rooms only: ranked, daily and campaign refuse it and `aiChoose` ignores it there). The lobby shows a **Normal | Hard pill in the
+  header** (`#l-ai-row`, between the title and the buttons) once at least one seat is a computer; the host can click it, everybody else sees it
+  disabled. It rides in `publicState.aiLevel`. It sits in the header, not under the seats, because the landscape lobby had exactly no spare height
+  at 667x375 (a row under the seats made it scroll by 26px).
+- **`aiChoose` hands the decision to `hardAIChoose` when the room is hard** (falls back to the normal AI on any error, or when there is no human to
+  play against). Hard = the same Monte Carlo (`sampleWorld` from voids, counts, passing) but each candidate card is scored on
+  `-(target's round points) + HARD_AI_OWN_WEIGHT (0.5) * (own round points)`, after `applyHardRules` (the standard rules) has filtered the legal cards.
+  **The target is the human with the best total** (`hardTargetFor`; with one human, that human), so with several humans the computers
+  go after whoever is ahead. Passing is the normal `aiSelectPass`. `hardHuntPool` narrows or widens the candidates BEFORE the simulation:
+  lead only suits the target can still be forced to follow (prefer ones a teammate is void in), never lead a card that is certain to win unless it is safe
+  (nobody void, or the void players cannot hold a heart of 10+ / the Q-spade, or those are gone); always allow a heart of 2-4 and a spade of J or lower
+  (while the Q-spade is out and not held) as hunting leads; **target winning the trick: take a clean low lead off him (not hearts, not spades while the
+  Q is unplayed, nothing void behind) else stay under him and throw the biggest penalty card (if EVERY legal card beats his, take it with the lowest,
+  never the K)**; someone else winning: hold penalty cards back except an endangered Q-spade or heart of 10+ (bare, or one guard with 3+ lower
+  cards out), which goes in as an extra candidate; **moon alert** (`moonPaceOwner === target`, which needs >= `MOON_PACE_MIN_CARDS` = 2 penalty cards) overrides all
+  of it until a penalty card lands on a computer's trick: lead a suit he is void in (hearts first), take dirty/heart tricks off him with the lowest card
+  that beats him, throw the smallest penalty card on a computer's trick, never feed him.
+- **Developed against the owner playing a test copy of `server.js` (a throwaway `server.hunt.test.js`, now deleted)** and tuned by his reports, so these rules
+  are the result of specific bad hands, not theory: the K-of-hearts overtake, the certain-winner lead that scooped penalty cards, the endangered
+  Q-spade, the first-round low lead that all three computers ducked under.
+- **Measured honestly, it is NOT measurably harder than Normal against the game's own rule-based player**: 180 four-round games each, that stand-in scored
+  -37.4 against Hard and -35.1 against Normal (noise is about +-2.5). It plays a visibly different, more targeted style; do not describe it as "harder" in
+  strength terms without a better opponent to measure against. The Asia boss clear rates in `levels-501-600.json` were measured with an EARLIER, simpler hunter bot
+  (`championHunterChoose` in `campaign-design/worldtour-levels/engine.js`), not this one.
+- Offline play works with it for free (the worker evaluates `server.js`; `setAILevel` is in `OFFLINE_EVENTS`).
+- **Verified**: headless through `engine.js` (Hard picks a different card than Normal in a clean-lead scenario; full 4-round games), and in the preview against
+  the real server (button toggles and persists across a reload, 11 tricks of a real room played with Hard, no server errors, lobby fits 667x375).
+  **NOT verified**: on a phone, or with two humans in the room.

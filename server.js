@@ -1284,6 +1284,10 @@ function aiChoose(G, pi) {
 
     for (let s = 0; s < samples; s++) {
       const world = sampleWorld(G, pi);
+  if (G.aiLevel === 'hard' && !G.ranked && !G.daily && !G.campaign) {
+    try { const hc = hardAIChoose(G, pi); if (hc) return hc; } catch (e) { /* any problem: the normal AI below plays instead */ }
+  }
+
       for (let ci = 0; ci < pool.length; ci++) {
         totals[ci] += evaluateCandidate(G, pi, pool[ci], world);
       }
@@ -1310,6 +1314,220 @@ function computeMmrChanges(scores) {
     : 1; // nobody scored positive — fall back so normalizedScore just equals the raw score
   return scores.map(score => {
     const normalized = score / avgPositive;
+// ══ HARD computers ═══════════════════════════════════════════════════════
+// A room option (G.aiLevel === 'hard', picked by the host in the casual lobby; never ranked, daily or campaign). Every computer seat
+// then plays against the HUMAN who is ahead (the one with the best total; with one human, that human): the same Monte Carlo as the
+// normal AI (guessing where the hidden cards are from the voids, the counts and the passing), but each card is scored on
+//   -(the target's points this round) + HARD_AI_OWN_WEIGHT * (its own points)
+// and the standard hard rules (applyHardRules) still run first. On top of that hardHuntPool adds the hunting rules:
+// lead what he must follow, dump the big penalty card on his winning trick, keep penalty cards back when somebody else is winning
+// (except an endangered Q-spade / heart of 10+), take a clean low lead off him, and break his moon run once the game's own
+// moonPaceOwner raises the alert. Passing stays the normal AI's. Falls back to the normal AI when there is no human to play against.
+const HARD_AI_OWN_WEIGHT = 0.5;
+function hardTargetFor(G, pi) {
+  let best = -1;
+  for (let i = 0; i < 4; i++) {
+    if (i === pi || G.players[i].isAI) continue;
+    if (best === -1 || G.players[i].score > G.players[best].score) best = i;
+  }
+  return best;
+}
+function hardAIChoose(G, pi) {
+  const target = hardTargetFor(G, pi);
+  if (target < 0) return null;
+  return hardHunterChoose(G, pi, target, HARD_AI_OWN_WEIGHT);
+}
+function hardUtilityDeltas(G, pi, candidate, world) {
+  const simG = {
+    players: [0, 1, 2, 3].map(i => ({
+      hand: i === pi ? G.players[pi].hand.filter(c => !eqC(c, candidate)) : [...world[i]],
+      tricks: [...G.players[i].tricks],
+    })),
+    currentTrick: G.currentTrick.map(t => ({ player: t.player, card: t.card })),
+    trickNum: G.trickNum,
+    trickLeader: G.trickLeader,
+  };
+  simG.currentTrick.push({ player: pi, card: candidate });
+  const delta = simulateRoundFrom(simG);
+  const moon = checkMoon(simG);
+  if (moon >= 0) return [0, 1, 2, 3].map(i => (i === moon ? 60 : -20));
+  return delta;
+}
+
+// What the hunters add on top of the Monte Carlo choice (test only):
+//  - LEADING: never lead a suit the target is provably void in (he would just dump penalty cards on it); lead what he must follow.
+//  - the target is WINNING the trick right now: stay under his card (never take it off him) and throw the biggest penalty card legal.
+//  - somebody ELSE is winning: hold the penalty cards back (a computer would just eat them), keep them for when the target wins.
+function hardHuntPool(G, pi, human, legal) {
+  const trick = G.currentTrick;
+  const pv = c => -cardVal(c);                       // size of the penalty a card carries (0 for a clean card)
+  let pool = legal;
+  // MOON ALERT (exception to everything below): the target has taken every penalty card so far and is on pace for the moon
+  // (moonPaceOwner, the game's own test). Until somebody ELSE banks a penalty card the bots stop hunting and break the run:
+  //   - leading: play a suit he cannot follow (he cannot win it), hearts first, so a bot wins it and a penalty card lands on a bot;
+  //   - he is winning: do not feed him; take the trick off him with the lowest card that beats him (a heart trick or one with penalty on it);
+  //   - a bot is winning: throw the SMALLEST penalty card on it, which breaks the run cheaply.
+  // The moment a penalty card sits on a trick a bot is winning (or the pace owner changes) this switches off and the hunt resumes.
+  const alertOn = (() => {
+    if (moonPaceOwner(G) !== human) return false;
+    if (trick.length && trick.some(t => pv(t.card) > 0) && trickWinner(trick) !== human) return false;   // already broken this trick
+    return true;
+  })();
+  if (alertOn) {
+    if (trick.length === 0) {
+      const v = inferVoidSuits(G)[human];
+      const voidLeads = pool.filter(c => v.has(c.suit));
+      const heartLeads = voidLeads.filter(c => c.suit === '♥');
+      if (heartLeads.length) return heartLeads;
+      if (voidLeads.length) return voidLeads;
+    } else {
+      const ledS = trick[0].card.suit, win = trickWinner(trick), winC = trick.find(t => t.player === win).card;
+      if (win === human) {
+        const over = pool.filter(c => c.suit === ledS && RV[c.rank] > RV[winC.rank]);
+        if ((ledS === '♥' || trick.some(t => pv(t.card) > 0)) && over.length) {
+          let low = over[0]; for (const c of over) if (RV[c.rank] < RV[low.rank]) low = c; return [low];
+        }
+        const noPen = pool.filter(c => pv(c) === 0);                       // never feed his run
+        return noPen.length ? noPen : pool;
+      }
+      const pens = pool.filter(c => pv(c) > 0);
+      if (pens.length) {
+        let small = pens[0]; for (const c of pens) if (pv(c) < pv(small)) small = c; return [small];
+      }
+      return pool;
+    }
+  }
+  if (trick.length === 0) {
+    // Card counting: per suit, how many cards are still unaccounted for (13 - played - mine), who is provably void in it
+    // (inferVoidSuits) and so cannot hold any. The target can only be FORCED to follow a suit he can still hold; a teammate
+    // that is void in the suit can throw a penalty card onto the trick, so those suits score higher.
+    const voids = inferVoidSuits(G);
+    const mine = G.players[pi].hand;
+    // A lead that is CERTAIN to win the trick (every card of that suit still out is lower: I hold 6 and J of diamonds, only 2, 4, 5
+    // are out) is only worth it when it cannot cost me penalty points: otherwise I take the trick together with every penalty
+    // card the others throw onto it. It is SAFE (a plain +10) when
+    //   - nobody is provably void in the suit (everybody has to follow; hearts, and spades while the Q is still out, excluded), e.g.
+    //     the ace on the first round of a suit, or the king on the second once the ace has gone, or
+    //   - the big penalty cards are already gone (no heart of 10+ and not the Q-spade left among the unseen cards).
+    // Otherwise only a lead that somebody else can still beat is made. If nothing qualifies the old choice stays.
+    const played0 = playedCardsThisRound(G);
+    const unseen = (suit, r) => !played0.some(x => x.suit === suit && x.rank === r) && !mine.some(x => x.suit === suit && x.rank === r);
+    const qOut = unseen('♠', 'Q');
+    let maxPen = qOut ? 26 : 0;
+    for (const r of Object.keys(RV)) if (unseen('♥', r)) maxPen = Math.max(maxPen, RV[r]);
+    const beatable = c => Object.keys(RV).some(r => RV[r] > RV[c.rank] && unseen(c.suit, r));
+    // Who could throw a big penalty card on it? Only a player void in the led suit, and only one who can still HOLD such a card:
+    // not provably void in that card's suit, and not known (from my own pass) to be in somebody else's hand. If none of the
+    // void players can have one, a certain winner is a free +10 even though somebody cannot follow.
+    const certain = certainOpponentCards(G, pi);
+    const bigUnseen = [];
+    for (const r of Object.keys(RV)) if (RV[r] >= 10 && unseen('♥', r)) bigUnseen.push({ suit: '♥', rank: r });
+    if (qOut) bigUnseen.push({ suit: '♠', rank: 'Q' });
+    const couldHold = (i, card) => !voids[i].has(card.suit) &&
+      ![0, 1, 2, 3].some(j => j !== i && j !== pi && certain[j].some(x => x.suit === card.suit && x.rank === card.rank));
+    const safeCertain = c => {
+      if (maxPen < 10) return true;
+      if (c.suit === '♥' || (c.suit === '♠' && qOut)) return false;      // the followers themselves would put penalty cards on it
+      return [0, 1, 2, 3].filter(i => i !== pi && voids[i].has(c.suit))
+        .every(i => !bigUnseen.some(card => couldHold(i, card)));
+    };
+    const fine = pool.filter(c => beatable(c) || safeCertain(c));
+    if (fine.length) pool = fine;
+    const score = suit => {
+      const unseen = suitRemainingCount(G, suit) - mine.filter(c => c.suit === suit).length;   // cards of this suit other players still hold
+      if (unseen <= 0 || voids[human].has(suit)) return -1;                                     // he cannot be made to follow
+      const mates = [0, 1, 2, 3].filter(i => i !== pi && i !== human && voids[i].has(suit)).length;
+      return 1 + 3 * mates + Math.min(unseen, 6) / 6;                                          // more cards out = more chance he holds the high ones
+    };
+    let top = -1;
+    for (const c of pool) top = Math.max(top, score(c.suit));
+    if (top < 0) return pool;
+    const out = pool.filter(c => score(c.suit) === top);
+    // Always-allowed hunting leads, whatever suit scores best: a LOW heart (2, 3 or 4) that others still have to beat or follow,
+    // and a spade of J or lower while the Q-spade is still out and I do not hold her (it flushes her out of somebody's hand).
+    // Only into a suit the target is not void in. The Monte Carlo then picks among them.
+    const holdQ = mine.some(x => x.suit === '♠' && x.rank === 'Q');
+    for (const c of legal) {
+      if (out.includes(c) || voids[human].has(c.suit)) continue;
+      const lowHeart = c.suit === '♥' && RV[c.rank] <= 4 && beatable(c);
+      const huntSpade = c.suit === '♠' && RV[c.rank] <= RV.J && qOut && !holdQ;
+      if (lowHeart || huntSpade) out.push(c);
+    }
+    return out;
+  }
+  const led = trick[0].card.suit;
+  const winner = trickWinner(trick);
+  const winCard = trick.find(t => t.player === winner).card;
+  if (winner === human) {
+    // Taking a clean trick off him is a free +10 for me and one less for him: do it (the first round of a suit, a low lead) whenever it
+    // cannot cost penalty points: not hearts, not spades while the Q is unplayed (the standard A/K-spade rules also still apply, they
+    // ran before this), no penalty card on the table yet, and nobody still to play is provably void in the suit (no dump onto it).
+    // The Monte Carlo then picks which of the cards that beat him to use.
+    {
+      const qPlayed = playedCardsThisRound(G).some(x => x.suit === '♠' && x.rank === 'Q');
+      const penSuit = led === '♥' || (led === '♠' && !qPlayed);
+      const vv = inferVoidSuits(G);
+      const toAct = [0, 1, 2, 3].filter(i => i !== pi && !trick.some(t => t.player === i));
+      const dumpRisk = toAct.some(i => vv[i].has(led));
+      const cleanTrick = !trick.some(t => pv(t.card) > 0);
+      if (!penSuit && cleanTrick && !dumpRisk) {
+        const over = pool.filter(c => c.suit === led && RV[c.rank] > RV[winCard.rank] && pv(c) === 0);
+        if (over.length) return over;
+      }
+    }
+    const under = pool.filter(c => !(c.suit === led && RV[c.rank] > RV[winCard.rank]));
+    if (!under.length) {   // every legal card beats his: I must take the trick, so take it with the LOWEST card (never the K when a lower one wins too)
+      let low = pool[0]; for (const c of pool) if (RV[c.rank] < RV[low.rank]) low = c;
+      return [low];
+    }
+    pool = under;
+    let best = pool[0];
+    for (const c of pool) if (pv(c) > pv(best)) best = c;
+    return pv(best) > 0 ? [best] : pool;
+  }
+  // Somebody else is winning: normally keep the penalty cards, EXCEPT a penalty card that is in danger of being hunted out of the
+  // hand later: the Q-spade, or a heart of 10+, when it is the only card of its suit (or one guard) while plenty of LOWER cards of
+  // that suit are still out for others to lead (a high heart that is the highest still out is the same danger). Dumping it now
+  // is then a candidate too and the Monte Carlo weighs it against the clean cards (it simulates the rest of the round).
+  const clean = pool.filter(c => pv(c) === 0);
+  if (!clean.length) return pool;
+  const hand = G.players[pi].hand;
+  const played = playedCardsThisRound(G);
+  const endangered = c => {
+    const isQ = c.suit === '♠' && c.rank === 'Q';
+    const isHigh = c.suit === '♥' && RV[c.rank] >= 10;
+    if (!isQ && !isHigh) return false;
+    const mine = hand.filter(x => x.suit === c.suit).length;
+    const lowerUnseen = Object.keys(RV).filter(r => RV[r] < RV[c.rank] &&
+      !played.some(x => x.suit === c.suit && x.rank === r) && !hand.some(x => x.suit === c.suit && x.rank === r)).length;
+    return lowerUnseen >= 1 && (mine === 1 || (mine === 2 && lowerUnseen >= 3));
+  };
+  const risky = pool.filter(c => pv(c) > 0 && endangered(c));
+  return risky.length ? clean.concat(risky) : clean;
+}
+function hardHunterChoose(G, pi, champ, w) {
+  const legal0 = legalCards(G, pi);
+  if (legal0.length === 1) return legal0[0];
+  // same hard pre-filter the real computers use (never lead/overtake A/K spades while the Q is unaccounted for, ...)
+  let legal = legal0;
+  try { const f = applyHardRules(G, pi, legal0); if (f && f.length) legal = f; } catch (e) {}
+  if (legal.length === 1) return legal[0];
+  legal = hardHuntPool(G, pi, champ, legal);
+  if (legal.length === 1) return legal[0];
+  const samples = Math.max(10, Math.min(80, samplesFor(legal.length, G.trickNum)));
+  const totals = new Array(legal.length).fill(0);
+  for (let s = 0; s < samples; s++) {
+    const world = sampleWorld(G, pi);
+    for (let ci = 0; ci < legal.length; ci++) {
+      const d = hardUtilityDeltas(G, pi, legal[ci], world);
+      totals[ci] += -d[champ] + w * d[pi];
+    }
+  }
+  let b = 0;
+  for (let ci = 1; ci < legal.length; ci++) if (totals[ci] > totals[b]) b = ci;
+  return legal[b];
+}
+
     const raw = 25 * normalized;
     return Math.round(Math.max(-40, Math.min(40, raw)));
   });
@@ -2251,6 +2469,7 @@ function createRoom(hostName, hostAvatar, hostAccountId, opts) {
     rankedTimers: [null, null, null, null], // per-seat disconnect→AI-takeover timeout handles (ranked only)
     players: Array.from({ length: 4 }, (_, i) => ({
       name: i === 0 ? hostName : 'Empty seat',
+    aiLevel: 'normal',           // 'normal' | 'hard' (casual lobby option, see hardAIChoose)
       avatar: i === 0 ? sanitizeAvatar(hostAvatar) : null,
       accountId: i === 0 ? (hostAccountId || null) : null,
       // Equipped player title and rank-set material, resolved once at
@@ -11772,6 +11991,7 @@ function publicState(G) {
     lastTrick: G.lastTrick || null,
     drawCards: G.drawCards.map((c, i) => (G.drawRevealed[i] ? c : null)),
     drawRevealed: G.drawRevealed,
+    aiLevel: G.aiLevel === 'hard' ? 'hard' : 'normal',
     roundBefore: G.roundBefore,
     lastTrickMsg: G.lastTrickMsg || '',
     moonShooter: G.moonShooter,
@@ -13568,6 +13788,14 @@ io.on('connection', (socket) => {
       if (isBlitz(G)) trackStat(() => db.recordBlitzGameStarted(p.accountId));
       else trackStat(() => db.recordGameStarted(p.accountId));
     }
+  // Host picks how the computers play (casual rooms only, while still in the lobby).
+  socket.on('setAILevel', ({ code, level }) => {
+    const G = findRoom(code);
+    if (!G || G.ranked || G.daily || G.campaign || G.phase !== 'lobby' || !isHostSocket(G, socket)) return;
+    G.aiLevel = level === 'hard' ? 'hard' : 'normal';
+    broadcastRoom(G);
+  });
+
     startDraw(G, 1);
   });
 

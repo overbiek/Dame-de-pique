@@ -4667,6 +4667,48 @@ before pushing.
   `node --check` and the client (driven with injected events in the preview) were
   exercised. Test a real invite between two accounts before trusting it.
 
+## Offline Casual vs computers (the real engine in a Web Worker)
+- **Offline menu rules (2026-12-21, owner).** With `html.net-down`: every menu tile except Casual Play and the Inbox button is greyed and a tap only shows a banner; in Casual Play `Create a game` runs `startOffline()`, the join-code part is hidden, and the lobby starts with EMPTY seats that the player fills with +AI (no auto-fill, code row hidden). Checked in landscape at 915x412 and 667x375.
+- **Offline menu and weak signal (2026-12-21).** While `netDown` (no answer 3 s after opening, `connect_error` or `disconnect`) the menu's friends box reads "Offline mode / Play vs computers" for everyone and opens Casual. `sw.js` `networkFirst` gives a page or script 4 s before using the saved copy (then 300 ms each for 30 s, or three files in a row cost 12 s), and keeps the Google Fonts, whose stylesheet blocks the first paint. A connection slower than 4 s therefore shows the previously saved version that once.
+- **No profile and no login needed (2026-12-21).** Offline a saved login cannot be resumed, so `offlineIdentity()` uses the signed-in name cached in `ddp.lastName` (written on `authOk`, removed on logout), and `goCasual()` shows the create panel offline whether or not there is a name. There is no separate offline button (removed on the owner's request, online too).
+- **Casual against three computers runs with no connection; Campaign, Ranked, Daily and everything
+  account-bound stay online-only.** Offline, Casual Play's ordinary `Create a game` calls `startOffline()`.
+- **There is no second copy of the rules.** `server.js` serves itself at `/engine/server.js`;
+  `public/offline/engine-worker.js` fetches that file and `public/offline/engine-host.js` evaluates it
+  with `new Function('require','process','console','__dirname','module','exports', src)` behind stand-ins
+  for express / http / socket.io / crypto / path. The engine only ever uses `socket.on/emit/id/join/leave`
+  and `io.to().emit`, and there is exactly one client, so every emit goes to it. Crypto is Math.random
+  (nothing adversarial offline). **Keep `server.js` free of new top-level `require`s of anything the
+  stand-ins don't know, or the worker throws "unexpected require" and offline play dies silently-ish**
+  (the page shows the "couldn't start" banner).
+- **No DATABASE_URL in the worker, so it is guest-only: no stats, credits, achievements, accounts.** The
+  final screen gets a synthetic `finalCreditsOk` with all-null credits so the "..." placeholder clears.
+- **Client bridge** (`offline` object + `offlineSend/offlineDeliver/offlineStop`, right after
+  `const socket=io(...)`): while `offline.on`, `socket.emit` is replaced and only the events in
+  `OFFLINE_EVENTS` (createRoom, setAI, startGame, revealDraw, startRound, selectPass, playCard,
+  confirmRound, endGame, endVote, leaveRoom) are posted to the worker; everything else is dropped.
+  Worker events are handed to the page's ordinary `socket.on` handlers through `socket.listeners(ev)`, so
+  every screen is the one online games use. The lobby starts with empty seats and the player adds the
+  computers. `leftRoom`/`roomClosed` stop the worker. `saveSession` is a no-op offline (an offline
+  room must never be "rejoined" on the real server), and the "Reconnecting..." pill is suppressed.
+- **Seat indices move.** The seat draw reshuffles seats, so `joined.playerIndex` is stale after the draw;
+  always use `S.myIndex` (the client already does; a test driver that kept `me` stalled on exactly this).
+- **Service worker (`ddp-v20`)** precaches `/socket.io/socket.io.js` (the page cannot start without it; the
+  fetch handler used to skip everything under `/socket.io`), `/sfx.js`, `/music.js`, the two offline files and
+  `/engine/server.js`, adding each asset separately so one failure cannot empty the cache. Every
+  successful navigation to `/` also stores a fresh copy of the page, so the offline fallback is the
+  newest index.html, not the install-time one. `.js` stays network-first (4 s limit), so the engine is
+  the latest when the connection is reasonable.
+- **Verified**: Node test driving the real `server.js` through the host (4-round game, 294 events, ~5.7 s
+  with timers capped, no errors); then in the preview with the server STOPPED: lobby -> draw -> pass ->
+  4 rounds -> final screen, no console errors, cold reload of the page from the service-worker cache,
+  and a second offline game from that cold start. **Not verified**: speed of the AI search on a phone
+  (the Monte Carlo runs in the worker so animations are not blocked, but the per-move time is unmeasured),
+  and a first-ever start with no connection (the files must have been fetched once while online).
+- **Not covered offline, on purpose**: card sounds and scene
+  / avatar images are runtime-cached, so only what was seen while online is there. If that matters, add an
+  "available offline" prefetch of the core set.
+
 ## Campaign is always Obsidienne, and its background is full screen
 - **`syncCampaignTheme()` (called from `show()` and `applyTableTheme`) puts `data-theme="obsidienne"` on `<html>`
   whenever the campaign map/hub is showing, and on the table/lobby/summary/final screens of a campaign
@@ -5479,6 +5521,8 @@ Rules:
 - **Buying attempts shows a spend pop-up (2026-11-03):** `runCreditTally(from,to,true)` reuses the left-side credit box (`#credit-tally`) in a spend mode: slides in, counts DOWN with a falling tick, red "-50", `confirm` chime, slides away (~2.4s). Fired from the `campaignShopOk` handler whenever `d.bought` is set (the out-of-attempts popup AND the Shop's Boosts tab), with `from = balance + price`. The box is moved to `<body>` on first use: it lives inside `#app`, a z-index:1 stacking context, so its z-index only counted among the app's screens and it rendered UNDER the World Tour map layer (z 2000), same trap as `#camp-prologue`. Its z-index is now 2600. Verified in the preview over the Europe map at 915x412; the purchase itself was not run against a server with an account.
 - **The "<Country> has its champion" invitation popup shows the champion's picture** (`showInvite`/`champSeal` in wt-map.js; it used to be a brass seal with the country letters). Asia and Africa have no champion art yet, so they keep the letter seal, as does a picture that fails to load. The popup still fits 915x412 (button bottom 344) and 667x375 (326) without scrolling at the 108px picture.
 
+- **Levels 701-800 (continent 4, South America; wired into server.js by make_server_block.py):** `campaign-design/worldtour-levels/levels-701-800.json` (+ `.csv`), list in `campaign-design/worldtour-levels-701-800-list.md`, built with `BASE=700` (see `worldtour-missions.md` section 8). 96/100 in band; misses 706 753 796 accepted by Robin, 743 set by Robin to clear 11 tricks / gold 12 tricks (clear 29%); gold bars of 32 weak levels re-aimed at ~5% (2026-11-03).
+
 ## World Tour: AFRICA is playable (levels 601-700, 2026-11-03)
 - **Same wiring as Asia.** Levels: `levels-601-700.json` is generated into `server.js` by `make_server_block.py` (now Europe + Asia + Africa: `WT_COUNTRIES` has 30 rows, chapter ids 41-70, slugs `wt_egy`..`wt_zaf`; ISO alpha-3 codes EGY TUN MAR DZA GHA NGA UGA KEN TZA ZAF; client mirror of the champion/local names in index.html). Lead per country is the script's spotlight (Cairo Scholar, Tunis Closer, Marrakech Charmer, Accra Optimist, Kampala Wildcard, Nairobi Jester, Dar es Salaam Sharp); Algiers (full group), Lagos (the PLAYER) and Cape Town (all eight) take two members of my choosing, and the second member at every Keeper's Table is my pick. Checked headless with the real server.js: all 100 levels load, hands are 13 cards, bosses have 8 hands, seats and backgrounds resolve.
 - **Story**: `worldtour-script/make_africa_story.py` reads `afbeeldingen/World Tour/Africa/Africa_World_Tour_Movie_Script.docx` into `public/campaign/worldtour/africa-story.json` (same block ids as Asia: `<CC>.open|<n>|handoff`, n = 1-100 within Africa, plus `world['revisit.AFRICA']`, `['commit.AFRICA']`, `['callbacks.AFRICA']`). Differences from Asia: no flight scene and no IF/ELSE cue blocks; `MOVE - <place>` headings become `["loc",2]` (tables 5-9 at the second public location), `SIDE SCENE` headings stay inside the block, the Cape Town epilogue ("ONE DAY OFF") is that country's `handoff`. For the other nine countries the scene after table 10 already carries the champion handover and "NEXT STOP", so their `handoff` is empty (nothing plays after the invitation modal). `wtLoadStory` merges the africa file like the asia one; `WT_STORY_VER` is 8.
@@ -5493,8 +5537,6 @@ Rules:
 - **wt-map.js**: `SOUTHAMERICA` list (ISO numeric ids 740 862 170 218 604 152 032 858 600 076; `games` are local card games in my own words), `ALL = EU+ASIA+AFRICA+SOUTHAMERICA`, `contOf`/`LISTS`/`START` by tens, `BUILT.SA`, DEV menu "Open South America (dev)" (clears tables 1-300). `map-data.json` (now `?v=4`) got the ten city points (same Web Mercator fit) and country frames; a frame is the main landmass plus polygons within 25px, so Easter Island and the Galapagos do not drag the zoom out (`scratchpad` script, not kept: re-derive with the formula in the Africa section).
 - **Art still missing for South America** (all degrade gracefully): location stills (`public/campaign/worldtour/southamerica/<cc>_<1|2|3>.webp`, register the codes next to `WT_EUROPE_BG`), city level-select pictures (`LVLPIC`), gold seals (`SEALS`), the ten `wt_champion_<cc>` / `wt_local_<cc>` portraits (the invitation popup shows the letter seal until a champion picture exists), hero looks for the Great Eight. The previous-continent callback slots are still not played (the bank for this continent is stored).
 - **Verified** in the preview with `?wtdev=1` at 915x412: South America opens on its map with the ten stops and Paramaribo current (30/60 seats from the other three continents), Suriname's country view zooms correctly with its Keeper's Table panel (Wildcard + 1 Great Eight), Paramaribo's last scene and the "Suriname has its champion" popup, Rio's last scene, the Brazil invitation, Brazil's three ending scenes and the "SOUTH AMERICA COMPLETE" screen (40/60), and all 111 story blocks convert with no errors. **Not run**: a real table played through the socket on an account, the world-map preview/revisit/commit flow by hand (the blocks exist and convert), a phone.
-
-- **Levels 701-800 (continent 4, South America; wired into server.js by make_server_block.py):** `campaign-design/worldtour-levels/levels-701-800.json` (+ `.csv`), list in `campaign-design/worldtour-levels-701-800-list.md`, built with `BASE=700` (see `worldtour-missions.md` section 8). 96/100 in band; misses 706 753 796 accepted by Robin, 743 set by Robin to clear 11 tricks / gold 12 tricks (clear 29%); gold bars of 32 weak levels re-aimed at ~5% (2026-11-03).
 
 - **Levels 801-900 (continent 5, NOT wired into the game):** `campaign-design/worldtour-levels/levels-801-900.json` (+ `.csv`), list in `campaign-design/worldtour-levels-801-900-list.md`, built with `BASE=800` (see `worldtour-missions.md` section 9). 100/100 in band; gold bars of 27 weak levels re-aimed at ~5% (2026-11-03).
 
@@ -5533,7 +5575,7 @@ Rules:
   -37.4 against Hard and -35.1 against Normal (noise is about +-2.5). It plays a visibly different, more targeted style; do not describe it as "harder" in
   strength terms without a better opponent to measure against. The Asia boss clear rates in `levels-501-600.json` were measured with an EARLIER, simpler hunter bot
   (`championHunterChoose` in `campaign-design/worldtour-levels/engine.js`), not this one.
-- Offline play is NOT shipped yet (its files are uncommitted); once it is, Hard works there too (`setAILevel` is in `OFFLINE_EVENTS`).
+- Offline play works with it for free (the worker evaluates `server.js`; `setAILevel` is in `OFFLINE_EVENTS`).
 - **The first push of this feature (28326e5) did not work**: hunks staged with `git apply --unidiff-zero` landed on the wrong lines (the server code inside
   `computeMmrChanges`, `setAILevel` inside `startGame` / `renderLobby`). It still passed a syntax check. Fixed by the next commit. Never stage that way:
   build the blob from the working file and run the COMMITTED version.

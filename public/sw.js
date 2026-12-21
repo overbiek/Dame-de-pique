@@ -82,14 +82,22 @@
 // "unknown sound", and the whole set was silent. Same in-place-overwrite trap
 // as v8. Bumping drops the stale copy; the handler below now also fetches
 // .js files network-first so a script change can never be stranded again.
-const CACHE = 'ddp-v19';
+// v20: offline Casual vs computers. The page, the socket.io client script and the
+// game engine itself (/engine/server.js, the same file the online server runs, run in
+// a Web Worker) are now kept for offline use. Added to ASSETS, hence the bump; the
+// fresh copy of '/' is also stored on every successful page load (see 'navigate').
+const CACHE = 'ddp-v20';
 const ASSETS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png',
-                '/brand/marquee-logo.webp', '/brand/marquee-splash-portrait.webp'];
+                '/brand/marquee-logo.webp', '/brand/marquee-splash-portrait.webp',
+                '/socket.io/socket.io.js', '/sfx.js', '/music.js',
+                '/offline/engine-host.js', '/offline/engine-worker.js', '/engine/server.js'];
 
 self.addEventListener('install', e => {
+  // One by one, so a single asset that fails to download cannot leave the cache empty
+  // (addAll is all-or-nothing).
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
+      .then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {}))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -103,16 +111,45 @@ self.addEventListener('activate', e => {
   );
 });
 
+// A weak signal can leave a request hanging for a minute instead of failing, and the
+// game then sits on a blank screen. After this long the saved copy is used, if there
+// is one; the network answer still refreshes it for next time.
+const NET_WAIT_MS = 4000;
+let weakUntil = 0;   // after one wait ran out, the next files don't each wait again
+
+function networkFirst(request, cacheKey, store) {
+  const saved = () => caches.match(cacheKey);
+  const net = fetch(request).then(res => {
+    if (res.ok && store) {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put(cacheKey, copy));
+    }
+    return res;
+  });
+  return new Promise(resolve => {
+    let done = false;
+    const answer = res => { if (!done) { done = true; clearTimeout(timer); resolve(res); } };
+    const wait = Date.now() < weakUntil ? 300 : NET_WAIT_MS;
+    const timer = setTimeout(() => saved().then(hit => {
+      if (hit) { weakUntil = Date.now() + 30000; answer(hit); }
+    }), wait);
+    net.then(res => { weakUntil = 0; answer(res); })
+       .catch(() => saved().then(hit => answer(hit || Response.error())));
+  });
+}
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
 
-  // Never touch the realtime connection
-  if (url.pathname.startsWith('/socket.io')) return;
+  // Never touch the realtime connection (the client script itself is a plain file
+  // and IS kept, otherwise the page cannot even start without a connection)
+  if (url.pathname.startsWith('/socket.io') && url.pathname !== '/socket.io/socket.io.js') return;
   if (e.request.method !== 'GET') return;
 
   // Page loads: always try the network so updates land immediately
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).catch(() => caches.match('/')));
+    // Keep the newest page for offline starts (a share link has a query; the page is the same)
+    e.respondWith(networkFirst(e.request, '/', url.origin === location.origin && url.pathname === '/'));
     return;
   }
 
@@ -122,23 +159,17 @@ self.addEventListener('fetch', e => {
   // the sound effects. They're small, and offline play still works from the
   // copy kept below.
   if (url.origin === location.origin && url.pathname.endsWith('.js') && url.pathname !== '/sw.js') {
-    e.respondWith(
-      fetch(e.request).then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => caches.match(e.request))
-    );
+    e.respondWith(networkFirst(e.request, e.request, true));
     return;
   }
 
-  // Everything else: cache first, fall back to network
+  // Everything else: cache first, fall back to network. The web fonts are kept too:
+  // their stylesheet holds up the first paint, so a weak signal must not decide it.
+  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   e.respondWith(
     caches.match(e.request).then(hit =>
       hit || fetch(e.request).then(res => {
-        if (res.ok && url.origin === location.origin) {
+        if ((res.ok && (url.origin === location.origin || isFont)) || (isFont && res.type === 'opaque')) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }

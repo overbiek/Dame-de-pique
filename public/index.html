@@ -1194,6 +1194,15 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .friends-chip:active{transform:scale(.985)}
 .friends-chip .fc-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--muted)}
 .friends-chip.live .fc-dot{background:#3fbf88;box-shadow:0 0 0 3px rgba(63,191,136,.2)}
+.friends-chip.offline .fc-dot{background:#e0a23b;box-shadow:0 0 0 3px rgba(224,162,59,.22)}
+/* Offline mode: only Casual Play works, so the rest of the menu is greyed out. */
+html.net-down #s-menu .menu-tiles .tile:not(.primary),
+html.net-down #s-menu button[onclick="openInbox()"]{opacity:.32;filter:grayscale(1)}
+html.net-down #casual-ready .or, html.net-down #casual-ready .or ~ *{display:none}
+#casual-offline-note{display:none;margin:6px 0 0;text-align:center;font-size:.75rem;color:var(--muted)}
+html.net-down #casual-offline-note{display:block}
+/* the menu and Casual Play already say "Offline mode"; the pill stays for games in progress */
+html.net-down:has(#s-menu.active) #conn, html.net-down:has(#s-landing.active) #conn{display:none!important}
 .friends-chip .fc-label{font-size:.78rem;font-weight:600;color:var(--cream);line-height:1.15}
 .friends-chip .fc-sub{display:block;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .friends-chip .fc-badge{
@@ -6806,7 +6815,7 @@ html.wt-av .dealer-badge{z-index:3}
       <span class="cb-plus" aria-hidden="true">+</span>
     </button>
 
-    <button class="friends-chip deco-box" id="menu-friends" onclick="openFriendsSheet()"
+    <button class="friends-chip deco-box" id="menu-friends" onclick="menuChipClick()"
             style="display:none" aria-label="Friends">
       <span class="fc-dot"></span>
       <span>
@@ -7062,6 +7071,7 @@ html.wt-av .dealer-badge{z-index:3}
 
       <div class="stack">
         <button class="btn btn-primary btn-block" onclick="doCreate()">Create a game</button>
+        <p id="casual-offline-note">Offline: add the computers in the lobby &middot; not counted in stats or credits</p>
       </div>
 
       <div class="or">or join one</div>
@@ -8425,10 +8435,6 @@ function offlineSend(ev,data){
 }
 function offlineDeliver(ev,data){
   socket.listeners(ev).forEach(fn=>{ try{ fn(data); }catch(e){ console.error('offline '+ev,e); } });
-  if(ev==='joined'&&data){
-    // The lobby arrives with the three computer seats already filled; Start is the player's.
-    for(let i=1;i<4;i++) offlineSend('setAI',{code:data.code,slotIndex:i,isAI:true});
-  }
   if(ev==='gameState'&&data&&data.phase==='final'){
     // Nothing is earned offline: clear the final screen's credits placeholder.
     setTimeout(()=>offlineDeliver('finalCreditsOk',{credits:{0:null,1:null,2:null,3:null}}),0);
@@ -8439,7 +8445,9 @@ function offlineStop(){
   offline.on=false; offline.ready=false; offline.pending=[];
   const w=offline.worker; offline.worker=null;
   if(w){ try{ w.postMessage({type:'stop'}); }catch(e){} setTimeout(()=>{ try{ w.terminate(); }catch(e){} },300); }
-  const b=document.getElementById('offline-btn'); if(b){ b.disabled=false; b.textContent='Play offline vs computers'; }
+  // A connection that came back during the offline game had its sign-in swallowed with
+  // every other event, so sign in again now.
+  if(w&&socket.connected&&accountToken&&!account){ lastAuthAction='resume'; socket.emit('resumeSession',{token:accountToken}); }
 }
 function offlineFail(msg){
   offlineStop();
@@ -8447,12 +8455,11 @@ function offlineFail(msg){
 }
 function startOffline(){
   if(offline.on) return;
-  const id=identity();
+  const id=offlineIdentity();
   let w;
   try{ w=new Worker('/offline/engine-worker.js'); }
   catch(e){ offlineFail(String(e&&e.message||e)); return; }
   offline.on=true; offline.ready=false; offline.pending=[]; offline.worker=w;
-  const b=$('offline-btn'); if(b){ b.disabled=true; b.textContent='Starting…'; }
   $('conn').style.display='none';
   w.onmessage=ev=>{
     const m=ev.data||{};
@@ -9034,7 +9041,7 @@ setTimeout(hideSplash,SPLASH_MAX_MS);
 
 /* ── storage (survives app backgrounding) ── */
 const SK='ddp.session';
-function saveSession(){ try{localStorage.setItem(SK,JSON.stringify({room,token}));}catch(e){} }
+function saveSession(){ if(offline.on) return; try{localStorage.setItem(SK,JSON.stringify({room,token}));}catch(e){} }
 function loadSession(){ try{return JSON.parse(localStorage.getItem(SK)||'null');}catch(e){return null;} }
 function clearSession(){ try{localStorage.removeItem(SK);}catch(e){} }
 
@@ -9618,12 +9625,23 @@ function renderRoundsSeg(){
     if(el) el.classList.toggle('active',n===roundsTotalPref);
   });
 }
-function goCasual(){
+/* The signed-in name, kept on the device: without a connection the login cannot be
+   resumed, so identity() knows nothing about a player who does have an account. */
+const LNK='ddp.lastName';
+function lastAccount(){ try{return JSON.parse(localStorage.getItem(LNK)||'null')||{};}catch(e){return {};} }
+function offlineIdentity(){
   const id=identity();
+  if(id.name||!accountToken) return id;
+  const last=lastAccount();
+  return {name:last.name||'', avatar:last.avatar||''};
+}
+function goCasual(){
+  const id=netDown?offlineIdentity():identity();
   const has=!!id.name;
-  $('casual-chip').style.display=has?'flex':'none';
-  $('casual-noprofile').style.display=has?'none':'block';
-  $('casual-ready').style.display=has?'block':'none';
+  // Offline nothing asks for a profile, and editing it (My Account) is not available.
+  $('casual-chip').style.display=has&&!netDown?'flex':'none';
+  $('casual-noprofile').style.display=has||netDown?'none':'block';
+  $('casual-ready').style.display=has||netDown?'block':'none';
   if(has){
     setAvatarInto($('cp-avatar'),id.avatar,id.name);
     $('cp-name').textContent=id.name;
@@ -9632,6 +9650,7 @@ function goCasual(){
   show('landing');
 }
 function doCreate(){
+  if(netDown){ startOffline(); return; }   // no connection: the same lobby, run on this device
   const id=identity();
   if(!id.name){ goPersonal(); return; }
   socket.emit('createRoom',{name:id.name,avatar:id.avatar||'',
@@ -13711,6 +13730,7 @@ function doLogout(skipEmit){
   account=null;
   saveAccountToken('');
   accountToken='';
+  try{ localStorage.removeItem(LNK); }catch(e){}
   // Unlocks belong to the account, so they leave with it — dropping both
   // the loaded catalog and the cached look, rather than leaving the
   // previous player's scene and card front painted for the next one.
@@ -13902,8 +13922,34 @@ let fsTimer=null, pendingFriendInvite=null;
 const ftLast={};                  // friend id -> last time we announced them
 function friendToastsOn(){ try{ return localStorage.getItem('ddp.friendToasts')!=='0'; }catch(e){ return true; } }
 function setFriendToasts(on){ try{ localStorage.setItem('ddp.friendToasts',on?'1':'0'); }catch(e){} }
+/* Without a connection the friends box on the menu says so instead, for everyone,
+   signed in or not; tapping it goes to where the offline game is. */
+var netDown=false;
+function setNetDown(down){
+  if(netDown===down) return;
+  netDown=down;
+  document.documentElement.classList.toggle('net-down',down);
+  updateFriendsChip();
+  if($('s-landing').classList.contains('active')) goCasual();
+}
+document.addEventListener('click',e=>{
+  if(!netDown) return;
+  if(!e.target.closest('#s-menu .menu-tiles .tile:not(.primary), #s-menu button[onclick="openInbox()"]')) return;
+  e.preventDefault(); e.stopPropagation();
+  showBanner('Not available offline. Casual Play works.',{dot:'gold'});
+},true);
+function menuChipClick(){ if(netDown) goCasual(); else openFriendsSheet(); }
 function updateFriendsChip(){
   const chip=$('menu-friends'); if(!chip) return;
+  chip.classList.toggle('offline',netDown);
+  chip.setAttribute('aria-label',netDown?'Offline mode':'Friends');
+  if(netDown){
+    chip.style.display='flex';
+    chip.classList.remove('live','has-req');
+    $('menu-friends-label').textContent='Offline mode';
+    $('menu-friends-sub').textContent='Play vs computers';
+    return;
+  }
   chip.style.display=account?'flex':'none';
   if(!account) return;
   const online=friendsList.filter(f=>f.online).length;
@@ -14925,6 +14971,7 @@ socket.on('authOk',d=>{
   accountToken=d.token;
   saveAccountToken(accountToken);
   account=d.account;
+  try{ localStorage.setItem(LNK,JSON.stringify({name:account.nickname,avatar:account.avatar||''})); }catch(e){}
   updateMenuProfileUI();
   // Now that an account is attached, re-ask: the connect-time request went
   // out as a guest and so couldn't tell us whether TODAY is already played.
@@ -15005,7 +15052,12 @@ socket.on('passwordResetOk',d=>{
 });
 
 /* connection status */
+// No answer a few seconds after opening, a failed attempt or a dropped line: offline.
+setTimeout(()=>{ if(!socket.connected) setNetDown(true); },3000);
+socket.on('connect_error',()=>setNetDown(true));
+socket.on('disconnect',()=>setNetDown(true));
 socket.on('connect',()=>{
+  setNetDown(false);
   hideSplash();
   $('conn').style.display='none';
   const s=loadSession();
@@ -15018,7 +15070,7 @@ socket.on('connect',()=>{
   // device, and the UTC day may have rolled over while the tab sat open.
   socket.emit('getDailyStatus',{accountToken:account?accountToken:''});
 });
-socket.on('disconnect',()=>{ $('conn').style.display='block'; });
+socket.on('disconnect',()=>{ if(!offline.on) $('conn').style.display='block'; });
 
 /* ══════════ LEAVING & COUNTDOWN ══════════ */
 // Two-tap confirm so nobody quits by fat-finger.
@@ -15524,7 +15576,8 @@ function renderLobby(G){
   // here, so it's stated on the lobby rather than only implied by the
   // round badge once play starts.
   const len=`${G.totalRounds} rounds`;
-  $('l-status').textContent=(ready?'All four seats are filled.':'Waiting for players…')+' · '+len;
+  $('l-status').textContent=(ready?'All four seats are filled.':offline.on?'Add the computers with +AI':'Waiting for players…')+' · '+len;
+  document.querySelector('.lobby-code-row').style.display=offline.on?'none':'';   // nobody can join
   $('l-start').style.display=host?'flex':'none';
   $('l-start').disabled=!ready;
   $('l-wait').style.display=host?'none':'block';
@@ -15537,7 +15590,7 @@ function renderLobby(G){
     $('l-ai-hard').disabled=$('l-ai-normal').disabled=!host;   // only the host chooses; everybody else sees it
   }
 
-  lobbyInviteEligible=!G.ranked&&!G.daily&&!!account;
+  lobbyInviteEligible=!G.ranked&&!G.daily&&!!account&&!offline.on;
   if(lobbyInviteEligible&&!friendsLoadedOnce){
     friendsLoadedOnce=true;
     socket.emit('getFriends',{token:accountToken});

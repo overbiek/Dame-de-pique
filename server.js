@@ -13,6 +13,16 @@ const io = new Server(server, {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// The very same engine this file is, handed to the browser so Casual vs computers
+// can run offline: public/offline/engine-worker.js evaluates it in a Web Worker
+// behind a tiny socket.io stand-in (public/offline/engine-host.js). One source,
+// no second copy of the rules to keep in sync. Guest-only there (no DATABASE_URL),
+// so nothing played offline touches stats, credits or accounts.
+app.get('/engine/server.js', (req, res) => {
+  res.type('application/javascript');
+  res.sendFile(path.join(__dirname, 'server.js'));
+});
+
 // ── Accounts (optional — only active if DATABASE_URL is set) ─────
 const DB_ENABLED = !!process.env.DATABASE_URL;
 const db = DB_ENABLED ? require('./db') : null;

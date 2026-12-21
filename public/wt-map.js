@@ -250,26 +250,40 @@ const AFRICA=[
  {k:'TZA',id:'834',name:'Tanzania',city:'Dar es Salaam',games:'Kasino · Rummy',lead:'sharp'},
  {k:'ZAF',id:'710',name:'South Africa',city:'Cape Town',games:'Klawerjas · Last Card',lead:'group'}
 ];
-/* SOUTH AMERICA (tables 301-400 on this layer's numbering, levels 701-800): the route is fixed as the script says (Paramaribo, Caracas, Bogota, Quito, Lima, Santiago, Buenos Aires,
-   Montevideo, Asuncion, Rio de Janeiro). ISO alpha-3 codes like Asia and Africa (SA = the continent key, not a country). `games` are local card games in my own words, not from the script. */
+/* SOUTH AMERICA (tables 301-400 on this layer's numbering, levels 701-800): the route is fixed as the two-city script says (Colombia first, Argentina last). ISO
+   alpha-3 codes like Asia and Africa (SA = the continent key, not a country). `city` names the marker and the level-select picture, `both` is shown where
+   there is room for the two places of the country. `games` are local card games in my own words, not from the script. */
 const SOUTHAMERICA=[
- {k:'SUR',id:'740',name:'Suriname',city:'Paramaribo',games:'Klaverjassen · Pesten',lead:'wildcard'},
- {k:'VEN',id:'862',name:'Venezuela',city:'Caracas',games:'Dominó · Escoba',lead:'group'},
- {k:'COL',id:'170',name:'Colombia',city:'Bogota',games:'Tute · Rummy',lead:'optimist'},
- {k:'ECU',id:'218',name:'Ecuador',city:'Quito',games:'Cuarenta · Truco',lead:'sharp'},
- {k:'PER',id:'604',name:'Peru',city:'Lima',games:'Escoba · Chinchón',lead:'group'},
- {k:'CHL',id:'152',name:'Chile',city:'Santiago',games:'Brisca · Escoba',lead:'player'},
- {k:'ARG',id:'032',name:'Argentina',city:'Buenos Aires',games:'Truco · Escoba de 15',lead:'charmer'},
- {k:'URY',id:'858',name:'Uruguay',city:'Montevideo',games:'Truco · Chinchón',lead:'scholar'},
- {k:'PRY',id:'600',name:'Paraguay',city:'Asuncion',games:'Truco · Tute',lead:'closer'},
- {k:'BRA',id:'076',name:'Brazil',city:'Rio de Janeiro',games:'Truco · Buraco',lead:'jester'}
+ {k:'COL',id:'170',name:'Colombia',city:'Bogota',both:'Bogota · Cartagena',games:'Tute · Rummy',lead:'sharp'},
+ {k:'VEN',id:'862',name:'Venezuela',city:'Caracas',both:'Caracas · Maracaibo',games:'Dominó · Escoba',lead:'wildcard'},
+ {k:'SUR',id:'740',name:'Suriname',city:'Paramaribo',both:'Paramaribo · Nieuw Nickerie',games:'Klaverjassen · Pesten',lead:'group'},
+ {k:'BRA',id:'076',name:'Brazil',city:'Rio de Janeiro',both:'São Paulo · Rio de Janeiro',games:'Truco · Buraco',lead:'optimist'},
+ {k:'ECU',id:'218',name:'Ecuador',city:'Quito',both:'Guayaquil · Quito',games:'Cuarenta · Truco',lead:'jester'},
+ {k:'PER',id:'604',name:'Peru',city:'Lima',both:'Lima · Cusco',games:'Escoba · Chinchón',lead:'scholar'},
+ {k:'BOL',id:'068',name:'Bolivia',city:'La Paz',both:'La Paz · Uyuni',games:'Loba · Truco',lead:'charmer'},
+ {k:'CHL',id:'152',name:'Chile',city:'Santiago',both:'Santiago · Valparaíso',games:'Brisca · Escoba',lead:'closer'},
+ {k:'URY',id:'858',name:'Uruguay',city:'Montevideo',both:'Montevideo · Punta del Este',games:'Truco · Chinchón',lead:'group'},
+ {k:'ARG',id:'032',name:'Argentina',city:'Buenos Aires',both:'Córdoba · Buenos Aires',games:'Truco · Escoba de 15',lead:'player'}
 ];
-const ALL=EU.concat(ASIA,AFRICA,SOUTHAMERICA);       // global country index: Europe 0-9, Asia 10-19, Africa 20-29, South America 30-39 (a table's number on this layer = index*10 + 1..10; its level id = 400 + that)
+/* NORTH + MIDDLE AMERICA (tables 401-500 on this layer's numbering, levels 801-900): the route from Port of Spain to New York, as the script says. */
+const NORTHAMERICA=[
+ {k:'TTO',id:'780',name:'Trinidad and Tobago',city:'Port of Spain',games:'All Fours · Rummy',lead:'group'},
+ {k:'PAN',id:'591',name:'Panama',city:'Panama City',off:[6,6],games:'Rummy · Dominó',lead:'closer'},
+ {k:'CRI',id:'188',name:'Costa Rica',city:'San Jose',off:[-9,-3],games:'Ron · Pinta',lead:'jester'},
+ {k:'GTM',id:'320',name:'Guatemala',city:'Guatemala City',both:'Antigua · Guatemala City',games:'Conquián · Ron',lead:'scholar'},
+ {k:'MEX',id:'484',name:'Mexico',city:'Mexico City',games:'Conquián · Brisca',lead:'group'},
+ {k:'DOM',id:'214',name:'Dominican Republic',city:'Santo Domingo',games:'Casino · Dominó',lead:'charmer'},
+ {k:'JAM',id:'388',name:'Jamaica',city:'Kingston',games:'All Fours · Dominoes',lead:'wildcard'},
+ {k:'CUB',id:'192',name:'Cuba',city:'Havana',games:'Brisca · Dominó',lead:'optimist'},
+ {k:'CAN',id:'124',name:'Canada',city:'Toronto',games:'Euchre · Cribbage',lead:'sharp'},
+ {k:'USA',id:'840',name:'United States',city:'New York',games:'Hearts · Spades · Poker',lead:'player'}
+];
+const ALL=EU.concat(ASIA,AFRICA,SOUTHAMERICA,NORTHAMERICA);       // global country index: Europe 0-9, Asia 10-19, Africa 20-29, South America 30-39, North America 40-49 (a table's number on this layer = index*10 + 1..10; its level id = 400 + that)
 const CID={};ALL.forEach((c,i)=>{CID[c.id]=i;});
-const LISTS={EU:EU,AS:ASIA,AF:AFRICA,SA:SOUTHAMERICA},START={EU:0,AS:10,AF:20,SA:30};
-const contOf=i=>i<10?'EU':i<20?'AS':i<30?'AF':'SA';
+const LISTS={EU:EU,AS:ASIA,AF:AFRICA,SA:SOUTHAMERICA,NA:NORTHAMERICA},START={EU:0,AS:10,AF:20,SA:30,NA:40};
+const contOf=i=>i<10?'EU':i<20?'AS':i<30?'AF':i<40?'SA':'NA';
 const listOf=k=>LISTS[k];
-const BUILT={EU:1,AS:1,AF:1,SA:1};                         // continents that have a map, countries and tables; the other four are still the "not built yet" placeholder
+const BUILT={EU:1,AS:1,AF:1,SA:1,NA:1};                    // continents that have a map, countries and tables; Oceania is still the "not built yet" placeholder
 const CONT={EU:'Europe',AF:'Africa',AS:'Asia',NA:'North America',SA:'South America',OC:'Oceania'};
 const CORDER=['EU','AF','AS','NA','SA','OC'];
 const PREVIEW_KEY={NA:'NORTH AMERICA',SA:'SOUTH AMERICA',AF:'AFRICA',AS:'ASIA',OC:'OCEANIA'};
@@ -280,7 +294,7 @@ const STAGE=[
  [9,9,'Champion decided','A story box crowns the national champion.'],
  [10,10,"The Keeper's Table",'You and two of the Great Eight face the new champion.']
 ];
-const CTINT={IT:'#c07a45',ES:'#d9772b',PT:'#3d8fbf',NL:'#5a7fa0',GB:'#5a6672',BE:'#2f6a4a',DE:'#7a3a9a',PL:'#4a6078',DK:'#7fa8c4',FR:'#c9a24a',EGY:'#c9a24a',TUN:'#b0503a',MAR:'#a8452f',DZA:'#3f8a5a',GHA:'#c9a24a',NGA:'#3f8a5a',UGA:'#c9a24a',KEN:'#8a3a30',TZA:'#3a8f9a',ZAF:'#c9a24a',SUR:'#3f8a5a',VEN:'#c9a24a',COL:'#c9a24a',ECU:'#3a6fb0',PER:'#a8452f',CHL:'#a8452f',ARG:'#6fa8d0',URY:'#6fa8d0',PRY:'#a8452f',BRA:'#3f8a5a'};
+const CTINT={IT:'#c07a45',ES:'#d9772b',PT:'#3d8fbf',NL:'#5a7fa0',GB:'#5a6672',BE:'#2f6a4a',DE:'#7a3a9a',PL:'#4a6078',DK:'#7fa8c4',FR:'#c9a24a',EGY:'#c9a24a',TUN:'#b0503a',MAR:'#a8452f',DZA:'#3f8a5a',GHA:'#c9a24a',NGA:'#3f8a5a',UGA:'#c9a24a',KEN:'#8a3a30',TZA:'#3a8f9a',ZAF:'#c9a24a',SUR:'#3f8a5a',VEN:'#c9a24a',COL:'#c9a24a',ECU:'#3a6fb0',PER:'#a8452f',CHL:'#a8452f',ARG:'#6fa8d0',URY:'#6fa8d0',BOL:'#a8452f',BRA:'#3f8a5a',TTO:'#a8452f',PAN:'#3a6fb0',CRI:'#3f8a5a',GTM:'#3f8a9a',MEX:'#3f8a5a',DOM:'#3a6fb0',JAM:'#c9a24a',CUB:'#a8452f',CAN:'#a8452f',USA:'#3a6fb0'};
 
 let root=null,D=null,dataLoading=null,svg,landG,routeG,marksG,imgW,imgE,paths=[];
 let view={name:'continent',k:'EU',country:null},W=innerWidth,H=innerHeight,cam={minX:0,minY:0,u:1},anim=null;
@@ -296,7 +310,7 @@ function dbg(m){
 }
 /* Countries whose level-select picture exists (public/campaign/worldtour/map/<cc>_select.webp): their tables are chosen on the city screen, the
    others on the side panel. Add a code when its picture arrives. */
-const LVLPIC=['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR','SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN','EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF','SUR','VEN','COL','ECU','PER','CHL','ARG','URY','PRY','BRA'];
+const LVLPIC=['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR','SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN','EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF','SUR','VEN','COL','ECU','PER','CHL','ARG','URY','BRA'];
 const hasPic=k=>LVLPIC.indexOf(k)>=0;
 /* One gold seal per country (public/campaign/worldtour/seals/<cc>.webp; Europe's ten exist, the other continents' come later). A table cleared at GOLD
    shows its country's seal with the table number drawn on top; a plain clear keeps the brass check / brass octagon. A country without a seal keeps the plain look. */
@@ -535,7 +549,7 @@ function renderSeat(){
 function renderCrumb(){
   const v=view;let h='<b>World Tour</b>';
   if(v.name==='continent'||v.name==='cont')h+=' › <b>'+CONT[v.k]+'</b>';
-  if(v.name==='country'){const c=ALL[idxOf(v.country)];h='<b>'+CONT[v.k]+'</b> › <b>'+c.name+'</b> · '+c.city;}
+  if(v.name==='country'){const c=ALL[idxOf(v.country)];h='<b>'+CONT[v.k]+'</b> › <b>'+c.name+'</b> · '+(c.both||c.city);}
   $('crumb').innerHTML=h;
 }
 function renderProg(){
@@ -576,7 +590,7 @@ function renderPanel(){
   if(view.name!=='country'){p.classList.remove('show');return;}
   const c=ALL[idxOf(view.country)],n=tablesOf(c.k),cur=Math.min(n+1,10),sel=selNode||cur;
   const ln=GE[c.lead][0];
-  let h='<div class="ph"><div class="t"><small>'+c.name+'</small><h2>'+c.city+'</h2></div><div class="lead">'+leadBadge(c)+'lead cast</div></div>';
+  let h='<div class="ph"><div class="t"><small>'+c.name+(c.both?' · '+c.both:'')+'</small><h2>'+c.city+'</h2></div><div class="lead">'+leadBadge(c)+'lead cast</div></div>';
   h+='<div class="games">'+c.games+'</div><div class="grid">';
   for(let t=1;t<=10;t++){const st=t<=n?'done':(t===n+1?'cur':'lock');h+='<button class="nd'+(t===sel?' sel':'')+'" data-n="'+t+'" aria-label="Table '+t+'">'+nodeSVG(t,st,c.k,goldAt(idxOf(c.k)*10+t))+'</button>';}
   h+='</div>';
@@ -764,7 +778,7 @@ function travel(idx){
     if(p<1)requestAnimationFrame(step);else{g.remove();toast(ALL[idx+1].city+' is next.');}
   })(t0);
 }
-function showContDone(k){                          // Asia and Africa: the last country of the continent was finished
+function showContDone(k){                          // every continent but Europe: its last country was finished
   wtMarkSeen('wtx_done_'+k);
   const m=$('modal'),nm=CONT[k];
   m.innerHTML='<small>'+nm+' complete</small><h2>10 champions found</h2><div class="meds">'
@@ -807,7 +821,7 @@ function showHowTo(){
 function renderCityNodes(){
   if(!CITY)return;
   const c=curCountry(),n=tablesOf(c.k);
-  $('lvlTitle').textContent=c.city;$('lvlSub').textContent=c.name+' · Tables 1–10';
+  $('lvlTitle').textContent=c.city;$('lvlSub').textContent=c.name+(c.both?' · '+c.both:'')+' · Tables 1–10';
   $('lvlBar').style.width=Math.min(100,n*10)+'%';
   let h='';
   for(let i=1;i<=10;i++){
@@ -876,6 +890,7 @@ function renderDev(){
    ['World map',()=>{if(!euDone())return toast('Finish Europe first (use Skip).');goView({name:'world'});}],
    ['Open Africa (dev)',()=>{for(let t=1;t<=200;t++)devCleared.add(t);saveDevCleared();if(!wtSeqOf('AF')){wtMarkSeen('wtx_cont_AF');wtMarkSeen('wtx_seq_'+(CORDER.filter(x=>x!=='EU'&&wtSeqOf(x)>0).length+1)+'_AF');}goView({name:'continent',k:'AF'},{instant:true});}],
    ['Open South America (dev)',()=>{for(let t=1;t<=300;t++)devCleared.add(t);saveDevCleared();if(!wtSeqOf('SA')){wtMarkSeen('wtx_cont_SA');wtMarkSeen('wtx_seq_'+(CORDER.filter(x=>x!=='EU'&&wtSeqOf(x)>0).length+1)+'_SA');}goView({name:'continent',k:'SA'},{instant:true});}],
+   ['Open North America (dev)',()=>{for(let t=1;t<=400;t++)devCleared.add(t);saveDevCleared();if(!wtSeqOf('NA')){wtMarkSeen('wtx_cont_NA');wtMarkSeen('wtx_seq_'+(CORDER.filter(x=>x!=='EU'&&wtSeqOf(x)>0).length+1)+'_NA');}goView({name:'continent',k:'NA'},{instant:true});}],
    ['Open Asia (dev)',()=>{for(let t=1;t<=100;t++)devCleared.add(t);saveDevCleared();if(!wtSeqOf('AS')){wtMarkSeen('wtx_cont_AS');wtMarkSeen('wtx_seq_1_AS');}goView({name:'continent',k:'AS'},{instant:true});}],
    ['Reset (dev)',devReset],['Close',close]];
   if(view.name==='cont')items.splice(1,0,['Finish continent',()=>{wtMarkSeen('wtx_done_'+view.k);toast(CONT[view.k]+' complete — '+seats()+' / 60 seats filled.');goView({name:'world'},{dur:1800});}]);
@@ -932,7 +947,7 @@ function build(){
 }
 function loadData(){
   if(D)return Promise.resolve(D);
-  if(!dataLoading)dataLoading=fetch('/campaign/worldtour/map-data.json?v=4').then(r=>r.json()).then(j=>{D=j;return j;}).catch(e=>{dataLoading=null;throw e;});
+  if(!dataLoading)dataLoading=fetch('/campaign/worldtour/map-data.json?v=5').then(r=>r.json()).then(j=>{D=j;return j;}).catch(e=>{dataLoading=null;throw e;});
   return dataLoading;
 }
 function drawBase(){

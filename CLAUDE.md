@@ -5533,7 +5533,29 @@ Rules:
   -37.4 against Hard and -35.1 against Normal (noise is about +-2.5). It plays a visibly different, more targeted style; do not describe it as "harder" in
   strength terms without a better opponent to measure against. The Asia boss clear rates in `levels-501-600.json` were measured with an EARLIER, simpler hunter bot
   (`championHunterChoose` in `campaign-design/worldtour-levels/engine.js`), not this one.
-- Offline play works with it for free (the worker evaluates `server.js`; `setAILevel` is in `OFFLINE_EVENTS`).
+- Offline play is NOT shipped yet (its files are uncommitted); once it is, Hard works there too (`setAILevel` is in `OFFLINE_EVENTS`).
+- **The first push of this feature (28326e5) did not work**: hunks staged with `git apply --unidiff-zero` landed on the wrong lines (the server code inside
+  `computeMmrChanges`, `setAILevel` inside `startGame` / `renderLobby`). It still passed a syntax check. Fixed by the next commit. Never stage that way:
+  build the blob from the working file and run the COMMITTED version.
 - **Verified**: headless through `engine.js` (Hard picks a different card than Normal in a clean-lead scenario; full 4-round games), and in the preview against
   the real server (button toggles and persists across a reload, 11 tricks of a real room played with Hard, no server errors, lobby fits 667x375).
   **NOT verified**: on a phone, or with two humans in the room.
+
+## World Tour: NORTH + MIDDLE AMERICA is playable (801-900) and SOUTH AMERICA was rebuilt (701-800), 2026-12-21
+- **This replaces the older South America section above** (old one-city script, Paraguay, its builder `make_southamerica_story.py`: all gone).
+  Only Oceania (901-1000) has no script yet and is still the "not built" placeholder.
+- **Builder**: `campaign-design/worldtour-script/make_americas_story.py` reads both docx files (`afbeeldingen/World Tour/South America/..._NEW.docx`
+  and `North America/North_Middle_America_...docx`) into `south-america-story.json` / `north-america-story.json`. `WT_STORY_VER` 13.
+- **Routes** (the order IS the table numbering, keep `make_americas_story.py`, `WT_COUNTRIES` in `make_server_block.py`, `WT_SOUTH` in index.html and the
+  lists in `wt-map.js` in step): SA = COL VEN SUR BRA ECU PER BOL CHL URY ARG; NA = TTO PAN CRI GTM MEX DOM JAM CUB CAN USA.
+- **Two places per country.** South America: tables 1-5 in city 1, 6-9 in city 2; North America: 1-4 / 5-9; table 10 the Keeper's Table. The split is
+  `WT_CHAPTERS.split` (server: table background slug) and `split` in `wtBlockToCues` (client: story backgrounds). `wt-map.js` rows may carry `both`
+  ("Bogota · Cartagena"), shown on the panel, breadcrumb and city screen; `city` is the marker name and matches the level-select picture.
+- **New story conditions** (`wtCondOk`): `done:NA` / `!done:NA` (South America's lines that need North America finished) and `last:NA` / `!last:NA`
+  (North America's two endings). Previous-continent callback SLOTS are still not played for any continent; the banks are stored.
+- **Map**: `map-data.json` (`?v=5`) gained city points + country frames for Bolivia and the ten northern countries (frames at least 44px, so
+  islands do not blur) and a tighter `vb.NA`. Dev menu: `Open North America (dev)`.
+- **Art still missing**: stills (`worldtour/southamerica/`, `worldtour/northamerica/`; register the codes next to `WT_EUROPE_BG`), North America's and
+  Bolivia's level-select pictures (`LVLPIC`), seals, champion and local portraits. The unused `pry_select.webp` belongs to the old route.
+- **Verified**: tables 701-900 through the real `server.js` headless (seats, names, hands, backgrounds); all 222 story blocks through `wtBlockToCues`;
+  the map in the preview at 915x412 with `?wtdev=1`. **NOT verified**: a real table played on an account, a phone.

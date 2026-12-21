@@ -8074,11 +8074,6 @@ html.wt-av .dealer-badge{z-index:3}
   <div class="center-wrap" style="padding-top:2vh;max-width:460px">
     <div class="screen-header flow-header">
       <h2>Game lobby</h2>
-      <div class="exit-row">
-        <button class="btn btn-ghost btn-sm" onclick="openRules()">How to play</button>
-        <button class="btn btn-ghost btn-sm" onclick="askLeave(this)">Leave lobby</button>
-      </div>
-    </div>
       <!-- How the computer seats play: Normal, or Hard (they play against the human who is ahead, see hardAIChoose in server.js).
            Only shown once a seat is a computer, host-only to change (read-only for everyone else), casual rooms only. -->
       <div class="lobby-ai-row" id="l-ai-row" style="display:none">
@@ -8088,6 +8083,11 @@ html.wt-av .dealer-badge{z-index:3}
           <button type="button" class="lai-btn" id="l-ai-hard" onclick="setAILevel('hard')">Hard</button>
         </div>
       </div>
+      <div class="exit-row">
+        <button class="btn btn-ghost btn-sm" onclick="openRules()">How to play</button>
+        <button class="btn btn-ghost btn-sm" onclick="askLeave(this)">Leave lobby</button>
+      </div>
+    </div>
     <!-- #l-start sits OUTSIDE #l-slots on purpose: renderLobby() rebuilds
          #l-slots' innerHTML from scratch on every render (see slotHTML),
          which would destroy a button living inside it. It's positioned
@@ -8399,11 +8399,6 @@ const RED=new Set(['♥','♦']);
 const RV={2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,J:11,Q:12,K:13,A:14};
 const socket=io({reconnectionDelayMax:4000});
 
-let S=null;            // latest game state
-let me=-1, room='', host=false, token='';
-let picked=[];         // cards selected to pass
-let autoDeadline=0, autoTick=null, voteDeadline=0;
-
 /* ══════════ OFFLINE · Casual vs computers ══════════
    The game rules live in server.js only. For offline play the page runs that very
    same file in a Web Worker (public/offline/engine-worker.js, behind a tiny socket.io
@@ -8475,6 +8470,11 @@ function startOffline(){
   // Queued until the engine is up, then delivered in order.
   socket.emit('createRoom',{name:id.name||'You',avatar:id.avatar||'',accountToken:'',roundsTotal:roundsTotalPref});
 }
+
+let S=null;            // latest game state
+let me=-1, room='', host=false, token='';
+let picked=[];         // cards selected to pass
+let autoDeadline=0, autoTick=null, voteDeadline=0;
 
 /* ── sound effects (public/sfx.js) ── */
 const MK='ddp.sfxMuted';
@@ -8758,7 +8758,14 @@ function campaignThemeActive(){
   if(currentScreenId==='campaign') return true;
   return !!(S&&S.campaign&&['lobby','draw','pass','play','summary','final'].indexOf(currentScreenId)>=0);
 }
+// World Tour tables show octagon avatars (html.wt-av, see the CSS block "World Tour games: every player avatar is an octagon").
+// Only the table screens of a World Tour level (id > 400); everything else keeps round avatars.
+function syncWtShape(){
+  const on=!!(S&&S.campaign&&S.campaignLevel>400&&['lobby','draw','pass','play','summary','final'].indexOf(currentScreenId)>=0);
+  document.documentElement.classList.toggle('wt-av',on);
+}
 function syncCampaignTheme(){
+  syncWtShape();
   const key=campaignThemeActive()?'obsidienne':currentThemeKey;
   const root=document.documentElement;
   if(root.getAttribute('data-theme')===key) return;
@@ -8835,12 +8842,6 @@ function sceneArtImg(id,eager){
          ` loading="${eager?'eager':'lazy'}" decoding="sync" onerror="sceneArtFailed('${id}',this)"/>`;
 }
 function sceneArtFailed(id,el){
-// World Tour tables show octagon avatars (html.wt-av, see the CSS block "World Tour games: every player avatar is an octagon").
-// Only the table screens of a World Tour level (id > 400); everything else keeps round avatars.
-function syncWtShape(){
-  const on=!!(S&&S.campaign&&S.campaignLevel>400&&['lobby','draw','pass','play','summary','final'].indexOf(currentScreenId)>=0);
-  document.documentElement.classList.toggle('wt-av',on);
-}
   sceneArtMissing[id]=true;
   if(el&&el.remove) el.remove();
 }
@@ -10170,7 +10171,7 @@ const CAMPAIGN_BG_SRC={ conservatory:'/scenes/conservatory.webp' };
 function campaignBgImg(slug,eager){
   if(campaignArtMissing['bg:'+slug]) return '';
   // World Tour tables use their country's location still: slug 'wt_it_2' -> /campaign/worldtour/europe/it_2.webp
-  const src=CAMPAIGN_BG_SRC[slug]||(slug.indexOf('wt_')===0?`/campaign/worldtour/${/^wt_(sau|ind|tha|vnm|phl|idn|twn|chn|kor|jpn)_/.test(slug)?'asia':/^wt_(egy|tun|mar|dza|gha|nga|uga|ken|tza|zaf)_/.test(slug)?'africa':/^wt_(sur|ven|col|ecu|per|chl|arg|ury|pry|bra)_/.test(slug)?'southamerica':'europe'}/${slug.slice(3)}.webp`:`/campaign/chapters/${slug}.webp`);   // Europe's stills in europe/, Asia's in asia/, Africa's in africa/, South America's in southamerica/ (none yet)
+  const src=CAMPAIGN_BG_SRC[slug]||(slug.indexOf('wt_')===0?`/campaign/worldtour/${/^wt_(sau|ind|tha|vnm|phl|idn|twn|chn|kor|jpn)_/.test(slug)?'asia':/^wt_(egy|tun|mar|dza|gha|nga|uga|ken|tza|zaf)_/.test(slug)?'africa':/^wt_(sur|ven|col|ecu|per|bol|chl|arg|ury|bra)_/.test(slug)?'southamerica':/^wt_(tto|pan|cri|gtm|mex|dom|jam|cub|can|usa)_/.test(slug)?'northamerica':'europe'}/${slug.slice(3)}.webp`:`/campaign/chapters/${slug}.webp`);   // Europe's stills in europe/, Asia's in asia/, Africa's in africa/, South America's in southamerica/ and North America's in northamerica/ (neither yet)
   return `<img class="campaign-bg-img" src="${src}" alt="" aria-hidden="true"`+
          ` loading="${eager?'eager':'lazy'}" decoding="sync" onerror="campaignArtFailed('bg:${slug}',this)"/>`;
 }
@@ -11112,7 +11113,7 @@ const WT_EUROPE_BG={none:WT_BLANK};
 ['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR'].forEach(cc=>[1,2,3].forEach(n=>{ WT_EUROPE_BG[cc+n]='/campaign/worldtour/europe/'+cc.toLowerCase()+'_'+n+'.webp'; }));
 /* Asia's location stills (public/campaign/worldtour/asia/<cc>_<1|2|3>.webp, 3 = the Keeper's Table), all 30 present since 2026-11-02; a missing one would show the map behind the scene. Add a key when a file arrives. */
 ['SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN'].reduce((a,c)=>a.concat([c+'1',c+'2',c+'3']),[]).forEach(k=>{ WT_EUROPE_BG[k]='/campaign/worldtour/asia/'+k.slice(0,3).toLowerCase()+'_'+k.slice(3)+'.webp'; });
-const WT_STORY_VER=12;  // bump when europe-story.json changes (the service worker keeps non-script files)
+const WT_STORY_VER=13;  // bump when europe-story.json changes (the service worker keeps non-script files)
 /* ?wtdev=1 (or ?wtstory=1): World Tour test mode. Story/progress ids are kept on this device only (never sent to the account),
    the map gets a DEV button that clears tables, and the story gallery is available. `var` so wt-map.js sees window.WT_DEV. */
 var WT_DEV=/[?&](wtdev|wtstory)=1\b/.test(location.search);
@@ -11128,10 +11129,10 @@ function wtLoadStory(cb){
   if(wtStory) return cb(wtStory);
   // never wait forever: a hung request must not leave a scene (and the map's buttons) waiting for it
   // Europe's story and Asia's (asia-story.json: ten more countries and the world.* blocks of Asia) are one story object. A missing Asia file only loses Asia.
-  // Africa's (africa-story.json) and South America's (south-america-story.json) are merged the same way. A missing Asia/Africa/South America file only loses that continent.
+  // Africa's (africa-story.json), South America's and North America's are merged the same way. A missing file only loses that continent.
   const get=u=>fetch(u+'?v='+WT_STORY_VER).then(r=>r.json());
-  Promise.race([Promise.all([get('/campaign/worldtour/europe-story.json'),get('/campaign/worldtour/asia-story.json').catch(()=>null),get('/campaign/worldtour/africa-story.json').catch(()=>null),get('/campaign/worldtour/south-america-story.json').catch(()=>null)]),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))])
-    .then(([j,a,f,s])=>{ [a,f,s].forEach(x=>{ if(x){ const w=Object.assign({},j.world||{},x.world||{}); Object.assign(j,x); j.world=w; } }); wtStory=j; cb(j); }).catch(()=>cb(null));
+  Promise.race([Promise.all([get('/campaign/worldtour/europe-story.json'),get('/campaign/worldtour/asia-story.json').catch(()=>null),get('/campaign/worldtour/africa-story.json').catch(()=>null),get('/campaign/worldtour/south-america-story.json').catch(()=>null),get('/campaign/worldtour/north-america-story.json').catch(()=>null)]),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))])
+    .then(([j,a,f,s,n])=>{ [a,f,s,n].forEach(x=>{ if(x){ const w=Object.assign({},j.world||{},x.world||{}); Object.assign(j,x); j.world=w; } }); wtStory=j; cb(j); }).catch(()=>cb(null));
 }
 function wtStoryBlock(story,id){
   const p=id.split('.');
@@ -11155,6 +11156,13 @@ function wtCondOk(c){
   const asiaN=wtSeqOf('AS'), second=asiaN===1||(asiaN===0&&!['NA','SA','AF','OC'].some(k=>wtSeqOf(k)>0||campaignSeenCues.has('wtx_cont_'+k)));
   if(c==='euas') return second;
   if(c==='!euas') return !second;
+  // done:<K> = continent <K> is finished; last:<K> = <K> is the last of the six (every other one is finished; Europe always is by then). '!' negates.
+  const m=/^(!?)(done|last):([A-Z]{2})$/.exec(c);
+  if(m){
+    const done=k=>campaignSeenCues.has('wtx_done_'+k);
+    const v=m[2]==='done'?done(m[3]):['AF','AS','NA','SA','OC'].every(k=>k===m[3]||done(k));
+    return m[1]?!v:v;
+  }
   return true;
 }
 const WT_CONT_NAME={EU:'EUROPE',AS:'ASIA',NA:'NORTH AMERICA',SA:'SOUTH AMERICA',AF:'AFRICA',OC:'OCEANIA'};
@@ -11166,11 +11174,13 @@ function wtFlatten(block){
   const out=[]; (block||[]).forEach(c=>{ if(c[0]==='if'){ if(wtCondOk(c[1])) wtFlatten(c[2]).forEach(x=>out.push(x)); } else out.push(c); });
   return out;
 }
+const WT_SOUTH=['COL','VEN','SUR','BRA','ECU','PER','BOL','CHL','URY','ARG'];
 function wtBlockToCues(id,block){
   block=wtFlatten(block);
   const cc=id.split('.')[0], country=WT_ROUTE.indexOf(cc)>=0?cc:'FR';   // world-map scenes happen after Paris; Asia's too (the Europe looks carry on)
   const n=/^[A-Z]{2,3}\.(\d+)$/.exec(id), m=n?((+n[1]-1)%10)+1:0;
-  const loc0=/\.open$/.test(id)?1:m?(m<=4?1:m<=9?2:3):0;
+  const split=WT_SOUTH.indexOf(cc)>=0?5:4;   // last table in the first place (server.js WT_CHAPTERS.split)
+  const loc0=/\.open$/.test(id)?1:m?(m<=split?1:m<=9?2:3):0;
   const bgKey=l=>WT_EUROPE_BG[cc+l]?cc+l:'none';
   let pending=bgKey(loc0), out=[], pairs={};
   // The story builders soften the script's "PLAYER" to "Player" in scene lines. Put it back, so campaignPlayerText swaps in the
@@ -11247,7 +11257,8 @@ var wtStartWasCleared=false;      // was the table already cleared when it was s
 [['it','Italian'],['es','Spanish'],['pt','Portuguese'],['nl','Dutch'],['gb','British'],['be','Belgian'],['de','German'],['pl','Polish'],['dk','Danish'],['fr','French'],
  ['sau','Saudi'],['ind','Indian'],['tha','Thai'],['vnm','Vietnamese'],['phl','Filipino'],['idn','Indonesian'],['twn','Taiwanese'],['chn','Chinese'],['kor','Korean'],['jpn','Japanese'],
  ['egy','Egyptian'],['tun','Tunisian'],['mar','Moroccan'],['dza','Algerian'],['gha','Ghanaian'],['nga','Nigerian'],['uga','Ugandan'],['ken','Kenyan'],['tza','Tanzanian'],['zaf','South African'],
- ['sur','Surinamese'],['ven','Venezuelan'],['col','Colombian'],['ecu','Ecuadorian'],['per','Peruvian'],['chl','Chilean'],['arg','Argentine'],['ury','Uruguayan'],['pry','Paraguayan'],['bra','Brazilian']].forEach(([cc,adj])=>{
+ ['sur','Surinamese'],['ven','Venezuelan'],['col','Colombian'],['ecu','Ecuadorian'],['per','Peruvian'],['chl','Chilean'],['arg','Argentine'],['ury','Uruguayan'],['bol','Bolivian'],['bra','Brazilian'],
+ ['tto','Trinidadian'],['pan','Panamanian'],['cri','Costa Rican'],['gtm','Guatemalan'],['mex','Mexican'],['dom','Dominican'],['jam','Jamaican'],['cub','Cuban'],['can','Canadian'],['usa','American']].forEach(([cc,adj])=>{
   CAMPAIGN_CHARACTERS['wt_champion_'+cc]={name:adj+' Champion',initial:cc.toUpperCase()};
   CAMPAIGN_CHARACTERS['wt_local_'+cc]={name:adj+' Player',initial:cc.toUpperCase()};
 });
@@ -15501,13 +15512,13 @@ function slotHTML(G,i){
     </div>
   </div>`;
 }
+function setAILevel(level){ if(host) send('setAILevel',{level:level}); }
 function renderLobby(G){
   show('lobby');
   $('l-code').textContent=G.code;
   let h='';
   for(let i=0;i<4;i++) h+=slotHTML(G,i);
   $('l-slots').innerHTML=h;
-function setAILevel(level){ if(host) send('setAILevel',{level:level}); }
   const ready=G.players.every(p=>p.connected||p.isAI);
   // Length is the host's choice at creation time — everyone else finds out
   // here, so it's stated on the lobby rather than only implied by the
@@ -15517,12 +15528,6 @@ function setAILevel(level){ if(host) send('setAILevel',{level:level}); }
   $('l-start').style.display=host?'flex':'none';
   $('l-start').disabled=!ready;
   $('l-wait').style.display=host?'none':'block';
-
-  lobbyInviteEligible=!G.ranked&&!G.daily&&!!account;
-  if(lobbyInviteEligible&&!friendsLoadedOnce){
-    friendsLoadedOnce=true;
-    socket.emit('getFriends',{token:accountToken});
-  }
   const aiOn=G.players.some(p=>p.isAI)&&!G.ranked&&!G.daily&&!G.campaign;
   $('l-ai-row').style.display=aiOn?'flex':'none';
   if(aiOn){
@@ -15530,6 +15535,12 @@ function setAILevel(level){ if(host) send('setAILevel',{level:level}); }
     $('l-ai-hard').classList.toggle('active',hard);   $('l-ai-hard').setAttribute('aria-pressed',hard?'true':'false');
     $('l-ai-normal').classList.toggle('active',!hard); $('l-ai-normal').setAttribute('aria-pressed',hard?'false':'true');
     $('l-ai-hard').disabled=$('l-ai-normal').disabled=!host;   // only the host chooses; everybody else sees it
+  }
+
+  lobbyInviteEligible=!G.ranked&&!G.daily&&!!account;
+  if(lobbyInviteEligible&&!friendsLoadedOnce){
+    friendsLoadedOnce=true;
+    socket.emit('getFriends',{token:accountToken});
   }
   renderLobbyFriendPicker();
 }

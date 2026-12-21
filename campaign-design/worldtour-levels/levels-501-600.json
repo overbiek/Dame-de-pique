@@ -207,8 +207,8 @@
   "objective": {
    "type": "beatChampion",
    "championSeat": 2,
-   "minMargin": 69,
-   "goldMargin": 69,
+   "minMargin": 31,
+   "goldMargin": 31,
    "goldFirst": true
   },
   "handList": [

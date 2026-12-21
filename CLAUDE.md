@@ -5584,6 +5584,7 @@ Rules:
   **NOT verified**: on a phone, or with two humans in the room.
 
 ## World Tour: NORTH + MIDDLE AMERICA is playable (801-900) and SOUTH AMERICA was rebuilt (701-800), 2026-12-21
+- **North America's 30 location stills are in** (2026-12-21): `public/campaign/worldtour/northamerica/<cc>_<1|2|3>.webp`, 1600x900, registered next to `WT_EUROPE_BG`; sources renamed to `c41_trinidad_1.png` ... `c50_usa_k.png` in `afbeeldingen/World Tour/North America/country stills/`. Known oddities, accepted as delivered unless redone: `can_2` shows the CN Tower from a lounge meant to be inside it, `usa_3` sits across the water from the statue.
 - **This replaces the older South America section above** (old one-city script, Paraguay, its builder `make_southamerica_story.py`: all gone).
   Only Oceania (901-1000) has no script yet and is still the "not built" placeholder.
 - **Builder**: `campaign-design/worldtour-script/make_americas_story.py` reads both docx files (`afbeeldingen/World Tour/South America/..._NEW.docx`

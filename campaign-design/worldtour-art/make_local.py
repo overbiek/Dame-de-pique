@@ -70,6 +70,9 @@ def cutout_model(img):
     lab, n = ndi.label(cand)
     edge = set(np.unique(np.concatenate([lab[0, :], lab[:, 0], lab[:, -1], lab[-1, :]]))) - {0}
     bgm = np.isin(lab, list(edge))
+    if os.environ.get('WT_HOLES'):                          # also clear backdrop shut in by a scarf, curls or a hoop earring
+        size = np.bincount(lab.ravel()); size[0] = 0
+        bgm |= np.isin(lab, np.nonzero(size > int(os.environ['WT_HOLES']))[0]) & (res < tol * 0.8)
     bg = Image.fromarray(np.where(bgm, 255, 0).astype(np.uint8), 'L').filter(ImageFilter.MaxFilter(3))
     alpha = ImageChops.invert(bg).filter(ImageFilter.GaussianBlur(1.3))
     solid = alpha.point(lambda v: 255 if v > 128 else 0).copy()

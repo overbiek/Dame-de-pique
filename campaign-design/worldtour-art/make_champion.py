@@ -31,13 +31,26 @@ ASIA_SEAL = {'sau': 'saudi arabia gold seal.png', 'ind': 'india gold seal.png', 
 ASIA_RAW = {'sau': 'saudi arabia champion.png', 'ind': 'india champion.png', 'tha': 'thailand champion.png', 'vnm': 'vietnam champion.png',
             'phl': 'manila champion.png', 'idn': 'Indonesia champion.png', 'twn': 'Taiwan champion.png', 'chn': 'china champion.png',
             'kor': 'korea champion.png', 'jpn': 'japan champion.png'}
+AFRICA_DIR = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Africa', 'champions')   # Africa: same layout and same thin-rim seal as Asia
+_AF = {'egy': 'Egypt', 'tun': 'Tunisia', 'mar': 'Morocco', 'dza': 'Algeria', 'gha': 'Ghana', 'nga': 'Nigeria', 'uga': 'Uganda', 'ken': 'Kenya',
+       'tza': 'Tanzania', 'zaf': 'South Africa'}
+AFRICA_SEAL = {cc: n + ' gold seal.png' for cc, n in _AF.items()}
+AFRICA_RAW = {cc: n + ' champion.png' for cc, n in _AF.items()}
+NA_DIR = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'North America', 'champions')   # North America: same again
+_NA = {'tto': 'trinidad', 'pan': 'panama', 'cri': 'costa rica', 'gtm': 'guatemala', 'mex': 'mexico', 'dom': 'dominican republic', 'jam': 'jamaica',
+       'cub': 'cuba', 'can': 'canada', 'usa': 'usa'}
+NA_SEAL = {cc: n + ' gold seal.png' for cc, n in _NA.items()}
+NA_RAW = {cc: n + ' champion.png' for cc, n in _NA.items()}
+# thin-rim seals (large plate, small bottom emblem): code -> (folder, seal file) and (folder, raw portrait)
+THIN_SEAL = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_SEAL.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_SEAL.items()] + [(c, (NA_DIR, f)) for c, f in NA_SEAL.items()])
+THIN_RAW = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_RAW.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_RAW.items()] + [(c, (NA_DIR, f)) for c, f in NA_RAW.items()])
 RAW = {'it': 'Italian Champion.png', 'es': 'Spanish champion.png', 'pt': 'portugese champion.png', 'nl': 'dutch champion.png',
        'gb': 'british champion.png', 'be': 'belgian champion.png', 'de': 'German champion.png', 'pl': 'polish champion.png',
        'dk': 'denmark champion.png', 'fr': 'french champion.png'}
 
 
 def build_ring(cc):
-    img = Image.open(os.path.join(ASIA_DIR, ASIA_SEAL[cc]) if cc in ASIA_SEAL else os.path.join(SEAL_DIR, SEAL_FILE[cc])).convert('RGB')
+    img = Image.open(os.path.join(*THIN_SEAL[cc]) if cc in THIN_SEAL else os.path.join(SEAL_DIR, SEAL_FILE[cc])).convert('RGB')
     v = np.asarray(img.convert('HSV'))[..., 2]
     m = Image.fromarray(np.where(v < 34, 255, 0).astype(np.uint8), 'L').copy()
     w, h = img.size
@@ -63,19 +76,21 @@ def build_ring(cc):
         cm = Image.fromarray(np.where((dist < tol) & alpha_ok, 255, 0).astype(np.uint8), 'L').copy()
         ImageDraw.floodfill(cm, (S // 2, S // 2), 128)
         return np.asarray(cm) == 128
-    if cc in ASIA_SEAL:
-        # Asia's thin-rim seals: widen the colour tolerance until the flooded area stops growing (the plate is full, the hairline band holds it back),
+    if cc in THIN_SEAL:
+        # Asia's and Africa's thin-rim seals: widen the colour tolerance until the flooded area stops growing (the plate is full, the hairline band holds it back),
         # so a strong vignette or a bright damask does not leave bits of enamel in the portrait window.
-        pm = flood(38); prev = pm.sum(); best = None
+        pm = flood(38); prev = pm.sum(); best = None; prev_mask = pm
         for tol in (50, 62, 74, 86, 98, 110, 122):
             q = flood(tol); area = q.sum(); ratio = area / prev
             if os.environ.get('CHAMP_DEBUG'): print(cc, tol, int(area), round(ratio, 3))
+            if area > 0.58 * S * S:     # bigger than any plate: the flood leaked through the hairline into the rim (red plates, Tunisia and Kenya)
+                break
             if best is None or ratio < best[0]:
                 best = (ratio, q)
             if ratio <= 1.02:           # converged: the whole enamel plate is in, and the hairline band still holds it back
                 break
             prev = area
-        pm = best[1]
+        pm = best[1] if best else prev_mask
     else:
         pm = flood(TOL.get(cc, 38))
     # the window is convex: the hull of the flooded plate also covers the corner bits the colour flood misses (bright enamel reflections)
@@ -85,11 +100,20 @@ def build_ring(cc):
     hull = pts[ConvexHull(pts).vertices]
     plate = Image.new('L', (S, S), 0)
     ImageDraw.Draw(plate).polygon([tuple(map(int, q)) for q in hull], fill=255)
+    if cc in THIN_SEAL:
+        # the plate is a regular octagon, flat side on top: size it from the plate's clean left, right and top edges and clip the window
+        # to it, so a flood that leaked down into the rim near the emblem cannot take pieces of the rim out with it (Tunisia)
+        x0, x1, y0 = np.percentile(xs, 0.05), np.percentile(xs, 99.95), np.percentile(ys, 0.05)
+        ap = (x1 - x0) / 2 + 2; cx, cy = (x0 + x1) / 2, y0 + ap - 2; k = ap * (2 ** 0.5 - 1) + 22   # the generated corners are a little wider than a true octagon
+        octa = Image.new('L', (S, S), 0)
+        ImageDraw.Draw(octa).polygon([(cx - k, cy - ap), (cx + k, cy - ap), (cx + ap, cy - k), (cx + ap, cy + k),
+                                      (cx + k, cy + ap), (cx - k, cy + ap), (cx - ap, cy + k), (cx - ap, cy - k)], fill=255)
+        plate = ImageChops.multiply(plate, octa)
     # ...but every seal has a gold emblem (bull, Colosseum, Big Ben...) that rises INTO the plate. Inside the hull but not plate-coloured
     # = thin enamel slivers (leave them in the window) or that emblem (thick: keep it, in front of the portrait). An opening finds the
     # thick parts; a few small geodesic dilations bring back their thin tips (horns, mast, spire) without growing along the slivers.
     cand = ImageChops.multiply(plate, Image.fromarray(np.where(pm, 0, 255).astype(np.uint8), 'L'))
-    if cc in ASIA_SEAL:
+    if cc in THIN_SEAL:
         # the Asian emblems are small and sit bottom-centre: keep the emblem exception to that box, anything else inside the hull is enamel
         box = Image.new('L', (S, S), 0); ImageDraw.Draw(box).rectangle([int(S * .28), int(S * .80), int(S * .72), S], fill=255)
         cand = ImageChops.multiply(cand, box)
@@ -117,10 +141,15 @@ def main():
         return
     sys.path.insert(0, HERE)
     import make_portrait as mp
+    if os.environ.get('WT_CUTOUT') == 'model':
+        import make_local   # noqa: F401  (swaps mp.cutout for the fitted-backdrop one: keeps light and grey clothes and hair intact)
     os.makedirs(OUT_DIR, exist_ok=True)
-    raw = args[1] if len(args) > 1 else (ASIA_RAW[cc] if cc in ASIA_RAW else RAW[cc])
-    src = raw if os.path.isabs(raw) else os.path.join(ASIA_DIR if cc in ASIA_RAW else CHAMP_DIR, raw)
+    folder, raw = THIN_RAW[cc] if cc in THIN_RAW else (CHAMP_DIR, RAW[cc])
+    if len(args) > 1:
+        raw = args[1]
+    src = raw if os.path.isabs(raw) else os.path.join(folder, raw)
     dst = os.path.join(OUT_DIR, cc + '.webp')
+    mp.HEAD_FRAC = float(os.environ.get('WT_HEAD', mp.HEAD_FRAC))   # smaller head for a very tall hairdo (Nigeria), so the emblem stays off the chin
     mp.make(src, dst, tint='#8a4a30', ring_path=rp)
     print('wrote', dst)
 

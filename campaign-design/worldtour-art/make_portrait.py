@@ -212,6 +212,7 @@ def make(inp, outp, tint='#8a6a3a', no_cutout=False, crop=1.0, accent=None, scal
             sc_ = scale
         else:                                                                           # same head size in every portrait: head width = HEAD_FRAC of the window width
             sc_ = (HEAD_FRAC * ww) / max(40.0, hw)
+            sc_ = max(sc_, (wh - top_pad) / max(1.0, S - y_t))                          # never so small that the body ends above the window's bottom
         n = int(S * sc_); person = person.resize((n, n), Image.LANCZOS)
         px = int((wb[0] + ww / 2) - cx * sc_)                                            # head centred horizontally in the window
         py = int(wb[1] + top_pad - y_t * sc_)                                            # hair top lands exactly top_pad below the window top

@@ -10190,7 +10190,7 @@ const CAMPAIGN_BG_SRC={ conservatory:'/scenes/conservatory.webp' };
 function campaignBgImg(slug,eager){
   if(campaignArtMissing['bg:'+slug]) return '';
   // World Tour tables use their country's location still: slug 'wt_it_2' -> /campaign/worldtour/europe/it_2.webp
-  const src=CAMPAIGN_BG_SRC[slug]||(slug.indexOf('wt_')===0?`/campaign/worldtour/${/^wt_(sau|ind|tha|vnm|phl|idn|twn|chn|kor|jpn)_/.test(slug)?'asia':/^wt_(egy|tun|mar|dza|gha|nga|uga|ken|tza|zaf)_/.test(slug)?'africa':/^wt_(sur|ven|col|ecu|per|bol|chl|arg|ury|bra)_/.test(slug)?'southamerica':/^wt_(tto|pan|cri|gtm|mex|dom|jam|cub|can|usa)_/.test(slug)?'northamerica':'europe'}/${slug.slice(3)}.webp`:`/campaign/chapters/${slug}.webp`);   // Europe's stills in europe/, Asia's in asia/, Africa's in africa/, South America's in southamerica/ (none yet) and North America's in northamerica/
+  const src=CAMPAIGN_BG_SRC[slug]||(slug.indexOf('wt_')===0?`/campaign/worldtour/${/^wt_(sau|ind|tha|vnm|phl|idn|twn|chn|kor|jpn)_/.test(slug)?'asia':/^wt_(egy|tun|mar|dza|gha|nga|uga|ken|tza|zaf)_/.test(slug)?'africa':/^wt_(sur|ven|col|ecu|per|bol|chl|arg|ury|bra)_/.test(slug)?'southamerica':/^wt_(tto|pan|cri|gtm|mex|dom|jam|cub|can|usa)_/.test(slug)?'northamerica':'europe'}/${slug.slice(3)}.webp`:`/campaign/chapters/${slug}.webp`);   // Europe's stills in europe/, Asia's in asia/, Africa's in africa/, South America's in southamerica/ and North America's in northamerica/
   return `<img class="campaign-bg-img" src="${src}" alt="" aria-hidden="true"`+
          ` loading="${eager?'eager':'lazy'}" decoding="sync" onerror="campaignArtFailed('bg:${slug}',this)"/>`;
 }
@@ -11136,6 +11136,8 @@ const WT_EUROPE_BG={none:WT_BLANK};
 ['EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF'].forEach(cc=>[1,2,3].forEach(n=>{ WT_EUROPE_BG[cc+n]='/campaign/worldtour/africa/'+cc.toLowerCase()+'_'+n+'.webp'; }));
 /* North America's location stills (public/campaign/worldtour/northamerica/<cc>_<1|2|3>.webp, 3 = the Keeper's Table), all 30. */
 ['TTO','PAN','CRI','GTM','MEX','DOM','JAM','CUB','CAN','USA'].forEach(cc=>[1,2,3].forEach(n=>{ WT_EUROPE_BG[cc+n]='/campaign/worldtour/northamerica/'+cc.toLowerCase()+'_'+n+'.webp'; }));
+/* South America's location stills (public/campaign/worldtour/southamerica/<cc>_<1|2|3>.webp, 3 = the Keeper's Table), all 30. */
+['COL','VEN','SUR','BRA','ECU','PER','BOL','CHL','URY','ARG'].forEach(cc=>[1,2,3].forEach(n=>{ WT_EUROPE_BG[cc+n]='/campaign/worldtour/southamerica/'+cc.toLowerCase()+'_'+n+'.webp'; }));
 const WT_STORY_VER=13;  // bump when europe-story.json changes (the service worker keeps non-script files)
 /* ?wtdev=1 (or ?wtstory=1): World Tour test mode. Story/progress ids are kept on this device only (never sent to the account),
    the map gets a DEV button that clears tables, and the story gallery is available. `var` so wt-map.js sees window.WT_DEV. */

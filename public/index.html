@@ -1662,13 +1662,7 @@ html.landscape-mode #s-menu #menu-friends{grid-column:1;grid-row:5;align-self:st
   transition:transform .12s;
 }
 .avatar-preview:active{transform:scale(.94)}
-/* Hidden until the avatar above is tapped — grid rather than the old
-   horizontal scroll strip, since it now sits inside a fixed-width
-   column instead of a full-bleed row. */
-/* Was the grid itself; now a block container holding one grid per
-   collection (see renderAvatarGrid), hence display:block when open. */
-.avatar-grid{display:none;overflow:visible;margin:0 0 16px;padding:0}
-.avatar-grid.open{display:block}
+.avatar-grid{margin:0 0 16px}
 .av-sec{margin-top:12px}
 .av-sec:first-child{margin-top:0}
 /* 4 across, one row per collection, matching the reference sheet's own
@@ -1713,19 +1707,6 @@ html.landscape-mode #s-menu #menu-friends{grid-column:1;grid-row:5;align-self:st
 .avatar-opt.sel{
   border-color:var(--gold);background:rgba(var(--ddp-brass-rgb),.12);
   box-shadow:0 0 0 2px rgba(var(--ddp-brass-rgb),.3),0 0 14px rgba(var(--ddp-brass-rgb),.35);
-}
-/* Rendered but not selectable — same "visible, not equippable" treatment
-   as every other locked cosmetic (.cos-item.locked dims its thumb the
-   same way). Cursor stays default rather than pointer since tapping it
-   only pops a toast pointing at the Shop, not an equip. */
-.avatar-opt.locked{cursor:default}
-.avatar-opt.locked .av-img{filter:grayscale(.85) brightness(.55)}
-.avatar-opt.locked:active{transform:none}
-.avatar-opt-lock{
-  position:absolute;top:3px;right:3px;z-index:2;
-  width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
-  font-size:.56rem;line-height:1;
-  background:rgba(var(--ddp-scrim-rgb),.72);border:1px solid rgba(var(--ddp-gloss-rgb),.22);
 }
 
 /* ── hero player card ── */
@@ -1869,17 +1850,6 @@ input.hero-name-input::placeholder{color:var(--faint);font-style:italic;font-wei
   transition:color .16s,border-color .16s;touch-action:manipulation;
 }
 .cos-tab.active{color:var(--gold-hi);border-bottom-color:var(--gold)}
-/* "There's something locked in here" — a bare dot, because it has to fit
-   inside a 64px equal-width tab beside a word. A padlock emoji plus a
-   number was measured at wider than the space left over and pushed the
-   label into an ellipsis. The dot is only the affordance; the exact
-   count is spelled out in the panel's own section label, where there is
-   room for words, so nothing depends on reading a 4px mark. It is a
-   shape rather than a colour change, per the brief's accessibility rule. */
-.cos-tab .cos-tab-n{
-  font-size:.9rem;line-height:0;vertical-align:middle;
-  color:var(--gold-lo);margin-left:3px;
-}
 .sec-count{
   font-family:var(--font-num);font-weight:600;letter-spacing:.04em;
   color:var(--faint);text-transform:none;
@@ -2370,6 +2340,12 @@ input.hero-name-input::placeholder{color:var(--faint);font-style:italic;font-wei
    rankPlateDressHTML entirely) — that's live player text the art was
    always meant to sit behind, not a second copy of the tier label. */
 .rank-plate.has-art .rp-text{display:none}
+/* Six of the eight exported plates are pale parchment in the middle, while the
+   material's own ink is a pale one picked for its dark CSS interior: a cream
+   name on cream paper, 1.1:1. Once the art is up, those six get dark ink
+   (velvet and obsidian art is dark and keeps the light one). */
+.rank-plate.has-art:is([data-material="paper"],[data-material="ink"],[data-material="brass"],
+  [data-material="gold"],[data-material="royal"],[data-material="diamond"]){--rm-ink:#2F2312}
 
 /* material-textured interior */
 .rp-grain{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:0}
@@ -3274,27 +3250,6 @@ html.landscape-mode #s-lobby .lai-btn{min-height:28px;padding:4px 16px;font-size
 .draw-begin{width:104px;height:104px;font-size:1rem}
 #d-begin.draw-begin:active{transform:translate(-50%,-50%) scale(.97)}
 
-/* Friends tab: friend code + add-a-friend side by side (each half width)
-   instead of stacked, to free up vertical room for the friends list below.
-   The shared .code rule's clamp(...,10vw,...) sizes for a FULL-width lobby
-   codebox — halving the column without also shrinking the font/letter-
-   spacing would overflow a 6-character code, so this context gets its own
-   smaller scale. */
-.friends-code-row{display:flex;gap:10px;align-items:stretch;margin:8px 0 8px}
-.friends-codebox{flex:1;margin:0;padding:4px 8px}
-.friends-codebox p{font-size:.56rem!important;line-height:1.2!important}
-.friends-codebox .code{font-size:clamp(.8rem,4.2vw,1rem);letter-spacing:.08em;text-indent:.08em;line-height:1.05}
-.friends-codebox .codehint{margin-top:1px}
-.friends-add-col{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.friends-add-col .sec-label{margin-bottom:3px;font-size:.56rem}
-.friends-add-col .row{margin-bottom:0}
-/* Roughly halves the row's height alongside the codebox shrink above —
-   the generic input[type=text] rule's 14px padding and 1rem font are
-   sized for a full login field, not a 6-character code entry sitting
-   next to it, and the generic .btn rule's 14px padding is sized for a
-   primary call-to-action, not this inline "Add" button. */
-.friends-add-col input[type=text]{padding:5px 8px;font-size:.78rem}
-.friends-add-col .btn{padding:5px 12px;font-size:.74rem}
 /* ══ Lobby seats — one uniform "banner" card per player ══
    A fixed 2x2 grid in BOTH orientations, not a stacked list of full-width
    rows — that's the room the old headline codebox used to occupy (now a
@@ -4997,6 +4952,147 @@ html.landscape-mode #s-personal .acct-main{
    larger font scales — the ellipsis on .acct-chip-text can only do its
    job once the pill is allowed to be narrower than its content. */
 html.landscape-mode #s-personal .profile-hero .acct-chip{max-width:100%}
+/* ══ My Account ══
+   Same language as Statistics (.sx-*): plain cards, one headline, no nested
+   frames. Left: the player card (avatar, name, rank, sign-in, Save). Right: the
+   three tabs, and under Profile a row of chips for the seven pickers. The tabs
+   and chips stay put; only the list under them scrolls. */
+#s-personal .profile-hero::before,#s-personal .profile-hero::after,
+#s-personal .acct-chip::before,#s-personal .acct-chip::after,
+#s-personal .cos-item::before,#s-personal .cos-item::after,
+#s-personal .avatar-opt::before,#s-personal .avatar-opt::after{display:none}
+#s-personal .profile-hero{position:relative;background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:14px}
+#s-personal .hero-edit{
+  position:absolute;right:-3px;top:-3px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  border:none;padding:0;font-size:.82rem;line-height:1;cursor:pointer;color:var(--ddp-on-brass);
+  background:linear-gradient(160deg,var(--gold-hi),var(--gold));box-shadow:0 1px 5px rgba(0,0,0,.45);touch-action:manipulation;
+}
+#s-personal .hero-edit::after{content:"";position:absolute;inset:-7px}   /* bigger touch target */
+/* one line, always: a second one runs into the plate's own tier label */
+#s-personal .hero-title{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.6rem;letter-spacing:.04em}
+.acct-rankbox{width:100%;margin-top:12px;text-align:left}
+.arb-top{display:flex;align-items:center;gap:9px}
+.arb-top .rank-emblem{width:36px;height:40px;flex:none}
+.arb-top .rank-emblem:empty{display:none}
+.arb-top .rank-emblem img.rank-badge{width:36px;height:40px}
+.arb-txt{min-width:0}
+#s-personal .rank-lbl{font-size:.92rem;line-height:1.2}
+#s-personal .rank-mmr{color:var(--muted);letter-spacing:0}
+.acct-rankbox .sx-track{height:7px;margin:7px 0 3px}
+.acct-rankbox .sx-lab{margin-top:0;font-size:.68rem}
+#s-personal .acct-chip{
+  width:100%;max-width:100%;margin-top:11px;padding:9px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;
+}
+.acct-chip-who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.acct-chip-who small{font-size:.64rem;color:var(--muted)}
+#s-personal .acct-chip-text{font-size:.8rem}
+#s-personal .acct-chip-action{
+  font-weight:600;color:var(--gold-hi);padding:6px 11px;border-radius:999px;border:1px solid rgba(var(--ddp-brass-rgb),.4);
+}
+#s-personal .acct-chip-action.danger{background:#a8352a;border-color:transparent;color:#fff}
+.acct-foot{position:sticky;bottom:0;width:100%;z-index:4}
+#acct-save-row{gap:7px;padding-top:9px}
+#acct-save-row .btn{flex:1;padding:9px 8px;font-size:.8rem;min-width:0}
+#acct-save-row .btn-ghost{background:var(--felt-1)}
+.acct-foot .note{margin:8px 0 0;padding:7px 9px;font-size:.72rem;line-height:1.3;text-align:center;background-color:var(--felt-1)}
+
+#s-personal .acct-tabbar{gap:5px;margin-bottom:10px;background:rgba(var(--ddp-scrim-rgb),.22);border-radius:13px}
+#s-personal .acct-toptab{padding:11px 4px;font-size:.84rem;border:none}
+.tab-n:empty{display:none}
+.tab-n{display:inline-block;min-width:17px;margin-left:6px;padding:2px 4px;border-radius:999px;font-size:.64rem;line-height:1.2;
+  background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:var(--ddp-on-brass)}
+#s-personal .cos-tabs{flex-wrap:wrap;gap:5px;margin-bottom:10px;border:0}
+#s-personal .cos-tab{
+  flex:1 1 auto;min-width:auto;padding:8px 7px;margin:0;border:1px solid var(--line);border-radius:999px;font-size:.74rem;color:var(--muted);
+}
+#s-personal .cos-tab.active{background:rgba(var(--ddp-brass-rgb),.18);border-color:rgba(var(--ddp-brass-rgb),.5);color:var(--gold-hi)}
+
+.cx-head{display:flex;align-items:baseline;gap:9px;text-align:left}
+.cx-n{font-size:.75rem;color:var(--muted)}
+.cx-shop{margin-left:auto;border:0;background:none;font:600 .78rem 'DM Sans',sans-serif;color:var(--gold-hi);cursor:pointer;padding:6px 2px 6px 12px;touch-action:manipulation}
+.cx-hint{font-size:.75rem;color:var(--muted);line-height:1.4;margin:1px 0 9px;text-align:left}
+#s-personal .cos-item{background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:12px}
+#s-personal .cos-item.equipped{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#s-personal .cos-status{color:var(--gold-hi);letter-spacing:.04em;text-transform:none;font-size:.66rem;margin-top:2px}
+#s-personal .cos-status.free{display:none}   /* no padlock already says it */
+#s-personal .cos-req{color:var(--muted)}
+#s-personal .title-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#s-personal .title-opt{border:1px solid var(--line);background:rgba(var(--ddp-gloss-rgb),.045)}
+#s-personal .title-opt.equipped{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#s-personal .title-opt.locked{opacity:1}
+#s-personal .title-opt .to-req{color:var(--muted)}
+#s-personal .av-sec{font-size:.72rem;letter-spacing:.02em;text-transform:none;color:var(--muted);margin-bottom:6px}
+#s-personal .av-row{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+#s-personal .avatar-opt{border-radius:50%;border:2px solid transparent;background:none}
+#s-personal .avatar-opt.sel{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(var(--ddp-brass-rgb),.35)}
+#s-personal .avatar-opt{overflow:visible}
+
+#ach-sum{margin-bottom:8px;text-align:left}
+#ach-sum .sx-big{font-size:1.9rem}
+#ach-sum .sx-track{margin-bottom:0}
+#s-personal .ach-list{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#s-personal .ach-row{background:rgba(var(--ddp-gloss-rgb),.045);border-color:var(--line);text-align:left}
+#s-personal .ach-name{font-size:.82rem;color:var(--cream)}
+#s-personal .ach-name b{color:var(--gold-hi)}
+#s-personal .ach-desc{font-size:.7rem;color:var(--muted)}
+#s-personal .ach-tier{font-size:.66rem;letter-spacing:0;text-transform:none;color:var(--muted);opacity:1}
+.ach-foot{display:flex;align-items:center;gap:8px}
+.ach-foot .ach-bar{flex:1;height:5px;background:rgba(var(--ddp-ink-rgb),.16)}
+#s-personal .ach-prog{font-size:.66rem;color:var(--cream);white-space:nowrap}
+
+.fr-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;text-align:left}
+.fr-top .sx-lab{margin:0;display:block}
+.fr-line{display:flex;align-items:center;gap:8px;margin-top:4px;min-height:36px}
+.fr-code{flex:1;min-width:0;font-family:var(--font-num);font-size:1.15rem;font-weight:600;letter-spacing:.1em;color:var(--gold-hi)}
+#s-personal .fr-line input{flex:1;min-width:0;width:auto;padding:7px 10px;font-size:.84rem;letter-spacing:.06em;text-transform:uppercase}
+#s-personal .fr-line input::placeholder{text-transform:none;letter-spacing:0}
+#s-personal .friend-btn{padding:8px 13px;color:var(--muted)}
+#s-personal .friend-btn.invite{color:var(--gold-hi)}
+#s-personal .friend-btn.danger{background:#a8352a;border-color:transparent;color:#fff}
+#s-personal .friend-status{color:var(--muted)}
+#s-personal .friend-status.lobby{color:var(--gold-hi)}
+.fr-card{margin-bottom:8px;text-align:left}
+.fr-card .friend-row:last-child{padding-bottom:0}
+#s-personal .acct-panel>.empty-state,#s-personal .acct-form{
+  background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:0 0 12px;
+}
+#s-personal .acct-panel{scrollbar-width:thin;scrollbar-color:rgba(var(--ddp-brass-rgb),.4) transparent}
+#s-personal .cos-panel{scrollbar-width:thin;scrollbar-color:rgba(var(--ddp-brass-rgb),.4) transparent}
+@media (max-width:480px){ .fr-top{grid-template-columns:1fr} #s-personal .cos-tab{flex-grow:0;padding:8px 13px} }
+
+/* landscape: two columns that fill the screen; only the lists scroll */
+html.landscape-mode #s-personal>.center-wrap>.acct-layout{grid-template-columns:clamp(172px,24vw,226px) minmax(0,1fr)}
+html.landscape-mode #s-personal .profile-hero{padding:10px 12px;scrollbar-width:none}
+html.landscape-mode #s-personal .acct-main{display:flex;flex-direction:column;overflow:hidden;padding-left:12px;border-left:0}
+html.landscape-mode #s-personal .acct-tabbar{flex:none}
+html.landscape-mode #s-personal .acct-panel.active{flex:1;min-height:0;overflow-y:auto}
+html.landscape-mode #s-personal.acct-in #acct-panel-profile.active{display:flex;flex-direction:column}
+html.landscape-mode #s-personal #acct-panel-profile>*{flex:none}
+/* two fields side by side, so the button is on screen without scrolling */
+html.landscape-mode #s-personal .acct-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.landscape-mode #s-personal .acct-form>*{margin:0;min-width:0}
+html.landscape-mode #s-personal .acct-form>.acct-tabs,html.landscape-mode #s-personal .acct-form>input[type=email],
+html.landscape-mode #s-personal .acct-form>.link-inline,html.landscape-mode #s-personal .acct-form>.note{grid-column:1/-1}
+html.landscape-mode #s-personal .acct-form input{padding:11px 13px}
+html.landscape-mode #s-personal.acct-in #acct-panel-profile>.cos-panel.active{flex:1 0 170px;min-height:0;overflow-y:auto;height:0}
+html.landscape-mode #s-personal #acct-guest-gate{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;text-align:left;padding:13px 15px}
+html.landscape-mode #s-personal #acct-guest-gate .empty-icon{display:none}
+html.landscape-mode #s-personal #acct-guest-gate h3{margin:0}
+html.landscape-mode #s-personal #acct-guest-gate p{grid-column:1/-1;grid-row:2;margin:0;font-size:.78rem}
+html.landscape-mode #s-personal #acct-guest-gate .btn{width:auto;margin:0!important;padding:9px 14px;font-size:.8rem}
+@media (max-height:400px),(max-width:760px){
+html.landscape-mode #s-personal .profile-hero{padding:8px 10px}
+html.landscape-mode #s-personal .profile-hero.dirty .acct-chip{display:none}   /* Save takes its place: no room for both */
+#ach-sum .sx-card{padding:8px 12px}
+#ach-sum .sx-big{font-size:1.5rem}
+#ach-sum .sx-track{margin-top:6px;height:7px}
+.fr-top .sx-card,.fr-card{padding:9px 12px}
+html.landscape-mode #s-personal .profile-hero .avatar-preview{width:64px;height:64px}
+html.landscape-mode #s-personal .acct-toptab{padding:9px 4px}
+html.landscape-mode #s-personal .acct-tabbar,html.landscape-mode #s-personal .cos-tabs{margin-bottom:7px}
+html.landscape-mode #s-personal .cos-tabs{gap:4px}
+html.landscape-mode #s-personal .cos-tab{padding:7px 4px;font-size:.7rem}
+}
 /* .hero-id-row: the relocated Menu button sits here, beside the avatar,
    instead of on its own row above the hero (see the .screen-header
    display:none above and relocateAcctMenuButton()). A 3-column grid
@@ -7604,9 +7700,9 @@ html.wt-av .dealer-badge{z-index:3}
       <div class="acct-main">
         <!-- TAB BAR -->
         <div class="acct-tabbar">
-          <button class="acct-toptab deco-box active" data-tab="profile" onclick="switchAccountTab('profile')">Profile</button>
-          <button class="acct-toptab deco-box" data-tab="achievements" onclick="switchAccountTab('achievements')">Achievements</button>
-          <button class="acct-toptab deco-box" data-tab="friends" onclick="switchAccountTab('friends')">Friends</button>
+          <button class="acct-toptab active" data-tab="profile" onclick="switchAccountTab('profile')">Profile</button>
+          <button class="acct-toptab" data-tab="achievements" onclick="switchAccountTab('achievements')">Achievements</button>
+          <button class="acct-toptab" data-tab="friends" onclick="switchAccountTab('friends')">Friends<span class="tab-n" id="acct-req-n"></span></button>
         </div>
 
         <!-- PROFILE PANEL -->
@@ -7618,7 +7714,7 @@ html.wt-av .dealer-badge{z-index:3}
               <button class="acct-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create account</button>
             </div>
             <input type="text" id="auth-username" placeholder="Username" maxlength="20" autocomplete="username"/>
-            <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password"/>
+            <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()"/>
             <!-- Signup only: optional, used solely to reset a forgotten password -->
             <input type="email" id="auth-email" placeholder="Email (optional - to reset your password)" autocomplete="email" style="display:none"/>
             <a href="#" id="auth-forgot-link" class="link-inline"
@@ -7663,62 +7759,34 @@ html.wt-av .dealer-badge{z-index:3}
             <button class="btn btn-ghost btn-block" onclick="openAuthForm('login')" style="margin-top:8px">Log in</button>
           </div>
 
-          <div id="acct-identity-editor">
-            <!-- avatar picker: hidden until #pv-avatar tapped (.open) -->
-            <div class="avatar-grid" id="avatar-grid"></div>
-          </div>
-
-          <!-- ── CUSTOMIZATION: sub-tabs inside the Profile panel ──
-               Table theme was a flat section here, always fully open; it's
-               now the first of six sibling pickers behind their own tab
-               strip, and — since Obsidienne/Émeraude went free and the
-               other six went shop-gated (500 credits each, see
-               COSMETICS.tableThemes server-side) — it's rendered from the
-               server catalog by renderCosmeticPanels() exactly like the
-               other five, not static markup. Theme and Card front change
-               how the game is drawn, Scene what's behind it, Crest and
-               Title what other people see on you.
-               Table theme is the one tab still usable by guests (see
-               renderThemePanel/equipCosmetic's 'tableTheme' branch) — the
-               two free entries are a display preference, not an account
-               fact, same as before this became a shop cosmetic. The other
-               five are unlocked by achievements or purchase, both of which
-               are facts about an account (same reasoning as the Daily
-               Challenge's "guests play but nothing is banked"). -->
-          <div class="sec-label">Customization</div>
-          <!-- Tab labels are ONE WORD each, deliberately: six tabs at
-               375px (the narrowest phone this targets) overflowed the
-               strip with "Table theme"/"Backgrounds"/"Card fronts", and
-               a horizontally-scrolling tab row with no affordance hides
-               the last two tabs completely. The full name lives in each
-               panel's own .sec-label instead, so nothing is lost. -->
+          <!-- ── CUSTOMIZATION: seven sibling pickers behind one row of chips ──
+               Rendered from the server's catalog by renderCosmeticPanels(), so
+               adding a scene or a crest needs no HTML change. Avatar is the
+               first (hidden for guests, who cannot set one). Theme is the one
+               picker guests can use too: the two free felts are a display
+               preference, not an account fact. Avatar and name are saved with
+               the Save button on the player card; every other choice applies
+               the moment it is tapped. -->
           <div class="cos-tabs" id="cos-tabs">
-            <button class="cos-tab active" data-cos="theme" onclick="switchCosTab('theme')">Theme<span class="cos-tab-n" id="cos-n-theme"></span></button>
-            <button class="cos-tab" data-cos="scene" onclick="switchCosTab('scene')">Scenes<span class="cos-tab-n" id="cos-n-scene"></span></button>
-            <button class="cos-tab" data-cos="cards" onclick="switchCosTab('cards')">Cards<span class="cos-tab-n" id="cos-n-cards"></span></button>
-            <button class="cos-tab" data-cos="crest" onclick="switchCosTab('crest')">Crests<span class="cos-tab-n" id="cos-n-crest"></span></button>
-            <button class="cos-tab" data-cos="title" onclick="switchCosTab('title')">Titles<span class="cos-tab-n" id="cos-n-title"></span></button>
-            <button class="cos-tab" data-cos="rank" onclick="switchCosTab('rank')">Banners<span class="cos-tab-n" id="cos-n-rank"></span></button>
+            <button class="cos-tab" id="cos-tab-avatar" data-cos="avatar" onclick="switchCosTab('avatar')">Avatar</button>
+            <button class="cos-tab active" data-cos="theme" onclick="switchCosTab('theme')">Theme</button>
+            <button class="cos-tab" data-cos="scene" onclick="switchCosTab('scene')">Scenes</button>
+            <button class="cos-tab" data-cos="cards" onclick="switchCosTab('cards')">Cards</button>
+            <button class="cos-tab" data-cos="crest" onclick="switchCosTab('crest')">Crests</button>
+            <button class="cos-tab" data-cos="title" onclick="switchCosTab('title')">Titles</button>
+            <button class="cos-tab" data-cos="rank" onclick="switchCosTab('rank')">Banners</button>
           </div>
 
-          <!-- Mount point only — see renderThemePanel(). -->
+          <!-- Mount points only -->
+          <div class="cos-panel" id="cos-panel-avatar">
+            <div id="acct-identity-editor"><div class="avatar-grid" id="avatar-grid"></div></div>
+          </div>
           <div class="cos-panel active" id="cos-panel-theme"></div>
-
-          <!-- The four unlockable pickers. Every one is rendered from the
-               server's catalog by renderCosmeticPanels(); the markup is
-               just the mount point, so adding a scene or a crest needs no
-               HTML change at all. -->
           <div class="cos-panel" id="cos-panel-scene"></div>
           <div class="cos-panel" id="cos-panel-cards"></div>
           <div class="cos-panel" id="cos-panel-crest"></div>
           <div class="cos-panel" id="cos-panel-title"></div>
           <div class="cos-panel" id="cos-panel-rank"></div>
-
-          <div id="acct-save-row">
-            <button class="btn btn-primary btn-block" onclick="savePersonal()">Save</button>
-            <div id="err-personal" class="note bad" style="display:none"></div>
-            <p id="pv-saved" class="note gold" style="display:none;margin-top:10px;text-align:center">Saved.</p>
-          </div>
         </div>
 
         <!-- ACHIEVEMENTS PANEL -->
@@ -7734,6 +7802,7 @@ html.wt-av .dealer-badge{z-index:3}
             <button class="btn btn-primary btn-block" onclick="openAuthForm('signup')" style="margin-top:10px">Create account</button>
           </div>
           <div id="ach-loading" class="cos-empty" style="display:none">Loading your achievements…</div>
+          <div id="ach-sum"></div>
           <div id="ach-list" class="ach-list"></div>
         </div>
 
@@ -7750,39 +7819,39 @@ html.wt-av .dealer-badge{z-index:3}
           </div>
 
           <div id="friends-content" style="display:none">
-            <div class="friends-code-row">
-              <div class="codebox friends-codebox">
-                <p style="font-size:.75rem;color:var(--faint)">Your friend code</p>
-                <div class="code" id="friend-code">······</div>
-                <p class="codehint" id="friend-code-hint" onclick="copyFriendCode()" style="cursor:pointer">Tap to copy</p>
+            <div class="fr-top">
+              <div class="sx-card">
+                <div class="sx-lab">Your friend code</div>
+                <div class="fr-line">
+                  <div class="fr-code" id="friend-code">······</div>
+                  <button class="friend-btn invite" id="friend-code-hint" onclick="copyFriendCode()">Copy</button>
+                </div>
               </div>
-
-              <div class="friends-add-col">
-                <div class="sec-label">Add a friend</div>
-                <div class="row">
-                  <input class="grow" type="text" id="add-friend-code" placeholder="Their code" maxlength="6"
-                         style="text-transform:uppercase;letter-spacing:.16em;font-weight:600"
+              <div class="sx-card">
+                <label class="sx-lab" for="add-friend-code">Add a friend by code</label>
+                <div class="fr-line">
+                  <input type="text" id="add-friend-code" placeholder="Their code" maxlength="6" autocomplete="off"
                          onkeydown="if(event.key==='Enter')submitAddFriend()"/>
-                  <button class="btn" onclick="submitAddFriend()">Add</button>
+                  <button class="friend-btn invite" onclick="submitAddFriend()">Add</button>
                 </div>
               </div>
             </div>
-            <div id="err-friends" class="note bad" style="display:none;margin-bottom:12px"></div>
+            <div id="err-friends" class="note bad" style="display:none;margin-bottom:10px"></div>
 
-            <!-- Hidden entirely when empty rather than showing an empty
-                 state — a "no pending requests" message above a friends
-                 list that's usually non-empty too is noise most visits. -->
-            <div id="friend-requests-section" style="display:none">
-              <div class="sec-label">Friend requests</div>
+            <!-- Hidden entirely when there are none -->
+            <div id="friend-requests-section" class="sx-card fr-card" style="display:none">
+              <div class="cx-head"><span class="sx-h">Friend requests</span><span class="cx-n" id="fr-req-n"></span></div>
               <div id="friend-requests-list"></div>
             </div>
 
-            <div class="sec-label">Your friends</div>
+            <div class="sx-card fr-card">
+            <div class="cx-head"><span class="sx-h">Your friends</span><span class="cx-n" id="fr-n"></span></div>
             <div id="friends-list"></div>
             <div class="empty-state" id="friends-empty" style="display:none;padding-top:6px">
               <div class="empty-icon">👥</div>
               <h3>No friends yet</h3>
               <p>Share your code above, or add someone else's to get started.</p>
+            </div>
             </div>
           </div>
         </div>
@@ -7796,6 +7865,7 @@ html.wt-av .dealer-badge{z-index:3}
         <div class="hero-id-row">
           <div class="hero-avatar-wrap">
             <div class="avatar-preview" id="pv-avatar" onclick="toggleAvatarPicker()">👤</div>
+            <button class="hero-edit" id="pv-edit" type="button" onclick="toggleAvatarPicker()" aria-label="Change your avatar">✎</button>
             <div class="hero-crest hero-crest-left crest-art" id="pv-crest-left"></div>
             <div class="hero-crest hero-crest-right crest-art" id="pv-crest"></div>
           </div>
@@ -7819,17 +7889,34 @@ html.wt-av .dealer-badge{z-index:3}
             <div class="hero-title" id="pv-title"></div>
           </span>
         </div>
+        <!-- rank: badge, name, MMR and the way to the next division -->
+        <div class="acct-rankbox" id="acct-rank">
+          <div class="arb-top">
+            <div class="rank-emblem" id="acct-rank-emblem"></div>
+            <div class="arb-txt">
+              <div class="rank-lbl" id="acct-rank-label">Unranked</div>
+              <div class="rank-mmr" id="acct-rank-mmr"></div>
+            </div>
+          </div>
+          <div class="sx-track" id="acct-rank-track"><i></i></div>
+          <div class="sx-lab" id="acct-rank-next"></div>
+        </div>
+
+        <!-- logged in: who you are signed in as, and a two-tap Log out -->
         <button class="acct-chip" id="acct-chip" onclick="handleAcctChip()">
-          <span class="acct-chip-icon" id="acct-chip-icon">👤</span>
-          <span class="acct-chip-text" id="acct-chip-text">Guest</span>
+          <span class="acct-chip-who"><small id="acct-chip-icon">Not signed in</small><span class="acct-chip-text" id="acct-chip-text">Guest</span></span>
           <span class="acct-chip-action" id="acct-chip-action">Log in</span>
         </button>
 
-        <!-- rank medallion: emblem + label + MMR below -->
-        <div class="rank-med" id="acct-rank">
-          <div class="rank-emblem" id="acct-rank-emblem"></div>
-          <div class="rank-lbl" id="acct-rank-label">Unranked</div>
-          <div class="rank-mmr" id="acct-rank-mmr"></div>
+        <!-- Pinned to the card's foot, and only there while the name or avatar
+             differs from what is saved (see syncSaveBar) -->
+        <div class="acct-foot">
+          <div id="acct-save-row" style="display:none">
+            <button class="btn btn-primary" onclick="savePersonal()">Save</button>
+            <button class="btn btn-ghost" onclick="undoPersonal()">Undo</button>
+          </div>
+          <div id="err-personal" class="note bad" style="display:none"></div>
+          <p id="pv-saved" class="note gold" style="display:none">Saved.</p>
         </div>
       </div>
     </div>
@@ -11922,54 +12009,26 @@ function updateMenuProfileUI(){
    its .open rule is display:block now. `pickAvatar` and the .sel toggle
    are untouched: a portrait is selected exactly the way an emoji is,
    the stored value is just an id instead of a character. */
-// A locked avatar's info comes from cosState.catalog.avatars, the SAME
-// unlocked/price data every other cosmetic picker already reads — 9 of
-// the 16 now carry a real price (see server.js's PRICED_AVATAR_IDS). Until
-// cosState has loaded (or for a guest, who can never open this picker —
-// see toggleAvatarPicker) there's nothing to gate on, so everything reads
-// as unlocked rather than flashing every avatar locked for a moment.
-function avatarLockInfo(id){
-  const list=cosState&&cosState.catalog&&cosState.catalog.avatars;
-  const found=list&&list.find(a=>a.id===id);
-  return found?{locked:!found.unlocked,price:found.price}:{locked:false,price:0};
-}
+// Only avatars the player OWNS are listed: the free ones, plus whatever was bought or
+// granted, as the server's catalog says. Until that has arrived there is nothing to go
+// on, so only the avatar being worn shows, rather than flashing ones that aren't theirs.
 function renderAvatarGrid(){
   const el=$('avatar-grid'); if(!el) return;
-  const opt=(val,label,inner)=>{
-    const {locked,price}=avatarLockInfo(val);
-    const title=locked?`${label} — ${fmtCredits(price)} in the Shop`:label;
-    return `<div class="avatar-opt${val===draftAvatar?' sel':''}${locked?' locked':''}" role="button" tabindex="0"`+
-      ` title="${esc(title)}" aria-label="${esc(title)}" onclick="pickAvatar('${val}',${locked})">${inner}`+
-      (locked?`<span class="avatar-opt-lock">🔒</span>`:'')+`</div>`;
+  const cat=cosState&&cosState.catalog&&cosState.catalog.avatars;
+  const have=id=>cat?cat.some(a=>a.id===id&&a.unlocked):id===draftAvatar;
+  const opt=(id,name)=>`<div class="avatar-opt${id===draftAvatar?' sel':''}" role="button" tabindex="0"`+
+    ` title="${esc(name)}" aria-label="${esc(name)}" onclick="pickAvatar('${id}')">${avatarHTML(id,name,true)}</div>`;
+  let n=0,h='';
+  const row=(title,list)=>{
+    if(!list.length) return;
+    n+=list.length;
+    h+=`<div class="sec-label av-sec">${esc(title)}</div><div class="av-row">`+list.map(([id,name])=>opt(id,name)).join('')+`</div>`;
   };
-  let h='';
-  // The server leaves a campaign-gated avatar (a House Regular whose boss
-  // isn't beaten yet) OUT of the catalog, so once the catalog is here an
-  // avatar that isn't in it isn't shown — same rule as the boss row below.
-  // Before the catalog has loaded, show everything rather than an empty grid.
-  const catAv=cosState&&cosState.catalog&&cosState.catalog.avatars;
-  const have=id=>!catAv||catAv.some(a=>a.id===id);
-  for(const c of AVATAR_COLLECTIONS){
-    h+=`<div class="sec-label av-sec">${esc(c.name)}</div><div class="av-row">`
-      +c.avatars.filter(([id])=>have(id)).map(([id,name])=>opt(id,name,avatarHTML(id,name,true))).join('')
-      +`</div>`;
-  }
-  // Boss portraits: only the ones the server put in this player's catalog
-  // (boss beaten, or already bought) — a boss not yet beaten must not show
-  // up here either, or it would give the surprise away.
-  const bosses=((cosState&&cosState.catalog&&cosState.catalog.avatars)||[]).filter(a=>isBossAvatar(a.id));
-  if(bosses.length){
-    h+=`<div class="sec-label av-sec">Campaign bosses</div><div class="av-row">`
-      +bosses.map(a=>opt(a.id,a.name,avatarHTML(a.id,a.name,true))).join('')
-      +`</div>`;
-  }
-  el.innerHTML=h;
+  for(const c of AVATAR_COLLECTIONS) row(c.name,c.avatars.filter(([id])=>have(id)));
+  row('Campaign bosses',owned(cat||[]).filter(a=>isBossAvatar(a.id)).map(a=>[a.id,a.name]));
+  el.innerHTML=cosHead('Avatar',n,'avatar','Tap a portrait or your name to change it, then Save.')+h;
 }
-function pickAvatar(a,locked){
-  // Rendered but not selectable — same "visible, not equippable" rule the
-  // rest of the app's locked cosmetics already follow (see cosItemHTML).
-  // Buying is the Shop's job; this just points there.
-  if(locked){ toast('pv-saved','Buy this avatar in the Shop first.'); return; }
+function pickAvatar(a){
   draftAvatar=(draftAvatar===a)?'':a;   // tap again to clear
   renderAvatarGrid();
   updateAvatarPreview();
@@ -11977,10 +12036,32 @@ function pickAvatar(a,locked){
 function updateAvatarPreview(){
   const n=$('pv-name').value.trim()||identity().name;
   setAvatarInto($('pv-avatar'),draftAvatar,n||'?');
+  syncSaveBar();
 }
+// Name and avatar are the two things on this screen that wait for Save, so the
+// button only exists while one of them differs from the saved account. The app
+// tour has a step that asks for it, so it also shows on that step.
+function syncSaveBar(){
+  const row=$('acct-save-row'); if(!row) return;
+  const st=tour&&tour.on&&tourStep();
+  const dirty=!!account&&($('pv-name').value.trim()!==(account.nickname||'')||draftAvatar!==(account.avatar||''));
+  const on=dirty||!!(account&&st&&st.id==='save');
+  row.style.display=on?'flex':'none';
+  row.closest('.profile-hero').classList.toggle('dirty',on);
+}
+function undoPersonal(){
+  if(!account) return;
+  $('pv-name').value=account.nickname||'';
+  draftAvatar=account.avatar||'';
+  $('err-personal').style.display='none';
+  renderAvatarGrid();
+  updateAvatarPreview();
+}
+// The avatar and its pencil open the Avatar picker, from whichever tab is showing.
 function toggleAvatarPicker(){
   if(!account){ openAuthForm('signup'); return; }
-  $('avatar-grid').classList.toggle('open');
+  switchAccountTab('profile');
+  switchCosTab('avatar');
 }
 function goPersonal(){
   show('personal');
@@ -11990,17 +12071,13 @@ function goPersonal(){
   const id=identity();
   $('pv-name').value=id.name||'';
   draftAvatar=id.avatar||'';
-  $('avatar-grid').classList.remove('open');
   renderAvatarGrid();
   updateAvatarPreview();
   renderAccountUI();
   switchAccountTab('profile');
-  // Reset the customization strip to Table theme for the same reason
-  // switchAccountTab('profile') is called above — a stale sub-tab left
-  // behind a return visit is confusing, and Table theme is the one tab
-  // that works for everyone. Same logic for which crest slot the picker
-  // is aimed at.
-  switchCosTab('theme');
+  // Always open on the first picker: a stale sub-tab left behind a return
+  // visit is confusing. Guests have no avatar picker, so theirs is Theme.
+  switchCosTab(account?'avatar':'theme');
   activeCrestSlot='crest';
   if(account){ renderAccountRank(null); socket.emit('getRankedProfile',{token:accountToken}); }
   else renderAccountRank();
@@ -12011,6 +12088,7 @@ function goPersonal(){
   renderCosmeticPanels();
   renderAchievements();
   renderHeroCosmetics();
+  renderFriendRequests();   // the count on the Friends tab
 }
 function switchAccountTab(tab){
   tourEvent('tab:'+tab);
@@ -12018,6 +12096,7 @@ function switchAccountTab(tab){
     b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('#s-personal .acct-panel').forEach(p=>
     p.classList.toggle('active',p.id==='acct-panel-'+tab));
+  const panel=$('acct-panel-'+tab); if(panel) panel.scrollTop=0;
   if(tab==='friends') renderFriendsGate();
 }
 // Reuses badgeSrc/badgeImg (defined with the Ranked screen) and the same
@@ -12027,29 +12106,27 @@ function switchAccountTab(tab){
 // call, before the server has answered); undefined d = guest, no request
 // was even made.
 function renderAccountRank(d){
-  const med=$('acct-rank'),emb=$('acct-rank-emblem'),
-        lbl=$('acct-rank-label'),mmr=$('acct-rank-mmr');
-  if(!med)return;
-  if(!account){
-    med.classList.add('unranked'); emb.innerHTML='';
-    lbl.textContent='Not ranked'; mmr.textContent='Log in to play ranked';
-    return;
-  }
-  if(!d){
-    med.classList.add('unranked'); emb.innerHTML='';
-    lbl.textContent='Loading…'; mmr.textContent='';
-    return;
-  }
+  const box=$('acct-rank'); if(!box) return;
+  const set=(cls,label,sub,pct,next,badge)=>{
+    box.classList.toggle('unranked',cls);
+    $('acct-rank-emblem').innerHTML=badge||'';
+    $('acct-rank-label').textContent=label;
+    $('acct-rank-mmr').textContent=sub;
+    $('acct-rank-track').style.display=pct===null?'none':'block';
+    $('acct-rank-track').firstElementChild.style.width=(pct||0)+'%';
+    $('acct-rank-next').textContent=next||'';
+  };
+  if(!account) return set(true,'Not ranked','Log in to play ranked',null);
+  if(!d) return set(true,'Loading…','',null);
   if(d.isPlacement){
-    med.classList.add('unranked'); emb.innerHTML='';
-    lbl.textContent='Placement';
-    mmr.textContent=`${d.placementGamesPlayed}/5 games`;
-  }else{
-    med.classList.remove('unranked');
-    emb.innerHTML=badgeImg(d.rank,46);
-    lbl.textContent=d.rank.label;
-    mmr.textContent=`${d.mmr} MMR`;
+    const n=d.placementGamesPlayed||0;
+    return set(true,'Placement',`${n} of 5 games`,n*20,`${5-n} more for your rank`);
   }
+  const sp=d.span, up=sp&&sp.ceil!=null;
+  set(false,d.rank.label,`${d.mmr.toLocaleString('en')} MMR`,
+    sp?(up?Math.max(0,Math.min(100,100*(d.mmr-sp.floor)/(sp.ceil-sp.floor))):100):null,
+    sp?(up?`${sp.ceil-d.mmr} to ${sp.next.label}`:'Max rank'):'',
+    badgeImg(d.rank,46));
 }
 socket.on('rankedProfileOk',d=>{
   if($('s-personal').classList.contains('active')) renderAccountRank(d);
@@ -12829,8 +12906,8 @@ function switchCosTab(tab){
   cosTab=tab;
   document.querySelectorAll('#s-personal .cos-tab').forEach(b=>
     b.classList.toggle('active',b.dataset.cos===tab));
-  document.querySelectorAll('#s-personal .cos-panel').forEach(p=>
-    p.classList.toggle('active',p.id==='cos-panel-'+tab));
+  document.querySelectorAll('#s-personal .cos-panel').forEach(p=>{
+    p.classList.toggle('active',p.id==='cos-panel-'+tab); p.scrollTop=0; });
 }
 
 function switchCrestSlot(slot){
@@ -12847,31 +12924,12 @@ function switchCrestSlot(slot){
 // through to the click handler, so tapping an item equips it there.
 function cosItemHTML(kind,item,thumbHTML,equippedId,slot){
   const equipped=item.id===equippedId;
-  const cls=['cos-item','deco-box',item.unlocked?'':'locked',equipped?'equipped':''].join(' ');
-  const flag=equipped?'✓':(item.unlocked?'':'🔒');
-  // The "none" entry (empty id) is a choice, not an unlockable — it takes
-  // no status line, since "Unlocked" under "No crest" reads as nonsense.
-  // rankTierName comes from the server (it owns RANK_TABLE), so the
-  // requirement reads "Reach Gambler" without the client keeping its own
-  // copy of the rank names — the same rule that keeps visible rank
-  // server-derived everywhere else.
-  const req=item.id===''
-    ? (equipped?`<span class="cos-status">Equipped</span>`:'')
-    : item.unlocked
-      ? `<span class="cos-status">${equipped?'Equipped':'Unlocked'}</span>`
-      // A priced item with no unlockName at all (Noir Casino: no achievement
-      // route, purchase-only) reads as "Shop exclusive" rather than the
-      // generic "Locked", which would wrongly imply some non-purchase path
-      // exists to earn it.
-      : `<div class="cos-req">${esc(item.rankTier?`Reach ${item.rankTierName||item.rankTier}`
-          :(item.unlockName||(item.price?'Shop exclusive':'Locked')))}</div>`
-        // A priced item with an achievement route ALSO has a second one, so
-        // the requirement line says so rather than reading as a dead end —
-        // the shop is where it's bought, this is only the signpost. Skipped
-        // for a shop-exclusive item, since "Shop exclusive" already said it.
-        + (item.price&&!item.unlocked&&item.unlockName
-            ? `<div class="cos-price">${creditChipHTML(12)}${fmtCredits(item.price)} in the Shop</div>` : '');
-  const click=item.unlocked?` onclick="equipCosmetic('${kind}','${item.id}'${slot?`,'${slot}'`:''})"`:'';
+  const cls=['cos-item','deco-box',equipped?'equipped':''].join(' ');
+  const flag=equipped?'✓':'';
+  // Only owned items are drawn here (see owned()), so the one status worth a line
+  // is which of them you are wearing.
+  const req=equipped?`<span class="cos-status">Equipped</span>`:'';
+  const click=` onclick="equipCosmetic('${kind}','${item.id}'${slot?`,'${slot}'`:''})"`;
   // Scene thumbnails carry .scene-art + data-scene, which is the SAME
   // pair the full-screen #scene-layer uses — every stop in those rules is
   // a percentage precisely so one definition can serve a 52px preview and
@@ -12913,14 +12971,22 @@ function cardFrontThumb(id){
   </span>`;
 }
 
-function lockedCount(list){ return list.filter(c=>!c.unlocked).length; }
-// The panel heading carries the exact locked count in words; the tab
-// strip only has room for a dot. See .cos-tab .cos-tab-n in <style>.
-function secLabel(name,list){
-  const n=lockedCount(list);
-  return `<div class="sec-label">${name}${n?`<span class="sec-count">${n} locked</span>`:''}</div>`;
+// MY ACCOUNT SHOWS ONLY WHAT THE PLAYER OWNS (owner's call, 2026-12-23): nothing
+// locked is drawn in any picker. What is for sale lives in the Shop; what can only
+// be earned (crests, titles, banners) is found through Achievements or by ranking up,
+// and each picker's heading links there.
+function owned(list){ return list.filter(c=>c.unlocked); }
+// Heading of one picker: its name, how many you own, where to get more, and one
+// line saying what it does. `more` is a SHOP_CATS key, 'achievements', or ''.
+function cosHead(name,have,more,hint){
+  const link=!account||!more?'':more==='achievements'
+    ? `<button class="cx-shop" type="button" onclick="switchAccountTab('achievements')">Earn more ›</button>`
+    : `<button class="cx-shop" type="button" onclick="goShopCat('${more}')">More in the Shop ›</button>`;
+  return `<div class="cx-head"><span class="sx-h">${name}</span><span class="cx-n">${have} owned</span>${link}</div>`+
+    `<p class="cx-hint">${hint}</p>`;
 }
-
+function secLabel(name,list,more,hint){ return cosHead(name,owned(list).length,more,hint); }
+function goShopCat(cat){ goShop(); switchShopCat(cat); }
 // The felt-gradient swatch previously drawn by .theme-swatch-btn.
 // theme-card — see THEME_CATALOG for where the colours live now.
 function themeSwatchThumb(id){
@@ -12940,9 +13006,8 @@ function themeCatalogForRender(){
   }));
 }
 // Renders on its own, separate from the account-gated grid below —
-// logged out, this still shows all eight (two pickable, six locked with
-// "Log in to unlock" via the Shop) rather than the "log in" gate the
-// other five panels show, since a table felt is a display preference,
+// logged out, this still shows the two free themes rather than the "log in"
+// gate the other five panels show, since a table felt is a display preference,
 // not an account fact.
 function renderThemePanel(){
   const panel=$('cos-panel-theme');
@@ -12950,18 +13015,11 @@ function renderThemePanel(){
   const list=themeCatalogForRender();
   const equippedId=cosState?cosState.equipped.tableTheme:(THEME_KEY_TO_ID[currentThemeKey]||'theme_obsidienne');
   panel.innerHTML=
-    secLabel('Table theme',list)+
-    `<div class="cos-grid">${list.map(t=>
-      cosItemHTML('tableTheme',t,themeSwatchThumb(t.id),equippedId)).join('')}</div>`+
-    `<p class="pick-hint">${account
-      ?'Two are free; the rest unlock in the Shop.'
-      :'Two are free to try now &mdash; log in to unlock the rest in the Shop.'}</p>`;
-  const n=$('cos-n-theme');
-  if(n){
-    const locked=lockedCount(list);
-    n.textContent=locked?'•':'';
-    if(locked) n.setAttribute('aria-label',`${locked} still locked`); else n.removeAttribute('aria-label');
-  }
+    secLabel('Table theme',list,'tableTheme',account
+      ?'The colours of the whole game.'
+      :'The colours of the whole game. Log in to get more in the Shop.')+
+    `<div class="cos-grid">${owned(list).map(t=>
+      cosItemHTML('tableTheme',t,themeSwatchThumb(t.id),equippedId)).join('')}</div>`;
 }
 
 function renderCosmeticPanels(){
@@ -12974,34 +13032,19 @@ function renderCosmeticPanels(){
   if(!cosState){
     const msg=cosPending?`<div class="cos-empty">Loading your collection…</div>`:gate;
     for(const k in panels){ if(panels[k]) panels[k].innerHTML=msg; }
-    ['scene','cards','crest','title'].forEach(k=>{ const n=$('cos-n-'+k); if(n) n.textContent=''; });
     return;
   }
   const {catalog,equipped}=cosState;
 
-  // Each panel carries the full section name the one-word tab can't, and
-  // the locked count its 4px dot can't — see the tab strip's comment in
-  // the markup.
-  // Unlike every other picker here, a LOCKED scene isn't shown at all —
-  // on request: every non-default scene is shop-exclusive now (see
-  // COSMETICS.scenes server-side), so "what does it look like and what
-  // earns it" has nowhere to answer to except the Shop, and showing a
-  // locked card with no requirement line here would just be a dead end.
-  // secLabel still counts off the FULL catalog (not the filtered list)
-  // so the heading's "N locked" stays honest about how many exist; only
-  // the grid itself is filtered.
-  const ownedScenes=catalog.scenes.filter(s=>s.unlocked);
   panels.scene.innerHTML=
-    secLabel('Backgrounds',catalog.scenes)+
-    `<div class="cos-grid">${ownedScenes.map(s=>
-      cosItemHTML('scene',s,sceneArtImg(s.id),equipped.scene)).join('')}</div>`+
-    `<p class="pick-hint">Backgrounds appear behind the table while you play &mdash; buy more in the Shop.</p>`;
+    secLabel('Backgrounds',catalog.scenes,'scene','Shown behind the table while you play.')+
+    `<div class="cos-grid">${owned(catalog.scenes).map(s=>
+      cosItemHTML('scene',s,sceneArtImg(s.id),equipped.scene)).join('')}</div>`;
 
   panels.cards.innerHTML=
-    secLabel('Card fronts',catalog.cardFronts)+
-    `<div class="cos-grid wide">${catalog.cardFronts.map(c=>
-      cosItemHTML('cardFront',c,cardFrontThumb(c.id),equipped.cardFront)).join('')}</div>`+
-    `<p class="pick-hint">Card designs are yours alone &mdash; other players see their own.</p>`;
+    secLabel('Card fronts',catalog.cardFronts,'cardFront','Only you see your card design; other players see their own.')+
+    `<div class="cos-grid wide">${owned(catalog.cardFronts).map(c=>
+      cosItemHTML('cardFront',c,cardFrontThumb(c.id),equipped.cardFront)).join('')}</div>`;
 
   // Crests and titles both allow "none": an unequipped crest is simply
   // nothing shown, which is a real choice, unlike a missing background.
@@ -13011,62 +13054,40 @@ function renderCosmeticPanels(){
   // that slot currently holds.
   const crestEquippedId=equipped[activeCrestSlot]||'';
   panels.crest.innerHTML=
-    secLabel('Player crests',catalog.crests)+
+    secLabel('Player crests',catalog.crests,'achievements','Earned with achievements. Wear one on each side of your avatar.')+
     `<div class="crest-slot-toggle">`+
-    `<button class="crest-slot-btn${activeCrestSlot==='crest2'?' active':''}" onclick="switchCrestSlot('crest2')">Left</button>`+
-    `<button class="crest-slot-btn${activeCrestSlot==='crest'?' active':''}" onclick="switchCrestSlot('crest')">Right</button>`+
+    `<button class="crest-slot-btn${activeCrestSlot==='crest2'?' active':''}" onclick="switchCrestSlot('crest2')">Left side</button>`+
+    `<button class="crest-slot-btn${activeCrestSlot==='crest'?' active':''}" onclick="switchCrestSlot('crest')">Right side</button>`+
     `</div>`+
     `<div class="cos-grid">`+
     cosItemHTML('crest',{id:'',name:'No crest',unlocked:true},'',crestEquippedId,activeCrestSlot)+
-    catalog.crests.map(c=>cosItemHTML('crest',c,crestHTML(c.id,c.level||1),crestEquippedId,activeCrestSlot)).join('')+
-    `</div>`+
-    `<p class="pick-hint">Crests sit on either side of your avatar and are earned by achievements.</p>`;
+    owned(catalog.crests).map(c=>cosItemHTML('crest',c,crestHTML(c.id,c.level||1),crestEquippedId,activeCrestSlot)).join('')+
+    `</div>`;
 
   panels.title.innerHTML=
-    secLabel('Player titles',catalog.titles)+
+    secLabel('Player titles',catalog.titles,'achievements','Earned with achievements and ranks. Shown under your name.')+
     `<div class="title-list">`+
     titleOptHTML({id:'',name:'No title',unlocked:true},equipped.title||'')+
-    catalog.titles.map(t=>titleOptHTML(t,equipped.title||'')).join('')+
-    `</div>`+
-    `<p class="pick-hint">Shown under your name here and in the lobby.</p>`;
+    owned(catalog.titles).map(t=>titleOptHTML(t,equipped.title||'')).join('')+
+    `</div>`;
 
-  // Rank sets are the one category with no "locked forever" state — you
-  // haven't reached the tier YET. So the requirement line reads "Reach
-  // Gambler" rather than naming an achievement, and the count in the
-  // section label is deliberately phrased the same as the others.
   panels.rank.innerHTML=
-    secLabel('Banner cosmetics',catalog.rankSets)+
+    secLabel('Rank banners',catalog.rankSets,'','Each new rank gives you its banner, and it stays yours if your rank drops.')+
     `<div class="cos-grid wide">`+
-    catalog.rankSets.map(r=>cosItemHTML('rankSet',r,
+    owned(catalog.rankSets).map(r=>cosItemHTML('rankSet',r,
       `<span class="rank-tbadge"></span>`+rankNameplateHTML(r.id),
       equipped.rankSet||'')).join('')+
-    `</div>`+
-    `<p class="pick-hint">Earned automatically by reaching a rank &mdash; never purchasable, and never taken away if your rank later drops.</p>`;
+    `</div>`;
 
-  const dot=list=>{
-    const n=lockedCount(list);
-    return {text:n?'•':'',label:n?`${n} still locked`:''};
-  };
-  [['cos-n-scene',catalog.scenes],['cos-n-cards',catalog.cardFronts],
-   ['cos-n-crest',catalog.crests],['cos-n-title',catalog.titles],
-   ['cos-n-rank',catalog.rankSets]].forEach(([id,list])=>{
-    const el=$(id),d=dot(list);
-    el.textContent=d.text;
-    // The dot is decoration; the count it stands for is announced here
-    // and written out in the panel's section label.
-    if(d.label) el.setAttribute('aria-label',d.label); else el.removeAttribute('aria-label');
-  });
 }
 
 function titleOptHTML(t,equippedId){
   const equipped=t.id===equippedId;
-  const cls=['title-opt',t.unlocked?'':'locked',equipped?'equipped':''].join(' ');
-  const click=t.unlocked?` onclick="equipCosmetic('title','${t.id}')"`:'';
-  const req=t.unlocked
-    ? (equipped?'<span class="to-req">Equipped</span>':'')
-    : `<span class="to-req">${esc(t.rankTier?`Reach ${t.rankTierName||t.rankTier}`:(t.unlockName||'Locked'))}</span>`;
+  const cls=['title-opt',equipped?'equipped':''].join(' ');
+  const click=` onclick="equipCosmetic('title','${t.id}')"`;
+  const req=equipped?'<span class="to-req">Equipped</span>':'';
   return `<button class="${cls}" type="button"${click}>
-    <span class="to-mark">${equipped?'✓':(t.unlocked?'':'🔒')}</span>
+    ${equipped?'<span class="to-mark">✓</span>':''}
     <span class="to-name">${esc(t.name)}</span>${req}
   </button>`;
 }
@@ -13121,12 +13142,13 @@ function renderAchievements(){
   if(!list) return;
   gate.style.display=account?'none':'block';
   loading.style.display=(account&&!cosState)?'block':'none';
-  if(!account||!cosState){ list.innerHTML=''; return; }
+  const sum=$('ach-sum');
+  if(!account||!cosState){ list.innerHTML=''; sum.innerHTML=''; return; }
   // Was capped at IV when every ladder topped out at 4 tiers — the merged
   // rank-climb achievement now runs to 7 (one per reachable rank), so this
   // needs to cover that too.
   const ROMAN=['','I','II','III','IV','V','VI','VII'];
-  list.innerHTML=cosState.achievements.filter(a=>{
+  const shown=cosState.achievements.filter(a=>{
     // An unearned secret is not listed AT ALL - not even as a "???" row,
     // which would still announce how many there are. The server already
     // blanks its name, desc and thresholds, so `hidden` is the signal;
@@ -13134,7 +13156,14 @@ function renderAchievements(){
     // newer server, which is what rendered two rows literally called
     // "null" on device.
     return !a.hidden && a.name;
-  }).map(a=>{
+  });
+  // Totals over the listed ones only, so a secret is not given away by the count.
+  const got=shown.filter(a=>a.level>0).length;
+  const tiers=shown.reduce((n,a)=>n+(a.level||0),0), tiersAll=shown.reduce((n,a)=>n+(a.maxLevel||1),0);
+  sum.innerHTML=statCard(`<div class="sx-hero"><div><div class="sx-big">${got} / ${shown.length}</div><div class="sx-lab">achievements earned</div></div>`+
+    statSide(`${tiers} / ${tiersAll}`,'tiers reached')+`</div><div class="sx-track"><i style="width:${tiersAll?100*tiers/tiersAll:0}%"></i></div>`);
+  const num=n=>Number(n||0).toLocaleString('en');
+  list.innerHTML=shown.map(a=>{
     const lvl=a.level||0, max=a.maxLevel||1;
     const done=lvl>=max;
     // Progress runs toward the NEXT rung, not the top one, so the bar
@@ -13143,13 +13172,7 @@ function renderAchievements(){
     const prev=lvl>0&&a.tiers?a.tiers[lvl-1]:0;
     const span=Math.max(1,(a.threshold||1)-(done?0:prev));
     const pct=done?100:Math.round(100*Math.max(0,Math.min(1,(a.progress-prev)/span)));
-    // What the NEXT rung is called. Naming it is what makes "there is more
-    // to go" obvious - a roman numeral and a part-filled bar on their own
-    // read as decoration, which is exactly the feedback this fixes.
-    const nextName=(!done&&a.tiers&&max>1)?(a.nextName||''):'';
-    const tierLine=max>1
-      ? `<span class="ach-tier">Tier ${ROMAN[Math.max(1,lvl)]} of ${ROMAN[max]}</span>`
-      : '';
+    const tierLine=max>1?`<span class="ach-tier">${lvl} of ${max} tiers</span>`:'';
     // Was a hardcoded [1,2,3,4] back when every ladder capped at 4 rungs —
     // built to length now so the merged 7-rung rank-climb ladder gets 7
     // pips instead of silently losing its top 3.
@@ -13162,11 +13185,8 @@ function renderAchievements(){
         <div class="ach-name">${esc(a.name)}${max>1&&lvl>0?` <b>${ROMAN[lvl]}</b>`:''}</div>
         <div class="ach-desc">${esc(a.desc)}</div>
         <div class="ach-meta">${pips}${tierLine}</div>
-        ${done?'':`<div class="ach-bar"><i style="width:${pct}%"></i></div>`}
-        <div class="ach-prog">
-          <b>${done?'Complete':`${a.progress}/${a.threshold}`}</b>
-          ${done?'':`<small>${max>1?`next tier at ${a.threshold}`:'to unlock'}</small>`}
-        </div>
+        <div class="ach-foot"><div class="ach-bar"><i style="width:${pct}%"></i></div>
+        <div class="ach-prog"><b>${done?'Complete':`${num(a.progress)} / ${num(a.threshold)}`}</b></div></div>
       </div>
       <div class="ach-crest crest-art" data-level="${lvl||1}">${crestHTML(a.crest,lvl||1)}</div>
     </div>`;
@@ -13427,23 +13447,30 @@ function savePersonal(){
 /* ── account: login / signup / logout ── */
 function renderAccountUI(){
   if($('s-settings')&&$('s-settings').classList.contains('active')) renderSettingsAccount();
-  $('acct-chip-icon').textContent=account?'✅':'👤';
+  $('acct-chip-icon').textContent=account?'Signed in as':'Not signed in';
   $('acct-chip-text').textContent=account?account.username:'Guest';
-  $('acct-chip-action').textContent=account?'Log out':'Log in';
+  const act=$('acct-chip-action');
+  clearTimeout(act._t); act.dataset.armed='0'; act.classList.remove('danger');
+  act.textContent=account?'Log out':'Log in';
   $('acct-form').style.display='none';
 
   // Guests can't customize name/avatar — see the acct-guest-gate comment
   // in the markup. Existing local guest profiles still play under their
   // old name (identity() is untouched), they just can't edit it here.
   const loggedIn=!!account;
-  $('acct-guest-gate').style.display=loggedIn?'none':'block';
+  $('acct-guest-gate').style.display=loggedIn?'none':'';   // '' and not 'block': landscape lays it out as a grid
+  $('s-personal').classList.toggle('acct-in',loggedIn);
   $('acct-identity-editor').style.display=loggedIn?'block':'none';
-  $('acct-save-row').style.display=loggedIn?'block':'none';
+  $('pv-edit').style.display=loggedIn?'grid':'none';
+  $('cos-tab-avatar').style.display=loggedIn?'':'none';
+  if(!loggedIn&&cosTab==='avatar') switchCosTab('theme');
+  syncSaveBar();
   $('pv-name').readOnly=!loggedIn;
-  $('pv-name').placeholder=loggedIn?'Your name':'Log in to set a name';
+  $('pv-name').placeholder=loggedIn?'Your name':'Guest';
 }
 function handleAcctChip(){
-  if(account) doLogout();
+  // two taps to log out: the pill sits where a thumb rests
+  if(account) armConfirm($('acct-chip-action'),'Sure?',()=>doLogout());
   else openAuthForm('login');
 }
 function openAuthForm(mode){
@@ -13453,7 +13480,9 @@ function openAuthForm(mode){
   // Profile active first or the form would sit display:block inside a
   // display:none panel.
   switchAccountTab('profile');
-  $('acct-form').style.display='block';
+  $('acct-guest-gate').style.display='none';   // the form replaces the card that opened it
+  $('acct-form').style.display='';   // '' and not 'block': landscape lays it out as a grid
+  $('acct-panel-profile').scrollTop=0;
   switchAuthTab(mode);
   $('auth-username').value='';
   $('auth-password').value='';
@@ -13481,7 +13510,7 @@ function openResetRequestForm(){
 }
 function closeResetRequestForm(){
   $('reset-request-form').style.display='none';
-  $('acct-form').style.display='block';
+  $('acct-form').style.display='';
 }
 function submitResetRequest(){
   const email=$('reset-email').value.trim();
@@ -13591,11 +13620,13 @@ function doLogout(skipEmit){
   creditBalance=0;
   updateMenuProfileUI();
   renderAccountUI();
+  // the player card too: it kept the last player's name, avatar and rank
+  { const id=identity(); $('pv-name').value=id.name||''; draftAvatar=id.avatar||''; updateAvatarPreview(); renderAccountRank(); }
   renderCosmeticPanels();
   renderAchievements();
   renderHeroCosmetics();
   renderShop();
-  friendsList=[]; friendsLoadedOnce=false; friendRequestsList=[];
+  friendsList=[]; friendsLoadedOnce=false; friendRequestsList=[]; renderFriendRequests();
   inboxInvites=[]; closeInbox(); updateInboxBadge();
   renderLobbyFriendPicker();
   closeFriendsSheet(); updateFriendsChip();
@@ -13627,7 +13658,7 @@ function copyFriendCode(){
   const code=$('friend-code').textContent;
   if(!code||code==='······') return;
   const done=()=>{ $('friend-code-hint').textContent='Copied!';
-    setTimeout(()=>$('friend-code-hint').textContent='Tap to copy',1800); };
+    setTimeout(()=>$('friend-code-hint').textContent='Copy',1800); };
   navigator.clipboard.writeText(code).then(done).catch(done);
 }
 function submitAddFriend(){
@@ -13659,13 +13690,15 @@ function friendRowHTML(f,opts){
 }
 function renderFriendsList(){
   const el=$('friends-list'); if(!el) return;
+  const on=friendsList.filter(f=>f.online).length;
+  $('fr-n').textContent=friendsList.length?`${on} of ${friendsList.length} online`:'';
   if(!friendsList.length){
     el.innerHTML='';
     $('friends-empty').style.display='block';
     return;
   }
   $('friends-empty').style.display='none';
-  el.innerHTML=friendsList.map(f=>friendRowHTML(f,{invite:lobbyInviteEligible&&!!room})).join('');
+  el.innerHTML=friendsSorted().map(f=>fsRowHTML(f,true)).join('');
 }
 // Someone who asked to be YOUR friend — not on the friends list yet, so
 // its own row shape (Accept/Decline instead of Invite/Remove), reusing
@@ -13688,6 +13721,7 @@ function friendRequestRowHTML(r){
 function renderFriendRequests(){
   const sec=$('friend-requests-section'),list=$('friend-requests-list');
   if(!sec||!list) return;
+  $('acct-req-n').textContent=$('fr-req-n').textContent=friendRequestsList.length||'';
   if(!friendRequestsList.length){ sec.style.display='none'; list.innerHTML=''; return; }
   sec.style.display='block';
   list.innerHTML=friendRequestsList.map(friendRequestRowHTML).join('');
@@ -13817,7 +13851,12 @@ function fsStatusText(f){
     :st==='playing'?'Playing'
     :st==='menu'?'In the menu':'Offline';
 }
-function fsRowHTML(f){
+// `remove` adds the Remove button: My Account's list has it, the quick Friends sheet does not.
+function friendsSorted(){
+  return [...friendsList].sort((a,b)=>
+    FS_STATUS_ORDER[fsStatusOf(a)]-FS_STATUS_ORDER[fsStatusOf(b)]||a.nickname.localeCompare(b.nickname));
+}
+function fsRowHTML(f,remove){
   const st=fsStatusOf(f);
   const inRoom=!!room;
   let act='';
@@ -13832,7 +13871,7 @@ function fsRowHTML(f){
         <div class="friend-status ${st}">${fsStatusText(f)}</div>
       </span>
     </button>
-    <span class="friend-actions">${act}</span>
+    <span class="friend-actions">${act}${remove?`<button class="friend-btn" onclick="confirmRemoveFriend(${f.id},this)">Remove</button>`:''}</span>
   </div>`;
 }
 function renderFriendsSheet(){
@@ -13844,11 +13883,10 @@ function renderFriendsSheet(){
   if(!friendsList.length){
     h+=`<div class="fs-empty">No friends yet.<br>Tap any player's name after a game &mdash; or at a table &mdash; to view their profile and add them.</div>`;
   }else{
-    const sorted=[...friendsList].sort((a,b)=>
-      FS_STATUS_ORDER[fsStatusOf(a)]-FS_STATUS_ORDER[fsStatusOf(b)]||a.nickname.localeCompare(b.nickname));
+    const sorted=friendsSorted();
     const on=sorted.filter(f=>f.online), off=sorted.filter(f=>!f.online);
-    if(on.length) h+=`<div class="fs-sec">Online · ${on.length}</div>`+on.map(fsRowHTML).join('');
-    if(off.length) h+=`<div class="fs-sec">Offline · ${off.length}</div>`+off.map(fsRowHTML).join('');
+    if(on.length) h+=`<div class="fs-sec">Online · ${on.length}</div>`+on.map(f=>fsRowHTML(f)).join('');
+    if(off.length) h+=`<div class="fs-sec">Offline · ${off.length}</div>`+off.map(f=>fsRowHTML(f)).join('');
   }
   el.innerHTML=h;
 }
@@ -14887,6 +14925,7 @@ socket.on('authOk',d=>{
     if($('pv-name')) $('pv-name').value=account.nickname||'';
     if($('pv-email')) $('pv-email').value=account.email||'';
     updateAvatarPreview();
+    renderAccountRank(null); socket.emit('getRankedProfile',{token:accountToken});   // it still said "Log in to play ranked"
   }else if(lastAuthAction==='update'){
     renderAccountUI();
     toast('pv-saved','Saved.');
@@ -17462,9 +17501,9 @@ var TOUR_STEPS=[
    noSkip:true,hint:'Create your account to continue'},
   {id:'name',screen:'personal',when:()=>!!account,target:'#pv-plate',mode:'ready',noSkip:true,ready:()=>$('pv-name').value.trim().length>0,title:'Choose a name',
    text:'This is the <b>name</b> other players see at the table. Tap the field and type the name you want.',hint:'Type a name to continue'},
-  {id:'avatar',screen:'personal',when:()=>!!account,noSkip:true,target:'#acct-identity-editor',enter:()=>{ const g=$('avatar-grid'); if(g) g.classList.add('open'); },
-   title:'Choose an avatar',text:'Pick a portrait from the list. Some are free; others you earn by beating campaign bosses, or buy in the Shop.'},
-  {id:'save',screen:'personal',when:()=>!!account,target:'#acct-save-row',mode:'click',event:'saved',noSkip:true,title:'Save it',
+  {id:'avatar',screen:'personal',when:()=>!!account,noSkip:true,target:'#acct-identity-editor',enter:()=>toggleAvatarPicker(),
+   title:'Choose an avatar',text:'Pick a portrait from the list. This list shows the ones you own; you can earn more by beating campaign bosses, or buy them in the Shop.'},
+  {id:'save',screen:'personal',when:()=>!!account,target:'#acct-save-row',mode:'click',event:'saved',noSkip:true,title:'Save it',enter:()=>syncSaveBar(),
    text:'Keep your name and avatar.',hint:'Tap <b>Save</b>'},
   {id:'cos-intro',screen:'personal',when:()=>!!account,target:'#cos-tabs',title:'Make it yours',
    text:'These tabs hold everything you can customise. Let\'s look at each one.',enter:()=>switchCosTab('theme')},

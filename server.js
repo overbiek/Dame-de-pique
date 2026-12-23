@@ -13553,7 +13553,7 @@ io.on('connection', (socket) => {
       const isPlacement = placementGamesPlayed < 5;
       socket.emit('rankedProfileOk', {
         mmr, placementGamesPlayed, isPlacement,
-        rank: isPlacement ? null : rankForMmr(mmr),
+        rank: isPlacement ? null : rankForMmr(mmr), span: isPlacement ? null : rankSpan(mmr),
       });
     } catch (e) {
       console.error('getRankedProfile error:', e.message);

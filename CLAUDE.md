@@ -5457,6 +5457,7 @@ before pushing.
 ## Statistics screen redesign (2026-12-23)
 - **`#s-stats` is no longer a grid of equal tiles.** Each tab leads with one headline, then a positive/even/negative bar, three key numbers and one Records table (best / worst); the rest sits in `<details>` folds (Blitz, All details). Every statistic the old tiles showed is still there. The three panels are empty shells filled by `casualStatsHTML` / `rankedStatsHTML` / `campaignStatsHTML` (`public/index.html`, next to `switchStatsTab`); the old `st-*` / `rst-*` / `cst-*` ids are gone. CSS is the `.sx-*` block.
 - **Friends' profiles and the Daily screen still use `.stats-grid` / `.stat-card`**: don't delete those rules.
+- Tab order is Campaign, Casual, Ranked (owner's call); the screen opens on Campaign.
 - **Headlines**: Casual = share of finished games that ended positive; Ranked = current MMR with rank badge and progress through the division (`n / 5` during placement, "Max rank" at Legend); Campaign = levels won.
 - `rankedStatsOk` now also carries `profile` (mmr, placement count, `rank`, `span`, both null during placement, same rule as `getRankedProfile`), and `getRankedStats` returns `gamesFinished`. Friend profiles do not get `profile`.
 - "Even" = finished - positive - negative, so the few games finished before those counters existed (added 2026-08-03) also count as even. Best trick is shown for Casual only; ranked never tracked it.

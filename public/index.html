@@ -7908,9 +7908,9 @@ html.wt-av .dealer-badge{z-index:3}
 
     <div id="stats-content" style="display:none">
       <div class="acct-tabs">
+        <button class="acct-tab" id="stats-tab-campaign" onclick="switchStatsTab('campaign')">Campaign</button>
         <button class="acct-tab" id="stats-tab-casual" onclick="switchStatsTab('casual')">Casual</button>
         <button class="acct-tab" id="stats-tab-ranked" onclick="switchStatsTab('ranked')">Ranked</button>
-        <button class="acct-tab" id="stats-tab-campaign" onclick="switchStatsTab('campaign')">Campaign</button>
       </div>
 
       <!-- filled by casualStatsHTML / rankedStatsHTML / campaignStatsHTML -->
@@ -14517,7 +14517,7 @@ function goStats(){
     $('stats-noaccount').style.display='block';
     return;
   }
-  switchStatsTab('casual');
+  switchStatsTab('campaign');   // the first tab
   // never leave another account's numbers behind while the new ones load
   $('stats-casual').innerHTML='';
   $('stats-ranked').innerHTML=$('stats-campaign').innerHTML=statNote('Loading…');

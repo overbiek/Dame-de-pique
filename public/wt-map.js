@@ -312,9 +312,9 @@ function dbg(m){
    others on the side panel. Add a code when its picture arrives. */
 const LVLPIC=['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR','SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN','EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF','SUR','VEN','COL','ECU','PER','CHL','ARG','URY','BRA','BOL','TTO','PAN','CRI','GTM','MEX','DOM','JAM','CUB','CAN','USA'];
 const hasPic=k=>LVLPIC.indexOf(k)>=0;
-/* One gold seal per country (public/campaign/worldtour/seals/<cc>.webp; only South America's are still to come). A table cleared at GOLD
+/* One gold seal per country (public/campaign/worldtour/seals/<cc>.webp; all five playable continents have them). A table cleared at GOLD
    shows its country's seal with the table number drawn on top; a plain clear keeps the brass check / brass octagon. A country without a seal keeps the plain look. */
-const SEALS=['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR','SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN','EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF','TTO','PAN','CRI','GTM','MEX','DOM','JAM','CUB','CAN','USA'];
+const SEALS=['IT','ES','PT','NL','GB','BE','DE','PL','DK','FR','SAU','IND','THA','VNM','PHL','IDN','TWN','CHN','KOR','JPN','EGY','TUN','MAR','DZA','GHA','NGA','UGA','KEN','TZA','ZAF','COL','VEN','SUR','BRA','ECU','PER','BOL','CHL','URY','ARG','TTO','PAN','CRI','GTM','MEX','DOM','JAM','CUB','CAN','USA'];
 const sealSrc=k=>SEALS.indexOf(k)>=0?'/campaign/worldtour/seals/'+k.toLowerCase()+'.webp':null;
 const goldAt=abs=>!!(resultOf(abs)&&resultOf(abs).gold);
 
@@ -749,7 +749,7 @@ function showInvite(c){
    +'<p style="font-family:var(--serif);color:var(--brass-hi);letter-spacing:.06em">DAME DE PIQUE — WORLD TABLE INVITATION</p><p>National Champion: <b>'+c.name+'</b></p><p><i>Your seat is reserved.</i></p>'
    +'<button class="cta" id="wm-mcont">Continue</button>';
   const holder=m.querySelector('#wm-champ');
-  if(EU.indexOf(c)>=0||ASIA.indexOf(c)>=0||AFRICA.indexOf(c)>=0||NORTHAMERICA.indexOf(c)>=0){
+  if(EU.indexOf(c)>=0||ASIA.indexOf(c)>=0||AFRICA.indexOf(c)>=0||SOUTHAMERICA.indexOf(c)>=0||NORTHAMERICA.indexOf(c)>=0){
     const img=new Image();
     img.className='champ'; img.alt=''; img.decoding='sync';
     img.onerror=()=>{ holder.innerHTML=champSeal(c); };

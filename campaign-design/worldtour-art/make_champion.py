@@ -41,9 +41,14 @@ _NA = {'tto': 'trinidad', 'pan': 'panama', 'cri': 'costa rica', 'gtm': 'guatemal
        'cub': 'cuba', 'can': 'canada', 'usa': 'usa'}
 NA_SEAL = {cc: n + ' gold seal.png' for cc, n in _NA.items()}
 NA_RAW = {cc: n + ' champion.png' for cc, n in _NA.items()}
+SA_DIR = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'South America', 'champions')   # South America: same again
+_SA = {'col': 'colombia', 'ven': 'venezuela', 'sur': 'suriname', 'bra': 'brazil', 'ecu': 'ecuador', 'per': 'peru', 'bol': 'bolivia', 'chl': 'chile',
+       'ury': 'uruguay', 'arg': 'argentina'}
+SA_SEAL = {cc: n + ' gold seal.png' for cc, n in _SA.items()}
+SA_RAW = {cc: n + ' champion.png' for cc, n in _SA.items()}
 # thin-rim seals (large plate, small bottom emblem): code -> (folder, seal file) and (folder, raw portrait)
-THIN_SEAL = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_SEAL.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_SEAL.items()] + [(c, (NA_DIR, f)) for c, f in NA_SEAL.items()])
-THIN_RAW = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_RAW.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_RAW.items()] + [(c, (NA_DIR, f)) for c, f in NA_RAW.items()])
+THIN_SEAL = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_SEAL.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_SEAL.items()] + [(c, (NA_DIR, f)) for c, f in NA_SEAL.items()] + [(c, (SA_DIR, f)) for c, f in SA_SEAL.items()])
+THIN_RAW = dict([(c, (ASIA_DIR, f)) for c, f in ASIA_RAW.items()] + [(c, (AFRICA_DIR, f)) for c, f in AFRICA_RAW.items()] + [(c, (NA_DIR, f)) for c, f in NA_RAW.items()] + [(c, (SA_DIR, f)) for c, f in SA_RAW.items()])
 RAW = {'it': 'Italian Champion.png', 'es': 'Spanish champion.png', 'pt': 'portugese champion.png', 'nl': 'dutch champion.png',
        'gb': 'british champion.png', 'be': 'belgian champion.png', 'de': 'German champion.png', 'pl': 'polish champion.png',
        'dk': 'denmark champion.png', 'fr': 'french champion.png'}

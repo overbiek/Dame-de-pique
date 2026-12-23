@@ -3728,6 +3728,21 @@ html.landscape-mode #s-draw .dcw .slot-tier{display:none}
    .dq-id's .slot-mid carries the name now, same class the lobby cards
    use, so the win highlight below targets that instead. */
 .dcw.is-win .slot-name{color:var(--gold-hi)}
+/* Text on the banner ART (lobby seats, and the seat draw in landscape, the only place it
+   shows art). Same finding as .rank-plate.has-art: six plates are parchment, so they need
+   dark ink; velvet and obsidian are dark and keep their light one. :has(>.rank-art) is
+   "there is art": a missing file removes its own <img>, and the CSS gradient under it
+   keeps the material's own ink. */
+.slot:is([data-material="paper"],[data-material="ink"],[data-material="brass"],[data-material="gold"],[data-material="royal"],[data-material="diamond"]):has(>.rank-art),
+html.landscape-mode #s-draw .dcw:is([data-material="paper"],[data-material="ink"],[data-material="brass"],[data-material="gold"],[data-material="royal"],[data-material="diamond"]):has(>.rank-art){--rm-ink:#2F2312}
+.slot:has(>.rank-art) .slot-title,html.landscape-mode #s-draw .dcw:has(>.rank-art) .slot-title{opacity:1}
+/* the cut's winner is marked by the ring on the card; gold on parchment is 1.3:1 */
+html.landscape-mode #s-draw .dcw.is-win:has(>.rank-art) .slot-name{color:var(--rm-ink)}
+/* Small labels bring their own dark ground: fixed colours, because the plates are not themed. */
+.slot:has(>.rank-art) :is(.tag.you,.tag.bot,.mini-btn){background:rgba(20,16,10,.82);border-color:rgba(20,16,10,.9)}
+.slot:has(>.rank-art) .tag.you{color:#9BE8C6}
+.slot:has(>.rank-art) :is(.tag.bot,.mini-btn){color:#B5D9FF}
+.slot:has(>.rank-art) .dot{outline:1.5px solid rgba(20,16,10,.75)}
 
 /* ══ Tables / scores ══ */
 .scores{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}

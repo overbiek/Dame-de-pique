@@ -1303,7 +1303,8 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
   flex:0 0 auto;font:700 .72rem 'DM Sans',sans-serif;padding:5px 13px;border-radius:999px;cursor:pointer;
   border:none;background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:var(--ddp-on-brass);
 }
-.ros.prof,.frow.prof,.sg-id.prof,.seat.prof{cursor:pointer}
+.ros.prof,.frow.prof,.sg-id.prof,.seat.prof,.dq-id.prof,.camp-modal-friend-row.prof{cursor:pointer;touch-action:manipulation}
+:is(.dq-id,.camp-modal-friend-row).prof:active{opacity:.8}
 .frow-add{
   flex:0 0 auto;font:700 .6rem 'DM Sans',sans-serif;letter-spacing:.04em;
   padding:2px 7px;border-radius:999px;border:1px solid rgba(var(--ddp-brass-rgb),.4);color:var(--gold-hi);
@@ -1352,7 +1353,7 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
    as #rules/.rulecard, reusing its .rulex close button and .votein
    entrance animation rather than inventing new ones. */
 #friend-profile{
-  display:none;position:fixed;inset:0;z-index:220;
+  display:none;position:fixed;inset:0;z-index:2200;   /* above the World Tour map and the campaign level popup (2000), which can open it */
   background:rgba(3,16,11,.78);backdrop-filter:blur(3px);
   padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px);
 }
@@ -1420,7 +1421,7 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
    Same overlay contract as #friend-profile: display:none by default,
    .on flips it to a centred flex card over a blurred scrim. */
 #crest-popup{
-  display:none;position:fixed;inset:0;z-index:230;
+  display:none;position:fixed;inset:0;z-index:2210;   /* above the profile box it opens from */
   background:rgba(3,16,11,.78);backdrop-filter:blur(3px);
   padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px);
 }
@@ -4807,7 +4808,7 @@ html.landscape-mode #s-stats .sx-keys span{font-size:.68rem}
 #friend-profile .hero-plate[data-material]{margin-top:16px}
 .fp-rankmed{flex-direction:row;gap:7px;margin-top:8px}
 .fp-rankmed .rank-emblem{width:36px;height:36px;display:grid;place-items:center}
-.fp-rankmed .rank-emblem>*{width:36px;height:36px}
+#friend-profile .rank-emblem>*{width:36px!important;height:36px!important}   /* badgeImg sizes itself inline */
 #fp-body:has(.fp-actions .btn+.btn) .fp-hero{padding-bottom:78px}
 .fp-actions{bottom:8px;gap:5px}
 .fp-actions .btn{padding:6px 12px}
@@ -11726,7 +11727,9 @@ function campaignResultRowHTML(o,kind){
     const cls=s>0?' camp-mf-pos':(s<0?' camp-mf-neg':'');
     score=`<span class="camp-mf-score${cls}">${s>0?'+':''}${s}</span>`;
   }
-  return `<div class="camp-modal-friend-row${o.me?' camp-mf-me':''}">`
+  // the rows are friends (or yourself, without an id), so this is the friends list's own card
+  const tap=o.id&&!o.me?` onclick="openFriendProfile(${o.id})" role="button" tabindex="0" aria-label="View ${esc(o.nickname)}'s profile"`:'';
+  return `<div class="camp-modal-friend-row${o.me?' camp-mf-me':''}${tap?' prof':''}"${tap}>`
     +`<span class="avatar sm">${avatarHTML(o.avatar,o.nickname)}</span>`
     +`<span class="camp-mf-name">${esc(o.nickname)}${(o.me&&o.nickname!=='You')?' (you)':''}</span>`
     +badge+score+`</div>`;
@@ -14100,6 +14103,9 @@ var fpCrestList=[];
 var fpEquipped={};
 function openProfileCard(evt,payload){
   if(!account) return;
+  // Out of #app (a z-index:1 stacking context), or both would open under the
+  // World Tour map and the level popup, which live on <body>.
+  ['friend-profile','crest-popup'].forEach(id=>{ if($(id).parentNode!==document.body) document.body.appendChild($(id)); });
   fpTargetId=null;
   $('fp-actions').innerHTML='';
   $('friend-profile').classList.add('on');
@@ -15507,6 +15513,7 @@ function renderDraw(G){
     const crests=crestIds.map(id=>
       `<span class="slot-crest crest-art">${crestHTML(id,id===p.crest?p.crestLevel:p.crest2Level)}</span>`
     ).join('');
+    const pt=profTap(p,i);
     let card;
     if(up&&c){
       // the real card markup (see .drawcard's CSS note): wears the equipped card front
@@ -15528,7 +15535,7 @@ function renderDraw(G){
     h+=`<div class="dcw${isWin?' is-win':''}${i===me?' mine':''}"${mat?` data-material="${mat}"`:''}>
       ${bgArt}
       ${bgArt?'<span class="dcw-bg-scrim"></span>':''}
-      <div class="dq-id">
+      <div class="dq-id${pt.cls}"${pt.attrs}>
         <span class="avatar lg${mat?' rank-framed':''}"${mat?` data-material="${mat}"`:''}>${avatarContent}<span class="dealer-badge${isDealer?' on':''}">D</span></span>
         <div class="slot-mid">
           <div class="slot-name-row">

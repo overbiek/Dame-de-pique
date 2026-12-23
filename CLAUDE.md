@@ -5469,6 +5469,7 @@ before pushing.
 - **`#friend-profile` (tap any player) shows the Statistics screen's own pages**: `casualStatsHTML`, `campaignStatsHTML`, and `rankedStatsHTML` with its third argument, a replacement headline (rank or `n / 5`), because **somebody else's current MMR is never shown** (owner's call; highest MMR is). A change to those builders shows up in both places. Tab order Campaign, Casual, Ranked, like the Statistics screen.
 - Landscape: player on the left (scene, avatar, banner, rank, friend buttons), tabs right, only the open panel scrolls. Plain `@media (orientation:landscape)`, not `html.landscape-mode`, because the box opens over any screen. Portrait stays one column.
 - **The crests the player wears (0, 1 or 2) flank the avatar** at 38px and open the crest popup; the online dot moved to the top right so the right crest does not cover it.
+- Opens from every place that shows a real player, since 2026-12-23 also the seat draw (`.dq-id` via `profTap`) and the friends' rows in the campaign level popup (Hundred Tables and World Tour). `openProfileCard` moves `#friend-profile` and `#crest-popup` to `<body>` (z 2200/2210), otherwise they open under the World Tour map.
 - Verified on the real server with PGlite (friend, request waiting, new account; 0/1/2 crests), 667x375 to 915x412 at 16/18/20px. NOT verified: a real phone.
 
 ## My Account redesign (2026-12-23) - supersedes the older My Account layout notes above

@@ -5454,6 +5454,16 @@ before pushing.
 - **The hand is rebuilt only when its markup changed** (`gh.__hh`), not on every state: an opponent's card used to rebuild thirteen cards and their art images every time (the iOS flicker family; see the table background section). It always rebuilds when a `.sel`/`.dragging`/`.tap-armed` card is present.
 - **Verified** in the preview against the real server with simulated latency (250ms each way, in-order): own card on the table 10-60ms after the drop, no re-render on the echo, a 5-state burst held for 3.8s rendered at 320ms gaps with the full trick held 705ms, a refused play rolled back (hand 9 -> 10, table 1 -> 0), a full round played to the summary with no errors. **NOT verified**: on a real phone and real mobile connection; the offline Worker engine (same code path, not exercised); multiplayer with two humans. If a play ever looks wrong, the two knobs are `PLAY_GAP_MS`/`FULL_TRICK_HOLD_MS` (client) and `AI_BEAT_MS` (server).
 
+## Statistics screen redesign (2026-12-23)
+- **`#s-stats` is no longer a grid of equal tiles.** Each tab leads with one headline, then a positive/even/negative bar, three key numbers and one Records table (best / worst); the rest sits in `<details>` folds (Blitz, All details). Every statistic the old tiles showed is still there. The three panels are empty shells filled by `casualStatsHTML` / `rankedStatsHTML` / `campaignStatsHTML` (`public/index.html`, next to `switchStatsTab`); the old `st-*` / `rst-*` / `cst-*` ids are gone. CSS is the `.sx-*` block.
+- **Friends' profiles and the Daily screen still use `.stats-grid` / `.stat-card`**: don't delete those rules.
+- **Headlines**: Casual = share of finished games that ended positive; Ranked = current MMR with rank badge and progress through the division (`n / 5` during placement, "Max rank" at Legend); Campaign = levels won.
+- `rankedStatsOk` now also carries `profile` (mmr, placement count, `rank`, `span`, both null during placement, same rule as `getRankedProfile`), and `getRankedStats` returns `gamesFinished`. Friend profiles do not get `profile`.
+- "Even" = finished - positive - negative, so the few games finished before those counters existed (added 2026-08-03) also count as even. Best trick is shown for Casual only; ranked never tracked it.
+- Colour follows the sign, not the column (a negative best game is red), and `.sx .pos/.neg` mix 40% text colour in: the plain accents fell to 3.5-4.2:1 on Riviera, Clair, Sable and Emeraude.
+- **Fits one screen without scrolling** (folds closed) at 667x375, 740x360, 844x340, 844x390 and 915x412 at 16/18px root font, with and without a 45px side cutout (one case, 667x375 + cutout + 18px, scrolls 2px); at 20px the smaller sizes scroll 12-47px. The compact values are in the `max-height:400px / max-width:760px` media query.
+- **Verified** against the real `server.js` + `db.js` on PGlite through the real socket (new account, seeded account), all eight themes measured. NOT verified: a real phone, Railway's Postgres.
+
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres
   compiled to WASM, `npm i` in a scratch folder OUTSIDE the repo). Make a copy of `db.js`

@@ -13301,8 +13301,20 @@ io.on('connection', (socket) => {
     try {
       const account = await db.findAccountByToken(token);
       if (!account) return socket.emit('rankedStatsError', { msg: 'Your session expired — log in again.' });
-      const stats = await db.getRankedStats(account.id);
-      socket.emit('rankedStatsOk', { stats });
+      const [stats, { mmr, placementGamesPlayed }] = await Promise.all([
+        db.getRankedStats(account.id), db.getOrCreateRankedProfile(account.id),
+      ]);
+      // Current rating for the headline. Rank stays hidden during placement,
+      // exactly like getRankedProfile.
+      const isPlacement = placementGamesPlayed < 5;
+      socket.emit('rankedStatsOk', {
+        stats,
+        profile: {
+          mmr, placementGamesPlayed, isPlacement,
+          rank: isPlacement ? null : rankForMmr(mmr),
+          span: isPlacement ? null : rankSpan(mmr),
+        },
+      });
     } catch (e) {
       console.error('getRankedStats error:', e.message);
       socket.emit('rankedStatsError', { msg: 'Could not load your ranked stats. Try again.' });

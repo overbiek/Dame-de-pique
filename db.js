@@ -1350,6 +1350,7 @@ async function getRankedStats(accountId) {
   const s = rows[0];
   return {
     gamesPlayed: s ? s.games_played : 0,
+    gamesFinished: s ? s.games_finished : 0,
     worstTrick: s ? s.worst_trick : null,
     bestRound: s ? s.best_round : null,
     worstRound: s ? s.worst_round : null,

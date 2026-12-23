@@ -4798,14 +4798,69 @@ html.landscape-mode .screen.active .stat-card{padding:9px 8px}
 html.landscape-mode .screen.active .stat-value{font-size:1.15rem}
 /* Statistics only: a narrower rail (the header chrome here is just the
    backlink/title/tagline — none of it needs the shared 178-238px budget
-   the other rail screens' extra chrome does) hands the body column enough
-   width for a fourth column of stat cards instead of a longer scroll.
+   the other rail screens' extra chrome does) gives the two card columns
+   the width instead.
    #s-stats beats the shared rule on specificity alone (an id vs. two
    classes), so this works regardless of source order. */
 html.landscape-mode #s-stats.screen.active>.center-wrap{
   grid-template-columns:minmax(132px,168px) 1fr;
 }
-html.landscape-mode #s-stats .stats-grid{grid-template-columns:repeat(4,1fr)}
+/* ══ Statistics screen ══
+   One headline per tab, a results bar, three key numbers, one records table;
+   the rest folds away (<details>). Built by the stats*HTML functions. Friends'
+   profiles still use .stats-grid / .stat-card. */
+#s-stats .sx{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);text-align:left}
+#s-stats .sx-col{display:grid;gap:10px;align-content:start;min-width:0}
+.sx-card{background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.sx-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sx-big{font-variant-numeric:lining-nums;font-family:'Playfair Display',serif;font-weight:700;font-size:2.6rem;line-height:1;color:var(--gold-hi)}
+.sx-side{text-align:right}.sx-side b{display:block;font-family:var(--font-num);font-size:1.15rem;font-weight:600;color:var(--cream);line-height:1.2}
+.sx-lab{font-size:.75rem;color:var(--muted);line-height:1.35;margin-top:4px}
+.sx-bar{display:flex;gap:2px;height:9px;margin:13px 0 6px;border-radius:5px;overflow:hidden}
+.sx-bar i{display:block;min-width:3px}
+.sx-track{height:9px;border-radius:5px;background:rgba(var(--ddp-ink-rgb),.16);margin:13px 0 6px;overflow:hidden}
+.sx-track i{display:block;height:100%;border-radius:5px;background:var(--gold-hi)}
+.sx-leg{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted)}
+.sx-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:11px 4px}
+.sx-keys>div+div{border-left:1px solid var(--line)}
+.sx-keys b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:600;color:var(--cream);line-height:1.2}
+.sx-keys span{font-size:.72rem;color:var(--muted)}
+.sx-h{font-family:'Playfair Display',serif;font-weight:600;font-size:1rem;color:var(--gold-hi)}
+.sx-row{display:grid;grid-template-columns:minmax(0,1fr) 3.9rem 3.9rem;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:.86rem;color:var(--cream)}
+.sx-row:first-child{border-top:0;padding-top:0}.sx-row:last-child{padding-bottom:0}
+.sx-row.two{grid-template-columns:minmax(0,1fr) auto}
+.sx-row>*+*{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.sx-row .c{font-family:inherit;font-size:.75rem;color:var(--muted)}
+/* the accents alone fall under 4.5:1 at this size on some felts; mixing in the
+   text colour lightens them on dark themes and darkens them on light ones */
+.sx .pos{color:var(--ddp-pos);color:color-mix(in srgb,var(--ddp-pos) 60%,var(--cream))}
+.sx .neg{color:var(--ddp-neg);color:color-mix(in srgb,var(--ddp-neg) 60%,var(--cream))}
+.sx details.sx-card{padding:0}.sx summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;min-height:44px}
+.sx summary::-webkit-details-marker{display:none}.sx summary small{font-size:.75rem;color:var(--muted);margin-left:auto}
+.sx summary::after{content:"";width:7px;height:7px;border:solid var(--gold-hi);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.sx details[open] summary::after{transform:rotate(-135deg)}.sx details>div{padding:0 15px 12px}
+.sx-lab.c{text-align:center}
+.sx summary:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-3px;border-radius:14px}
+.sx-rank{display:flex;align-items:center;gap:12px}.sx-rank .sx-big{font-size:2.2rem}
+html.landscape-mode #s-stats .sx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-height:400px),(max-width:760px){
+html.landscape-mode #s-stats.screen.active>.center-wrap{grid-template-columns:132px 1fr;column-gap:10px}
+html.landscape-mode #s-stats.screen.active>.center-wrap>#stats-content{padding-left:12px}
+html.landscape-mode #s-stats .sx,html.landscape-mode #s-stats .sx-col{gap:7px}
+html.landscape-mode #s-stats .acct-tabs{margin-bottom:7px}
+html.landscape-mode #s-stats .sx-card{padding:9px 12px}
+html.landscape-mode #s-stats .sx-keys{padding:8px 2px}
+html.landscape-mode #s-stats details.sx-card{padding:0}
+html.landscape-mode #s-stats .sx summary{padding:7px 12px;min-height:40px}
+html.landscape-mode #s-stats .sx-big{font-size:2.1rem}
+html.landscape-mode #s-stats .sx-rank{gap:8px}
+html.landscape-mode #s-stats .sx-rank img{width:42px;height:42px}
+html.landscape-mode #s-stats .sx-bar,html.landscape-mode #s-stats .sx-track{margin:8px 0 4px}
+html.landscape-mode #s-stats .sx-row{padding:5px 0;font-size:.82rem}
+html.landscape-mode #s-stats .sx-row:first-child{padding-top:0}
+html.landscape-mode #s-stats .sx-row:last-child{padding-bottom:0}
+html.landscape-mode #s-stats .sx-keys span{font-size:.68rem}
+}
 /* #rank-you-bar is position:fixed to the viewport bottom, so the
    leaderboard has to reserve room or its last rows sit under it */
 html.landscape-mode #s-rank #rank-content{padding-bottom:52px}
@@ -7858,223 +7913,10 @@ html.wt-av .dealer-badge{z-index:3}
         <button class="acct-tab" id="stats-tab-campaign" onclick="switchStatsTab('campaign')">Campaign</button>
       </div>
 
-      <div id="stats-casual">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value" id="st-played">0</div>
-            <div class="stat-label">Total games played</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-finished">0</div>
-            <div class="stat-label">Games finished</div>
-          </div>
-          <!-- Natural finishes only, by match length — see
-               recordCasualLengthFinished in db.js/server.js. Covers both
-               Blitz lengths and the plain 16-round game. -->
-          <div class="stat-card">
-            <div class="stat-value" id="st-finished-4">0</div>
-            <div class="stat-label">4-round games finished</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-finished-8">0</div>
-            <div class="stat-label">8-round games finished</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-finished-12">0</div>
-            <div class="stat-label">12-round games finished</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-finished-16">0</div>
-            <div class="stat-label">16-round games finished</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-total-points">0</div>
-            <div class="stat-label">Lifetime total (casual + Blitz)</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="st-worst-trick">—</div>
-            <div class="stat-label">Worst single trick</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="st-best-round">—</div>
-            <div class="stat-label">Best hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="st-worst-round">—</div>
-            <div class="stat-label">Worst hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="st-best-game">—</div>
-            <div class="stat-label">Best game total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="st-worst-game">—</div>
-            <div class="stat-label">Worst game total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-moons-total">0</div>
-            <div class="stat-label">Moons shot, total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-moons-best">0</div>
-            <div class="stat-label">Most moons, one game</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-queens-taken">0</div>
-            <div class="stat-label">Queen of Spades taken</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-avg-points">—</div>
-            <div class="stat-label">Average score per game</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="st-ended-positive">0</div>
-            <div class="stat-label">Games ended positive</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="st-ended-negative">0</div>
-            <div class="stat-label">Games ended negative</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-win-streak">0</div>
-            <div class="stat-label">Longest winning streak</div>
-          </div>
-        </div>
-
-        <!-- Blitz totals are kept apart because a short-format final score
-             isn't comparable with a 16-round one. Per-trick and per-hand
-             records above are match-length-agnostic and already include
-             Blitz play. -->
-        <h3 style="font-family:'Playfair Display',serif;color:var(--gold-hi);font-size:1rem;margin:18px 0 6px">Blitz (4, 8 &amp; 12 rounds)</h3>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value" id="st-blitz-played">0</div>
-            <div class="stat-label">Blitz games played</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-blitz-finished">0</div>
-            <div class="stat-label">Blitz games finished</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="st-blitz-best">—</div>
-            <div class="stat-label">Best Blitz total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="st-blitz-worst">—</div>
-            <div class="stat-label">Worst Blitz total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-blitz-avg">—</div>
-            <div class="stat-label">Average Blitz score</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="st-blitz-moons">0</div>
-            <div class="stat-label">Moons shot in Blitz</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="stats-ranked" style="display:none">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value" id="rst-played">0</div>
-            <div class="stat-label">Games played</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="rst-total-points">0</div>
-            <div class="stat-label">Lifetime total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="rst-avg-points">—</div>
-            <div class="stat-label">Average score per game</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="rst-worst-trick">—</div>
-            <div class="stat-label">Worst single trick</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="rst-best-round">—</div>
-            <div class="stat-label">Best hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="rst-worst-round">—</div>
-            <div class="stat-label">Worst hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="rst-best-game">—</div>
-            <div class="stat-label">Best game total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="rst-worst-game">—</div>
-            <div class="stat-label">Worst game total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="rst-moons-total">0</div>
-            <div class="stat-label">Moons shot, total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="rst-moons-best">0</div>
-            <div class="stat-label">Most moons, one game</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="rst-queens-taken">0</div>
-            <div class="stat-label">Queen of Spades taken</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="rst-ended-positive">0</div>
-            <div class="stat-label">Games ended positive</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="rst-ended-negative">0</div>
-            <div class="stat-label">Games ended negative</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="rst-mmr-highest">—</div>
-            <div class="stat-label">Highest MMR</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="rst-mmr-lowest">—</div>
-            <div class="stat-label">Lowest MMR</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="stats-campaign" style="display:none">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value" id="cst-attempts">0</div>
-            <div class="stat-label">Attempts used</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="cst-levels-won">0</div>
-            <div class="stat-label">Levels won</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="cst-gold-levels">0</div>
-            <div class="stat-label">Gold levels</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="cst-total-points">0</div>
-            <div class="stat-label">Lifetime total (campaign)</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value pos" id="cst-best-hand">—</div>
-            <div class="stat-label">Best hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value neg" id="cst-worst-hand">—</div>
-            <div class="stat-label">Worst hand</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="cst-moons-total">0</div>
-            <div class="stat-label">Moons shot, total</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value" id="cst-queens-taken">0</div>
-            <div class="stat-label">Queen of Spades taken</div>
-          </div>
-        </div>
-      </div>
+      <!-- filled by casualStatsHTML / rankedStatsHTML / campaignStatsHTML -->
+      <div id="stats-casual"></div>
+      <div id="stats-ranked" style="display:none"></div>
+      <div id="stats-campaign" style="display:none"></div>
     </div>
   </div>
 </section>
@@ -14570,6 +14412,93 @@ function fmtStat(n){
   if(n===null||n===undefined) return '—';
   return (n>0?'+':'')+n;
 }
+// ── Statistics screen builders ──
+// Signed numbers take their colour from their sign: a best game that is still
+// negative is red, not green.
+function statNum(n){
+  if(n===null||n===undefined) return '–';
+  return (n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('en');
+}
+function statCount(n){ return (n||0).toLocaleString('en'); }
+function statNote(msg){ return `<div class="sx-card sx-lab c">${esc(msg)}</div>`; }
+function statCard(html,cls){ return `<div class="sx-card${cls?' '+cls:''}">${html}</div>`; }
+function statPage(left,right){ return `<div class="sx"><div class="sx-col">${left}</div><div class="sx-col">${right}</div></div>`; }
+function statSide(v,label){ return `<div class="sx-side"><b>${v}</b><div class="sx-lab">${label}</div></div>`; }
+function statKeys(list){
+  return statCard(list.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join(''),'sx-keys');
+}
+function statRows(list){
+  return list.map(([l,v])=>`<div class="sx-row two"><span>${l}</span><span>${v}</span></div>`).join('');
+}
+function statFold(title,sub,list){
+  return `<details class="sx-card"><summary><span class="sx-h">${title}</span><small>${sub}</small></summary><div>${statRows(list)}</div></details>`;
+}
+// rows: [label, best, worst]
+function statRecords(rows){
+  const cell=n=>`<span class="${n>0?'pos':n<0?'neg':''}">${statNum(n)}</span>`;
+  return statCard('<div class="sx-row"><span class="sx-h">Records</span><span class="c">Best</span><span class="c">Worst</span></div>'+
+    rows.map(([l,b,w])=>`<div class="sx-row"><span>${l}</span>${cell(b)}${cell(w)}</div>`).join(''));
+}
+function statTrack(pct){ return `<div class="sx-track"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div>`; }
+// Positive / even / negative games. `even` is what is left of the finished
+// games: a final score of exactly 0.
+function statResults(s){
+  const p=s.endedPositive||0, n=s.endedNegative||0, e=Math.max(0,(s.gamesFinished||0)-p-n), total=p+n+e;
+  const seg=(v,c)=>v?`<i style="flex:${v};background:var(${c})"></i>`:'';
+  return {
+    any: total>0,
+    pct: total?Math.round(p/total*100)+'%':'–',
+    html:(total?`<div class="sx-bar">${seg(p,'--ddp-pos')}${seg(e,'--muted')}${seg(n,'--ddp-neg')}</div>`:statTrack(0))+
+      `<div class="sx-leg"><span>${statCount(p)} positive</span>${e?`<span>${statCount(e)} even</span>`:''}<span>${statCount(n)} negative</span></div>`,
+  };
+}
+function casualStatsHTML(s){
+  const r=statResults(s);
+  return statPage(
+    statCard(`<div class="sx-hero"><div><div class="sx-big">${r.pct}</div><div class="sx-lab">${r.any?'of games finished positive':'no finished games yet'}</div></div>${statSide(statNum(s.avgPoints),'average score')}</div>${r.html}`)+
+    statKeys([[statCount(s.gamesFinished),'games finished'],[statCount(s.winStreakBest),'best win streak'],[statCount(s.moonsTotal),'moons shot']])+
+    statFold('Blitz',`${statCount(s.blitzGamesFinished)} finished`,[
+      ['Games played',statCount(s.blitzGamesPlayed)],['Average score',statNum(s.blitzAvgPoints)],
+      ['Best game',statNum(s.blitzBestGame)],['Worst game',statNum(s.blitzWorstGame)],['Moons shot',statCount(s.blitzMoonsTotal)]]),
+    statRecords([['Game',s.bestGame,s.worstGame],['Hand',s.bestRound,s.worstRound],['Trick',s.bestTrick,s.worstTrick]])+
+    statCard(statRows([['Queen of Spades taken',statCount(s.queenSpadesTaken)],['Most moons in one game',statCount(s.moonsBestGame)]]))+
+    statFold('All details','6 more',[
+      ['Games played',statCount(s.gamesPlayed)],
+      ['4-round games finished',statCount(s.gamesFinished4)],['8-round games finished',statCount(s.gamesFinished8)],
+      ['12-round games finished',statCount(s.gamesFinished12)],['16-round games finished',statCount(s.gamesFinished16)],
+      ['Lifetime points, with Blitz',statNum(s.totalPointsCasual)]]));
+}
+// `pr` is the current rating (rankedStatsOk.profile): rank and span are null
+// during the five placement games, when the headline counts those instead.
+function rankedHeroHTML(s,pr){
+  const side=statSide(s.mmrHighest==null?'–':statCount(s.mmrHighest),'highest MMR');
+  const low=`<span>Lowest ${s.mmrLowest==null?'–':statCount(s.mmrLowest)}</span>`;
+  if(!pr||!pr.rank){
+    const n=pr?pr.placementGamesPlayed:0, left=5-n;
+    return statCard(`<div class="sx-hero"><div><div class="sx-big">${n} / 5</div><div class="sx-lab">placement games</div></div>${side}</div>${statTrack(n/5*100)}<div class="sx-leg">${low}<span>${left} more for your rank</span></div>`);
+  }
+  const sp=pr.span||{}, top=sp.ceil==null;
+  const pct=top?100:(pr.mmr-sp.floor)/(sp.ceil-sp.floor)*100;
+  return statCard(`<div class="sx-hero"><div class="sx-rank"><img src="${badgeSrc(pr.rank)}" width="54" height="54" alt=""><div><div class="sx-big">${statCount(pr.mmr)}</div><div class="sx-lab">${esc(pr.rank.label)}</div></div></div>${side}</div>${statTrack(pct)}<div class="sx-leg">${low}<span>${top?'Max rank':`${statCount(sp.ceil-pr.mmr)} to ${esc(sp.next.label)}`}</span></div>`);
+}
+function rankedStatsHTML(s,pr){
+  const r=statResults(s);
+  return statPage(
+    rankedHeroHTML(s,pr)+
+    statKeys([[statCount(s.gamesPlayed),'games played'],[statNum(s.avgPoints),'average score'],[statCount(s.moonsTotal),'moons shot']])+
+    statFold('All details','3 more',[['Queen of Spades taken',statCount(s.queenSpadesTaken)],['Most moons in one game',statCount(s.moonsBestGame)],['Lifetime points',statNum(s.totalPointsRanked)]]),
+    statCard(`<div class="sx-row two"><span class="sx-h">Results</span><span class="c">${r.any?r.pct+' positive':'no games yet'}</span></div>${r.html}`)+
+    // best single trick is not tracked for ranked games
+    statRecords([['Game',s.bestGame,s.worstGame],['Hand',s.bestRound,s.worstRound],['Trick',null,s.worstTrick]]));
+}
+function campaignStatsHTML(s){
+  const won=s.levelsWon||0, gold=s.goldLevels||0, pct=won?Math.round(gold/won*100):0;
+  return statPage(
+    statCard(`<div class="sx-hero"><div><div class="sx-big">${statCount(won)}</div><div class="sx-lab">levels won</div></div>${statSide(statCount(gold),'gold levels')}</div>${statTrack(pct)}<div class="sx-leg"><span>${won?`${pct}% of won levels are gold`:'No levels won yet'}</span></div>`)+
+    statKeys([[statCount(s.attemptsUsed),'attempts used'],[statCount(s.moonsTotal),'moons shot'],[statCount(s.queenSpadesTaken),'queens taken']]),
+    statRecords([['Hand',s.bestHand,s.worstHand]])+
+    statCard(statRows([['Lifetime points',statNum(s.totalScore)]])));
+}
 function switchStatsTab(mode){
   $('stats-tab-casual').classList.toggle('active',mode==='casual');
   $('stats-tab-ranked').classList.toggle('active',mode==='ranked');
@@ -14589,41 +14518,19 @@ function goStats(){
     return;
   }
   switchStatsTab('casual');
+  // never leave another account's numbers behind while the new ones load
+  $('stats-casual').innerHTML='';
+  $('stats-ranked').innerHTML=$('stats-campaign').innerHTML=statNote('Loading…');
   $('stats-loading').style.display='block';
   socket.emit('getStats',{token:accountToken});
   socket.emit('getRankedStats',{token:accountToken});
   socket.emit('getCampaignStats',{token:accountToken});
 }
 socket.on('statsOk',d=>{
-  const s=d.stats;
   $('stats-loading').style.display='none';
   $('stats-error').style.display='none';
   $('stats-content').style.display='block';
-  $('st-played').textContent=s.gamesPlayed;
-  $('st-finished').textContent=s.gamesFinished;
-  $('st-finished-4').textContent=s.gamesFinished4||0;
-  $('st-finished-8').textContent=s.gamesFinished8||0;
-  $('st-finished-12').textContent=s.gamesFinished12||0;
-  $('st-finished-16').textContent=s.gamesFinished16||0;
-  $('st-total-points').textContent=fmtStat(s.totalPointsCasual);
-  $('st-worst-trick').textContent=fmtStat(s.worstTrick);
-  $('st-best-round').textContent=fmtStat(s.bestRound);
-  $('st-worst-round').textContent=fmtStat(s.worstRound);
-  $('st-best-game').textContent=fmtStat(s.bestGame);
-  $('st-worst-game').textContent=fmtStat(s.worstGame);
-  $('st-moons-total').textContent=s.moonsTotal;
-  $('st-moons-best').textContent=s.moonsBestGame;
-  $('st-queens-taken').textContent=s.queenSpadesTaken;
-  $('st-avg-points').textContent=fmtStat(s.avgPoints);
-  $('st-ended-positive').textContent=s.endedPositive;
-  $('st-ended-negative').textContent=s.endedNegative;
-  $('st-win-streak').textContent=s.winStreakBest;
-  $('st-blitz-played').textContent=s.blitzGamesPlayed||0;
-  $('st-blitz-finished').textContent=s.blitzGamesFinished||0;
-  $('st-blitz-best').textContent=fmtStat(s.blitzBestGame);
-  $('st-blitz-worst').textContent=fmtStat(s.blitzWorstGame);
-  $('st-blitz-avg').textContent=fmtStat(s.blitzAvgPoints);
-  $('st-blitz-moons').textContent=s.blitzMoonsTotal||0;
+  $('stats-casual').innerHTML=casualStatsHTML(d.stats);
 });
 socket.on('statsError',d=>{
   $('stats-loading').style.display='none';
@@ -14633,37 +14540,14 @@ socket.on('statsError',d=>{
 });
 socket.on('rankedStatsOk',d=>{
   if(!$('s-stats').classList.contains('active')) return;
-  const s=d.stats;
-  $('rst-played').textContent=s.gamesPlayed;
-  $('rst-total-points').textContent=fmtStat(s.totalPointsRanked);
-  $('rst-worst-trick').textContent=fmtStat(s.worstTrick);
-  $('rst-best-round').textContent=fmtStat(s.bestRound);
-  $('rst-worst-round').textContent=fmtStat(s.worstRound);
-  $('rst-best-game').textContent=fmtStat(s.bestGame);
-  $('rst-worst-game').textContent=fmtStat(s.worstGame);
-  $('rst-moons-total').textContent=s.moonsTotal;
-  $('rst-moons-best').textContent=s.moonsBestGame;
-  $('rst-queens-taken').textContent=s.queenSpadesTaken;
-  $('rst-avg-points').textContent=fmtStat(s.avgPoints);
-  $('rst-ended-positive').textContent=s.endedPositive;
-  $('rst-ended-negative').textContent=s.endedNegative;
-  $('rst-mmr-highest').textContent=s.mmrHighest===null?'—':s.mmrHighest;
-  $('rst-mmr-lowest').textContent=s.mmrLowest===null?'—':s.mmrLowest;
+  $('stats-ranked').innerHTML=rankedStatsHTML(d.stats,d.profile);
 });
-socket.on('rankedStatsError',()=>{ /* non-blocking — casual tab already loaded fine, ranked cards just stay at their zero/dash defaults */ });
+socket.on('rankedStatsError',d=>{ $('stats-ranked').innerHTML=statNote((d&&d.msg)||'Could not load your ranked stats.'); });
 socket.on('campaignStatsOk',d=>{
   if(!$('s-stats').classList.contains('active')) return;
-  const s=d.stats;
-  $('cst-attempts').textContent=s.attemptsUsed;
-  $('cst-levels-won').textContent=s.levelsWon;
-  $('cst-gold-levels').textContent=s.goldLevels;
-  $('cst-total-points').textContent=fmtStat(s.totalScore);
-  $('cst-best-hand').textContent=fmtStat(s.bestHand);
-  $('cst-worst-hand').textContent=fmtStat(s.worstHand);
-  $('cst-moons-total').textContent=s.moonsTotal;
-  $('cst-queens-taken').textContent=s.queenSpadesTaken;
+  $('stats-campaign').innerHTML=campaignStatsHTML(d.stats);
 });
-socket.on('campaignStatsError',()=>{ /* non-blocking — casual/ranked tabs already loaded fine, campaign cards just stay at their zero/dash defaults */ });
+socket.on('campaignStatsError',d=>{ $('stats-campaign').innerHTML=statNote((d&&d.msg)||'Could not load your campaign stats.'); });
 
 socket.on('joined',d=>{
   room=d.code; me=d.playerIndex; host=d.isHost; token=d.token;

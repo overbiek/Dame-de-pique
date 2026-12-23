@@ -1413,7 +1413,6 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
 .fp-crest-name{font-size:.6rem;color:var(--faint);line-height:1.25}
 .fp-crest-lv{font-size:.58rem;color:var(--gold-hi);font-family:var(--font-num)}
 .fp-crest-grid .stats-grid{margin:0}
-#friend-profile .stats-grid{grid-template-columns:1fr 1fr;margin:0}
 #friend-profile .stat-card{padding:10px 8px}
 #friend-profile .stat-value{font-size:1.15rem}
 
@@ -4702,10 +4701,10 @@ html.landscape-mode #s-stats.screen.active>.center-wrap{
 }
 /* ══ Statistics screen ══
    One headline per tab, a results bar, three key numbers, one records table;
-   the rest folds away (<details>). Built by the stats*HTML functions. Friends'
-   profiles still use .stats-grid / .stat-card. */
-#s-stats .sx{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);text-align:left}
-#s-stats .sx-col{display:grid;gap:10px;align-content:start;min-width:0}
+   the rest folds away (<details>). Built by the stats*HTML functions, which the
+   player profile box (#friend-profile) uses too. */
+.sx{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);text-align:left}
+html .sx-col{display:grid;gap:10px;align-content:start;min-width:0}
 .sx-card{background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
 .sx-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .sx-big{font-variant-numeric:lining-nums;font-family:'Playfair Display',serif;font-weight:700;font-size:2.6rem;line-height:1;color:var(--gold-hi)}
@@ -4755,6 +4754,83 @@ html.landscape-mode #s-stats .sx-row{padding:5px 0;font-size:.82rem}
 html.landscape-mode #s-stats .sx-row:first-child{padding-top:0}
 html.landscape-mode #s-stats .sx-row:last-child{padding-bottom:0}
 html.landscape-mode #s-stats .sx-keys span{font-size:.68rem}
+}
+/* ══ Player profile box ══
+   Landscape: the player on the left (scene, avatar with both crests, banner, rank,
+   friend button), tabs and their panel on the right; only the panel scrolls.
+   Plain @media, not html.landscape-mode: the box opens over any screen. */
+#friend-profile .sx,#friend-profile .sx-col{gap:7px}
+#friend-profile .acct-tabs{margin-bottom:7px}
+#friend-profile .sx-card{padding:9px 12px}
+#friend-profile .sx-keys{padding:8px 2px}
+#friend-profile .sx-keys span{font-size:.68rem;display:block;line-height:1.2}
+#friend-profile details.sx-card{padding:0}
+#friend-profile .sx summary{padding:7px 12px;min-height:40px}
+#friend-profile .sx-big{font-size:2.1rem}
+#friend-profile .sx-big.name{font-size:1.7rem;white-space:nowrap}
+#friend-profile .sx-bar,#friend-profile .sx-track{margin:8px 0 4px}
+#friend-profile .sx-row{padding:5px 0;font-size:.82rem;grid-template-columns:minmax(0,1fr) 3.4rem 3.4rem}
+#friend-profile .sx-row.two{grid-template-columns:minmax(0,1fr) auto}
+#friend-profile .sx-row:first-child{padding-top:0}
+#friend-profile .sx-row:last-child{padding-bottom:0}
+/* the crests flank the picture; the online dot moves up, out of the right one's way */
+#friend-profile .hero-crest{width:38px;height:38px;bottom:-6px}
+#friend-profile .hero-crest-left{left:-22px}
+#friend-profile .hero-crest-right{right:-22px}
+.fp-dot{top:2px;bottom:auto;right:2px}
+@media (orientation:landscape){
+#friend-profile{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px)}
+#friend-profile.on{align-items:center}
+.fp-card{--fp-l:212px;max-width:780px;height:100%;max-height:29rem;overflow:hidden}
+#fp-body{height:100%;grid-template:minmax(0,1fr) / var(--fp-l) minmax(0,1fr)}
+#fp-body:not([style*="none"]){display:grid!important}
+.fp-banner.scene-art{position:absolute;left:0;top:0;right:auto;bottom:auto;width:var(--fp-l);height:74px;border-radius:18px 0 0 0}
+.fp-hero.profile-hero{grid-area:1/1;margin:0;padding:26px 12px 12px;background:none;border:0;border-right:1px solid var(--line);border-radius:0;overflow-y:auto;scrollbar-width:none;z-index:1}
+.fp-hero.profile-hero::before,.fp-hero.profile-hero::after{display:none}
+.fp-hero>*{flex:none}
+.fp-hero .avatar-preview{background:var(--ddp-felt)}   /* it lies on the scene: a letter needs its own ground */
+#fp-body:has(.fp-actions .btn) .fp-hero{padding-bottom:52px}
+#fp-body:has(.fp-actions .btn+.btn) .fp-hero{padding-bottom:88px}
+.fp-actions{top:auto;right:auto;left:12px;bottom:12px;width:calc(var(--fp-l) - 24px);height:auto;align-items:stretch}
+.fp-pad{grid-area:1/2;display:flex;flex-direction:column;min-height:0;padding:10px 14px 12px}
+.fp-tabbar{margin:0 44px 8px 0;flex:none}
+.fp-pad>.acct-panel.active{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+#friend-profile .sx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#friend-profile .hero-plate[data-material]{margin-top:18px}
+#friend-profile .fp-name{margin-top:0;font-size:1.25rem;line-height:1.2}
+#friend-profile .hero-title{margin-top:-2px;font-size:.6rem;line-height:1.2}
+#friend-profile :is(.acct-toptab,.acct-tab){padding-top:7px;padding-bottom:7px;min-height:0}
+}
+@media (orientation:landscape) and (max-width:760px),(orientation:landscape) and (max-height:400px){
+.fp-card{--fp-l:172px}
+.fp-hero.profile-hero{padding:14px 8px 8px}
+#friend-profile .hero-plate[data-material]{margin-top:16px}
+.fp-rankmed{flex-direction:row;gap:7px;margin-top:8px}
+.fp-rankmed .rank-emblem{width:36px;height:36px;display:grid;place-items:center}
+.fp-rankmed .rank-emblem>*{width:36px;height:36px}
+#fp-body:has(.fp-actions .btn+.btn) .fp-hero{padding-bottom:78px}
+.fp-actions{bottom:8px;gap:5px}
+.fp-actions .btn{padding:6px 12px}
+.fp-pad{padding:8px 10px}
+.fp-tabbar{margin-bottom:6px}
+#friend-profile .acct-tabs{margin-bottom:6px}
+#friend-profile :is(.acct-toptab,.acct-tab){padding-top:5px;padding-bottom:5px}
+#friend-profile .sx,#friend-profile .sx-col{gap:5px}
+#friend-profile .sx-card{padding:6px 10px}
+#friend-profile details.sx-card{padding:0}
+#friend-profile .sx summary{padding:4px 10px;min-height:34px}
+#friend-profile .sx-big{font-size:1.8rem}
+#friend-profile .sx-big.name{font-size:1.35rem}
+#friend-profile :is(.sx-lab,.sx-leg){font-size:.68rem;margin-top:2px}
+#friend-profile .sx-leg{gap:0 4px;white-space:nowrap;flex-wrap:wrap}
+#friend-profile :is(.sx-bar,.sx-track){margin:5px 0 3px}
+#friend-profile .sx-keys{padding:5px 2px}
+#friend-profile .sx-keys b{font-size:1.05rem}
+#friend-profile .sx-keys span{font-size:.64rem;line-height:1.15}
+#friend-profile .sx-row{padding:3px 0;font-size:.78rem;grid-template-columns:minmax(0,1fr) 3rem 3rem}
+#friend-profile .sx-row.two{grid-template-columns:minmax(0,1fr) auto}
+#friend-profile .fp-name{font-size:1.05rem}
+#friend-profile .hero-title{font-size:.5rem}
 }
 /* #rank-you-bar is position:fixed to the viewport bottom, so the
    leaderboard has to reserve room or its last rows sit under it */
@@ -8169,13 +8245,13 @@ html.wt-av .dealer-badge{z-index:3}
 
         <div class="acct-panel" id="fp-panel-stats">
           <div class="acct-tabs">
-            <button class="acct-tab active" id="fp-stats-tab-casual" onclick="switchFriendStatsTab('casual')">Casual</button>
+            <button class="acct-tab active" id="fp-stats-tab-campaign" onclick="switchFriendStatsTab('campaign')">Campaign</button>
+            <button class="acct-tab" id="fp-stats-tab-casual" onclick="switchFriendStatsTab('casual')">Casual</button>
             <button class="acct-tab" id="fp-stats-tab-ranked" onclick="switchFriendStatsTab('ranked')">Ranked</button>
-            <button class="acct-tab" id="fp-stats-tab-campaign" onclick="switchFriendStatsTab('campaign')">Campaign</button>
           </div>
-          <div class="stats-grid" id="fp-stats-casual"></div>
-          <div class="stats-grid" id="fp-stats-ranked" style="display:none"></div>
-          <div class="stats-grid" id="fp-stats-campaign" style="display:none"></div>
+          <div id="fp-stats-campaign"></div>
+          <div id="fp-stats-casual" style="display:none"></div>
+          <div id="fp-stats-ranked" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -14031,7 +14107,7 @@ function openProfileCard(evt,payload){
   $('fp-error').style.display='none';
   $('fp-body').style.display='none';
   switchFriendProfileTab('crests');
-  switchFriendStatsTab('casual');
+  switchFriendStatsTab('campaign');
   socket.emit(evt,Object.assign({token:accountToken},payload));
 }
 function openFriendProfile(id){
@@ -14057,32 +14133,9 @@ function switchFriendStatsTab(mode){
   $('fp-stats-tab-casual').classList.toggle('active',mode==='casual');
   $('fp-stats-tab-ranked').classList.toggle('active',mode==='ranked');
   $('fp-stats-tab-campaign').classList.toggle('active',mode==='campaign');
-  $('fp-stats-casual').style.display=mode==='casual'?'grid':'none';
-  $('fp-stats-ranked').style.display=mode==='ranked'?'grid':'none';
-  $('fp-stats-campaign').style.display=mode==='campaign'?'grid':'none';
-}
-// Compact on purpose — this is "how much has my friend played", not the
-// full ~20-card personal breakdown #s-stats shows for your own account.
-function fpStatCardsHTML(rows){
-  return rows.map(([label,val,cls])=>
-    `<div class="stat-card"><div class="stat-value${cls?' '+cls:''}">${val}</div>`+
-    `<div class="stat-label">${esc(label)}</div></div>`
-  ).join('');
-}
-function friendCasualStatsHTML(s){
-  return fpStatCardsHTML([
-    ['Games played',s.gamesPlayed,''],
-    ['Games finished',s.gamesFinished,''],
-    ['Lifetime total',fmtStat(s.totalPointsCasual),''],
-    ['Average score',fmtStat(s.avgPoints),''],
-    ['Best game total',fmtStat(s.bestGame),'pos'],
-    ['Worst game total',fmtStat(s.worstGame),'neg'],
-    ['Best hand',fmtStat(s.bestRound),'pos'],
-    ['Worst hand',fmtStat(s.worstRound),'neg'],
-    ['Moons shot',s.moonsTotal,''],
-    ['Queen of Spades taken',s.queenSpadesTaken,''],
-    ['Longest win streak',s.winStreakBest,''],
-  ]);
+  $('fp-stats-casual').style.display=mode==='casual'?'block':'none';
+  $('fp-stats-ranked').style.display=mode==='ranked'?'block':'none';
+  $('fp-stats-campaign').style.display=mode==='campaign'?'block':'none';
 }
 // No dedicated placement-match badge exists in public/badges/ (that
 // folder is 22 rank-tier medallions, bronze-1..legend, nothing for "still
@@ -14099,30 +14152,11 @@ function placementBadgeSVG(played){
     `font-family="var(--font-num)" font-size="12" font-weight="700" fill="var(--gold-hi)">${played}/5</text>`+
     `</svg>`;
 }
-function friendRankedStatsHTML(s){
-  return fpStatCardsHTML([
-    ['Games played',s.gamesPlayed,''],
-    ['Lifetime total',fmtStat(s.totalPointsRanked),''],
-    ['Average score',fmtStat(s.avgPoints),''],
-    ['Best game total',fmtStat(s.bestGame),'pos'],
-    ['Worst game total',fmtStat(s.worstGame),'neg'],
-    ['Best hand',fmtStat(s.bestRound),'pos'],
-    ['Worst hand',fmtStat(s.worstRound),'neg'],
-    ['Moons shot',s.moonsTotal,''],
-    ['Peak MMR',s.mmrHighest===null?'—':s.mmrHighest,''],
-  ]);
-}
-function friendCampaignStatsHTML(s){
-  return fpStatCardsHTML([
-    ['Attempts used',s.attemptsUsed,''],
-    ['Levels won',s.levelsWon,''],
-    ['Gold levels',s.goldLevels,''],
-    ['Lifetime total',fmtStat(s.totalScore),''],
-    ['Best hand',fmtStat(s.bestHand),'pos'],
-    ['Worst hand',fmtStat(s.worstHand),'neg'],
-    ['Moons shot',s.moonsTotal,''],
-    ['Queen of Spades taken',s.queenSpadesTaken,''],
-  ]);
+// The Statistics screen's own Ranked page with another headline: somebody
+// else's current MMR is never shown (owner's call), only their rank.
+function friendRankedStatsHTML(s,d){
+  const [big,lab]=d.rank?[esc(d.rank.label),'current rank']:[`${d.placementGamesPlayed||0} / 5`,'placement games'];
+  return rankedStatsHTML(s,null,statCard(`<div class="sx-hero"><div><div class="sx-big name">${big}</div><div class="sx-lab">${lab}</div></div>${statSide(s.mmrHighest==null?'–':statCount(s.mmrHighest),'highest MMR')}</div>`));
 }
 // friendStatus is only present on getPlayerProfile's response shape (see
 // server.js's emitProfileCard) — undefined here reads the same as
@@ -14215,9 +14249,9 @@ socket.on('friendProfileOk',d=>{
     $('fp-crest-empty').style.display='block';
   }
 
-  $('fp-stats-casual').innerHTML=friendCasualStatsHTML(d.stats);
-  $('fp-stats-ranked').innerHTML=friendRankedStatsHTML(d.rankedStats);
-  $('fp-stats-campaign').innerHTML=friendCampaignStatsHTML(d.campaignStats);
+  $('fp-stats-casual').innerHTML=casualStatsHTML(d.stats);
+  $('fp-stats-ranked').innerHTML=friendRankedStatsHTML(d.rankedStats,d);
+  $('fp-stats-campaign').innerHTML=campaignStatsHTML(d.campaignStats);
 });
 socket.on('friendProfileError',d=>{
   if(!$('friend-profile').classList.contains('on')) return;
@@ -14344,10 +14378,6 @@ function declineInboxInvite(id){
 }
 
 /* ══════════ STATISTICS ══════════ */
-function fmtStat(n){
-  if(n===null||n===undefined) return '—';
-  return (n>0?'+':'')+n;
-}
 // ── Statistics screen builders ──
 // Signed numbers take their colour from their sign: a best game that is still
 // negative is red, not green.
@@ -14417,10 +14447,10 @@ function rankedHeroHTML(s,pr){
   const pct=top?100:(pr.mmr-sp.floor)/(sp.ceil-sp.floor)*100;
   return statCard(`<div class="sx-hero"><div class="sx-rank"><img src="${badgeSrc(pr.rank)}" width="54" height="54" alt=""><div><div class="sx-big">${statCount(pr.mmr)}</div><div class="sx-lab">${esc(pr.rank.label)}</div></div></div>${side}</div>${statTrack(pct)}<div class="sx-leg">${low}<span>${top?'Max rank':`${statCount(sp.ceil-pr.mmr)} to ${esc(sp.next.label)}`}</span></div>`);
 }
-function rankedStatsHTML(s,pr){
+function rankedStatsHTML(s,pr,hero){
   const r=statResults(s);
   return statPage(
-    rankedHeroHTML(s,pr)+
+    (hero||rankedHeroHTML(s,pr))+
     statKeys([[statCount(s.gamesPlayed),'games played'],[statNum(s.avgPoints),'average score'],[statCount(s.moonsTotal),'moons shot']])+
     statFold('All details','3 more',[['Queen of Spades taken',statCount(s.queenSpadesTaken)],['Most moons in one game',statCount(s.moonsBestGame)],['Lifetime points',statNum(s.totalPointsRanked)]]),
     statCard(`<div class="sx-row two"><span class="sx-h">Results</span><span class="c">${r.any?r.pct+' positive':'no games yet'}</span></div>${r.html}`)+

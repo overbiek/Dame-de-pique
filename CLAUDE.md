@@ -5456,14 +5456,20 @@ before pushing.
 
 ## Statistics screen redesign (2026-12-23)
 - **`#s-stats` is no longer a grid of equal tiles.** Each tab leads with one headline, then a positive/even/negative bar, three key numbers and one Records table (best / worst); the rest sits in `<details>` folds (Blitz, All details). Every statistic the old tiles showed is still there. The three panels are empty shells filled by `casualStatsHTML` / `rankedStatsHTML` / `campaignStatsHTML` (`public/index.html`, next to `switchStatsTab`); the old `st-*` / `rst-*` / `cst-*` ids are gone. CSS is the `.sx-*` block.
-- **Friends' profiles and the Daily screen still use `.stats-grid` / `.stat-card`**: don't delete those rules.
+- **The Daily screen still uses `.stats-grid` / `.stat-card`**: don't delete those rules.
 - Tab order is Campaign, Casual, Ranked (owner's call); the screen opens on Campaign.
 - **Headlines**: Casual = share of finished games that ended positive; Ranked = current MMR with rank badge and progress through the division (`n / 5` during placement, "Max rank" at Legend); Campaign = levels won.
-- `rankedStatsOk` now also carries `profile` (mmr, placement count, `rank`, `span`, both null during placement, same rule as `getRankedProfile`), and `getRankedStats` returns `gamesFinished`. Friend profiles do not get `profile`.
+- `rankedStatsOk` now also carries `profile` (mmr, placement count, `rank`, `span`, both null during placement, same rule as `getRankedProfile`), and `getRankedStats` returns `gamesFinished`. The player profile box does not get `profile`.
 - "Even" = finished - positive - negative, so the few games finished before those counters existed (added 2026-08-03) also count as even. Best trick is shown for Casual only; ranked never tracked it.
 - Colour follows the sign, not the column (a negative best game is red), and `.sx .pos/.neg` mix 40% text colour in: the plain accents fell to 3.5-4.2:1 on Riviera, Clair, Sable and Emeraude.
 - **Fits one screen without scrolling** (folds closed) at 667x375, 740x360, 844x340, 844x390 and 915x412 at 16/18px root font, with and without a 45px side cutout (one case, 667x375 + cutout + 18px, scrolls 2px); at 20px the smaller sizes scroll 12-47px. The compact values are in the `max-height:400px / max-width:760px` media query.
 - **Verified** against the real `server.js` + `db.js` on PGlite through the real socket (new account, seeded account), all eight themes measured. NOT verified: a real phone, Railway's Postgres.
+
+## Player profile box redesign (2026-12-23)
+- **`#friend-profile` (tap any player) shows the Statistics screen's own pages**: `casualStatsHTML`, `campaignStatsHTML`, and `rankedStatsHTML` with its third argument, a replacement headline (rank or `n / 5`), because **somebody else's current MMR is never shown** (owner's call; highest MMR is). A change to those builders shows up in both places. Tab order Campaign, Casual, Ranked, like the Statistics screen.
+- Landscape: player on the left (scene, avatar, banner, rank, friend buttons), tabs right, only the open panel scrolls. Plain `@media (orientation:landscape)`, not `html.landscape-mode`, because the box opens over any screen. Portrait stays one column.
+- **The crests the player wears (0, 1 or 2) flank the avatar** at 38px and open the crest popup; the online dot moved to the top right so the right crest does not cover it.
+- Verified on the real server with PGlite (friend, request waiting, new account; 0/1/2 crests), 667x375 to 915x412 at 16/18/20px. NOT verified: a real phone.
 
 ## My Account redesign (2026-12-23) - supersedes the older My Account layout notes above
 - **Same language as Statistics (`.sx-*` cards, no nested frames).** Left: the player card (avatar with a pencil, banner with name and title, rank with a bar to the next division, "Signed in as" + Log out). Right: Profile / Achievements / Friends, and under Profile a row of chips: Avatar, Theme, Scenes, Cards, Crests, Titles, Banners. In landscape the tabs and chips stay put and only the list under them scrolls. CSS is the "My Account" block just before `.hero-id-row`.

@@ -926,9 +926,59 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .info-circle-btn:active{background:rgba(var(--ddp-scrim-rgb),.4)}
 
 /* ══ Main menu ══ */
-.menu-wrap{max-width:420px;margin:0 auto;padding-top:5.5vh;text-align:center}
-.menu-crest{font-size:1rem;letter-spacing:.5em;color:var(--gold-hi);opacity:1;margin-bottom:4px}
-.menu-tiles{display:flex;flex-direction:column;gap:11px;margin-top:28px;text-align:left}
+/* Player card and tools on one side, the four ways to play and two shortcuts on the
+   other. Portrait (desktop windows): one column, tools last. The .mm-* cards are the
+   menu's own; .tile below is still used by the campaign hub and the Ranked screen. */
+.menu-wrap{max-width:460px;margin:0 auto;padding-top:3vh;display:flex;flex-direction:column;gap:12px;text-align:left}
+.mm-side{display:contents}
+.mm-brand{text-align:center}
+.mm-brand h1{margin:0}
+.mm-brand .tagline{margin:2px 0 0}
+.menu-crest{font-size:.8rem;letter-spacing:.5em;color:var(--gold-hi);margin-bottom:3px}
+.mm-me.sx-card{padding:0;overflow:hidden}
+.mm-me button,.mm-card,.mm-link{font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;touch-action:manipulation}
+.mm-id{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;background:none;border:0}
+.mm-av{flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:1.5rem;line-height:1;
+  color:var(--gold-hi);background:rgba(var(--ddp-scrim-rgb),.28);border:1.5px solid rgba(var(--ddp-brass-rgb),.55)}
+.mm-id>span:nth-child(2){flex:1;min-width:0}
+.mm-id b,.mm-id small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-id b{font:600 1.08rem/1.25 'Playfair Display',serif;color:var(--cream)}
+.mm-id small{font-size:.74rem;line-height:1.35;color:var(--muted)}
+.mm-go{flex:none;width:7px;height:7px;border:solid var(--gold-hi);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px}
+.mm-wallet{display:flex}
+.mm-wallet>button{flex:1 1 0;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;padding:6px 11px;background:none;border:0;border-top:1px solid var(--line)}
+.mm-wallet>button+button{border-left:1px solid var(--line)}
+.mm-wallet>button>span:nth-child(2){min-width:0}
+.mm-wallet .cb-figure,.mm-wallet .fc-label{display:block;font-size:.84rem;font-weight:600;line-height:1.2;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-wallet .cb-figure{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--gold-hi)}
+.mm-wallet .cb-label,.mm-wallet .fc-sub{display:block;font-size:.7rem;line-height:1.25;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mm-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0;min-height:124px;padding:13px 15px;border-radius:14px;
+  background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);transition:border-color .16s,background .16s,transform .13s}
+.mm-card.primary{background:linear-gradient(150deg,rgba(var(--ddp-brass-rgb),.24),rgba(var(--ddp-brass-rgb),.07));border-color:rgba(var(--ddp-brass-rgb),.6)}
+.mm-card:hover,.mm-link:hover{border-color:rgba(var(--ddp-brass-rgb),.55)}
+.mm-card:active,.mm-link:active{transform:scale(.985)}
+.mm-me button:active{background:rgba(var(--ddp-brass-rgb),.12)}
+.mm-card:focus-visible,.mm-link:focus-visible,.mm-me button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-3px}
+.mm-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* The glyphs are typographic, not emoji (U+FE0E in the markup), so they take the brass colour. */
+.mm-ic{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;color:var(--gold-hi);
+  background:rgba(var(--ddp-brass-rgb),.16);font-family:'DM Sans','Segoe UI Symbol','Noto Sans Symbols 2','Apple Symbols',sans-serif}
+/* your own status in that mode; empty = not drawn */
+.mm-tag{min-width:0;display:flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;line-height:1.3;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-tag:empty{display:none}
+.mm-tag.ready{color:var(--gold-hi)}
+.mm-t{display:block;font:600 1.12rem/1.2 'Playfair Display',serif;color:var(--cream)}
+.mm-d{display:block;font-size:.76rem;line-height:1.35;color:var(--muted);color:color-mix(in srgb,var(--muted) 70%,var(--cream));margin-top:3px}
+.mm-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mm-link{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:46px;padding:8px 6px;border-radius:14px;
+  background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);font-size:.86rem;font-weight:600;white-space:nowrap}
+.mm-svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--gold-hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mm-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;order:9}
+.mm-tools .btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:38px;padding:5px 6px;white-space:nowrap}
+.mm-tools .mm-svg{flex:0 1 16px;min-width:0;height:16px}   /* gives way first when the text is large */
+#s-menu #install{margin:0;order:10}
+#s-menu #install .btn{padding:9px 6px;font-size:.8rem}
 /* ══ Menu tiles — Marquee Deco ══
    Icon → name → tagline, stacked and centred, with a dark vertical
    gradient, a brass glow from the top, a vignette darkening both side
@@ -1015,15 +1065,6 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .pill-tag{font-size:.56rem;font-weight:800;letter-spacing:.05em;padding:2px 7px;
   border-radius:999px;text-transform:uppercase;white-space:nowrap}
 .pill-tag.soon{background:rgba(var(--ddp-gloss-rgb),.07);color:var(--faint);border:1px solid var(--line)}
-/* "already played today" marker on the Daily Challenge tile. Hidden by
-   default and revealed by adding .on, so the tile's title never changes
-   width between states. */
-.tile-dot{
-  width:8px;height:8px;border-radius:50%;flex:0 0 auto;display:none;
-  background:var(--ok);box-shadow:0 0 6px rgba(var(--ddp-brass-rgb),.5);
-}
-.tile-dot.on{display:block}
-
 /* ══ Match-length grid (Casual Play) ══
    A 2x2 grid of cards, not a thin segmented row — the four choices are
    the single most consequential decision on this screen, so they get
@@ -1183,35 +1224,24 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
    phones are ~375px tall, and a bottom sheet would leave no list. z-index
    215 sits under the profile card (220) so tapping a row opens the card
    ABOVE the sheet, and under the invite popup (240). */
-.friends-chip{
-  display:flex;align-items:center;gap:9px;width:100%;margin-top:8px;
-  padding:9px 13px;border-radius:14px;
-  background:linear-gradient(160deg,rgba(var(--ddp-brass-rgb),.10),rgba(var(--ddp-gloss-rgb),.02));
-  border:1px solid rgba(var(--ddp-brass-rgb),.28);
-  font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;
-  touch-action:manipulation;
-}
-.friends-chip:active{transform:scale(.985)}
 .friends-chip .fc-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--muted)}
 .friends-chip.live .fc-dot{background:#3fbf88;box-shadow:0 0 0 3px rgba(63,191,136,.2)}
 .friends-chip.offline .fc-dot{background:#e0a23b;box-shadow:0 0 0 3px rgba(224,162,59,.22)}
 /* Offline mode: only Casual Play works, so the rest of the menu is greyed out. */
-html.net-down #s-menu .menu-tiles .tile:not(.primary),
-html.net-down #s-menu button[onclick="openInbox()"]{opacity:.32;filter:grayscale(1)}
+html.net-down #s-menu :is(.mm-card:not(.primary),.mm-link,.mm-id,#mm-inbox){opacity:.32;filter:grayscale(1)}
 html.net-down #casual-ready .or, html.net-down #casual-ready .or ~ *{display:none}
 #casual-offline-note{display:none;margin:6px 0 0;text-align:center;font-size:.75rem;color:var(--muted)}
 html.net-down #casual-offline-note{display:block}
 /* the menu and Casual Play already say "Offline mode"; the pill stays for games in progress */
 html.net-down:has(#s-menu.active) #conn, html.net-down:has(#s-landing.active) #conn{display:none!important}
-.friends-chip .fc-label{font-size:.78rem;font-weight:600;color:var(--cream);line-height:1.15}
-.friends-chip .fc-sub{display:block;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .friends-chip .fc-badge{
   margin-left:auto;flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
   display:none;place-items:center;font:700 .66rem var(--font-num);
-  background:linear-gradient(160deg,var(--gold-hi),var(--gold-lo));color:var(--ddp-on-brass);
+  background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:var(--ddp-on-brass);
 }
 .friends-chip.has-req .fc-badge{display:grid}
-html.landscape-mode #s-menu #menu-friends{grid-column:1;grid-row:5;align-self:start}
+.friends-chip.has-req .fc-dot{display:none}   /* no room for both; the line below still says who is online */
+html.net-down #menu-credits{display:none!important}   /* the Shop needs a connection, and "Offline mode" needs the width */
 
 #friends-sheet,#inbox-sheet{
   display:none;position:fixed;inset:0;z-index:215;
@@ -1690,13 +1720,6 @@ html.landscape-mode #s-menu #menu-friends{grid-column:1;grid-row:5;align-self:st
    that as long as this stays inline too. */
 .lb-who.tap{cursor:pointer;touch-action:manipulation}
 .lb-who.tap:active{opacity:.8}
-/* The My Account menu tile when a portrait is equipped: drop the
-   typographic-glyph treatment (font sizing, brass tint, text-shadow)
-   that .tile-icon applies to ♠/☀/☺ and let the image fill instead. */
-.tile-icon.has-portrait{
-  width:34px;height:34px;line-height:0;text-shadow:none;
-  border-radius:50%;overflow:hidden;margin:0 auto;
-}
 .avatar-opt{
   width:auto;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;
   font-size:1.15rem;background:rgba(var(--ddp-scrim-rgb),.22);border:1.5px solid var(--line);
@@ -2155,31 +2178,6 @@ input.hero-name-input::placeholder{color:var(--faint);font-style:italic;font-wei
 }
 .credit-chip svg{width:100%;height:100%;display:block}
 
-/* the menu box: chip | balance + label, tapping opens the Shop */
-.credit-box{
-  display:flex;align-items:center;gap:11px;width:100%;
-  padding:10px 13px;border-radius:14px;
-  background:linear-gradient(160deg,rgba(var(--ddp-brass-rgb),.13),rgba(var(--ddp-gloss-rgb),.02));
-  border:1px solid rgba(var(--ddp-brass-rgb),.34);
-  font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;
-  transition:border-color .16s,background .16s;
-}
-.credit-box:hover{border-color:rgba(var(--ddp-brass-rgb),.55);background:rgba(var(--ddp-brass-rgb),.17)}
-.credit-box:active{transform:scale(.985)}
-.credit-box .cb-figure{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;
-  font-size:1.15rem;font-weight:600;color:var(--gold-hi);line-height:1.1;
-}
-.credit-box .cb-label{
-  font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--muted);margin-top:2px;
-}
-.credit-box .cb-plus{
-  margin-left:auto;flex:0 0 auto;width:24px;height:24px;border-radius:50%;
-  display:grid;place-items:center;font-size:.95rem;line-height:1;
-  background:linear-gradient(160deg,var(--gold-hi),var(--gold-lo));
-  color:var(--ddp-on-brass);
-}
 /* the compact pill, for anywhere a balance rides beside other chrome */
 .credit-pill{
   display:inline-flex;align-items:center;gap:7px;
@@ -3911,9 +3909,6 @@ html.landscape-mode #s-settings.screen.active>.center-wrap>#set-email-card{
 .btn-sm{padding:9px 15px;font-size:.8rem}
 .btn.danger{border-color:rgba(214,90,70,.55);background:rgba(214,90,70,.14);color:#f3ab9f}
 .exit-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-/* Two buttons per line, half each (main menu: How to play | Tutorial; Settings is one full line) */
-.exit-pair{display:flex;gap:8px;width:100%}
-.exit-pair .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap;text-align:center !important}
 .autoline{text-align:center;font-size:.78rem;color:var(--faint);margin-top:10px;min-height:1.1em}
 .autoline.soon{color:var(--warn)}
 
@@ -4549,116 +4544,46 @@ html.landscape-mode #s-pass .home-btn,html.landscape-mode #s-play .home-btn{
 }
 
 /* ══ Landscape main menu ══
-   Pure reflow of the existing menu — no markup change. The five tiles
-   are already direct children of .menu-tiles, which is a direct child of
-   .menu-wrap, so grid placement alone gives the two-panel layout: an
-   identity rail (crest / title / tagline, utilities at the foot) in
-   column 1 and the action grid in column 2. All colours come from the
-   shared theme tokens so the three palettes keep working. */
-/* Sized so it doesn't need to scroll, but overflow-y:auto rather than
-   hidden as a safety valve: #install-how expands into several lines of
-   install instructions on tap, and #app is overflow:hidden in landscape,
-   so clipping here would put content permanently out of reach. */
+   Left: name, player card, tools at the foot. Right: 2x2 ways to play over a row of
+   two shortcuts, filling the height. height:100% and no safe-area padding here:
+   html.landscape-mode #app already applies both. overflow-y:auto is the safety valve
+   for #install-how, which unfolds install steps. */
 html.landscape-mode #s-menu{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html.landscape-mode #s-menu .menu-wrap{
-  max-width:none;
-  /* height:100% and NOT 100dvh, with no safe-area padding of its own:
-     html.landscape-mode #app already applies both the insets and its own
-     height:100%. Re-adding either here double-counts the notch and makes
-     the wrap taller than the box that contains it, which is exactly the
-     overflow this layout is supposed to avoid. */
-  height:100%;
-  padding:10px 4px;
-  display:grid;
-  /* narrower than it was: six tiles in two columns need the width more
-     than the rail does, and the rail only holds three stacked buttons */
-  grid-template-columns:minmax(158px,232px) 1fr;
-  /* Row 5 is the flexible one, NOT the tagline's row 3 — that's what
-     keeps the credits box tucked directly under the tagline while still
-     pushing the utility group to the foot of the rail. Exactly the swap
-     #casual-chip needed on the Casual Play screen for the same reason.
-     An `auto` margin can't do this: on a grid item it only absorbs space
-     inside that item's own area, it doesn't move siblings. Trailing rows
-     are harmless when #err-menu or #install are display:none (they
-     aren't grid items at all then). */
-  grid-template-rows:auto auto auto auto 1fr auto auto auto;
-  column-gap:22px;
-  text-align:left;
+  max-width:none;height:100%;padding:6px 4px;display:grid;gap:10px 14px;
+  grid-template-columns:minmax(200px,26%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
 }
-html.landscape-mode #s-menu .menu-crest,
-html.landscape-mode #s-menu .menu-wrap>h1,
-html.landscape-mode #s-menu .tagline,
-html.landscape-mode #s-menu #menu-credits,
-html.landscape-mode #s-menu .exit-row,
-html.landscape-mode #s-menu #err-menu,
-html.landscape-mode #s-menu #install{grid-column:1}
-/* Explicit rows rather than auto-placement, because the 1fr spacer sits
-   between the identity block and the utilities and auto-flow would put
-   whichever element came next straight into it. */
-html.landscape-mode #s-menu .menu-crest{grid-row:1}
-html.landscape-mode #s-menu .menu-wrap>h1{grid-row:2}
-html.landscape-mode #s-menu .tagline{grid-row:3}
-html.landscape-mode #s-menu #menu-credits{grid-row:4;margin-top:12px}
-html.landscape-mode #s-menu .exit-row{grid-row:6}
-html.landscape-mode #s-menu #err-menu{grid-row:7}
-html.landscape-mode #s-menu #install{grid-row:8}
-
-html.landscape-mode #s-menu .menu-crest{margin-bottom:4px;font-size:.85rem}
-html.landscape-mode #s-menu .menu-wrap>h1{
-  font-size:clamp(1.4rem,4.2vh,2rem);margin-bottom:5px;
+html.landscape-mode #s-menu .mm-side{grid-row:1/-1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+html.landscape-mode #s-menu .mm-side>*{flex:none}
+html.landscape-mode #s-menu .mm-brand{text-align:left}
+html.landscape-mode #s-menu .mm-brand h1{font-size:1.5rem;line-height:1.15}
+html.landscape-mode #s-menu .tagline{font-size:min(.78rem,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.landscape-mode #s-menu .mm-tools{margin-top:auto}
+html.landscape-mode #s-menu .menu-tiles{grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}
+html.landscape-mode #s-menu .mm-card{min-height:0}
+@media (min-height:401px) and (min-width:761px){
+html.landscape-mode #s-menu .mm-ic{width:46px;height:46px;font-size:24px}
+html.landscape-mode #s-menu .mm-t{font-size:1.25rem}
 }
-html.landscape-mode #s-menu .tagline{margin:0;font-size:.8rem}
-
-/* utilities stack quietly at the foot of the rail. The margin-top needs
-   !important because .exit-row carries an inline style="margin-top:22px"
-   in the menu markup, which no stylesheet rule can otherwise beat — and
-   the brief for this layout was explicitly CSS-only, so the attribute
-   stays put. */
-html.landscape-mode #s-menu .exit-row{
-  flex-direction:column;align-items:stretch;gap:7px;
-  margin-top:0 !important;margin-bottom:6px;
+@media (max-height:400px),(max-width:760px){
+html.landscape-mode #s-menu .menu-wrap{padding:0;gap:8px 10px}
+html.landscape-mode #s-menu .mm-side{gap:8px}
+html.landscape-mode #s-menu :is(.menu-tiles,.mm-more){gap:8px}
+html.landscape-mode #s-menu .menu-crest{display:none}
+html.landscape-mode #s-menu .mm-brand h1{font-size:1.35rem}
+html.landscape-mode #s-menu .mm-id{padding:8px 11px;gap:9px}
+html.landscape-mode #s-menu .mm-av{width:38px;height:38px}
+html.landscape-mode #s-menu .tagline{font-size:min(.7rem,11.5px)}
+html.landscape-mode #s-menu .mm-wallet>button{min-height:42px;padding:4px 8px;gap:6px}
+html.landscape-mode #s-menu #menu-credit-chip{--cc:19px!important}
+html.landscape-mode #s-menu .mm-wallet .cb-figure{font-size:.78rem}
+html.landscape-mode #s-menu .mm-card{padding:9px 12px;gap:5px}
+html.landscape-mode #s-menu .mm-ic{width:30px;height:30px;font-size:16px}
+html.landscape-mode #s-menu .mm-t{font-size:1.02rem}
+html.landscape-mode #s-menu .mm-d{font-size:.72rem;margin-top:1px}
+html.landscape-mode #s-menu .mm-link{min-height:42px;font-size:.8rem}
+html.landscape-mode #s-menu .mm-tools .btn{min-height:35px;font-size:.72rem;gap:5px;padding:4px 3px}
 }
-html.landscape-mode #s-menu .exit-row .btn{text-align:left}
-/* margin only — deliberately NOT display. #install is display:none by
-   default and revealed by showInstall() only when the app isn't already
-   installed; forcing display here would advertise "Install as an app"
-   inside the installed PWA. */
-html.landscape-mode #s-menu #install{margin-top:0}
-
-/* action grid: an even 2x3. Markup order (Campaign, Daily, Casual,
-   Ranked, Statistics, My Account) is exactly the reading order this
-   produces, so auto-placement alone pairs Campaign above Casual and
-   Daily above Ranked — no explicit grid-column/row anywhere. The
-   primary tile deliberately does NOT span as a hero; it's the third
-   cell of a level grid, and its gold icon is what still marks it out.
-   Three rows must fit one landscape viewport without scrolling, which is
-   what the tighter tile/icon sizing below is for. */
-/* align-self:stretch + three EQUAL rows, so the six tiles divide the
-   full height of the column rather than clustering in the middle and
-   leaving dead space above and below. The tiles are the content of this
-   screen; they should own the space.
-   This used to be `auto repeat(3,1fr)` — a spanning Campaign hero banner
-   sat in the `auto` row above an unchanged 2x3, and Rank was the sixth
-   tile in that 2x3. Campaign folded back into an ordinary tile and Rank
-   moved into the Ranked Multiplayer screen instead (see that tile's own
-   comment in the markup), which is what let this go back to three equal
-   rows — the six tiles are a bit bigger again as a result, since there's
-   no more banner row taking a share of the height. */
-html.landscape-mode #s-menu .menu-tiles{
-  grid-column:2;grid-row:1 / -1;align-self:stretch;
-  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:8px;
-  margin-top:0;padding-left:18px;min-height:0;
-  border-left:1px solid rgba(var(--ddp-brass-rgb),.28);
-}
-/* the per-orientation size overrides that used to live here are gone: the
-   base .tile rules now carry the mockup's exact type sizes, and shrinking
-   them again in landscape is what made the tiles look different from the
-   reference. Height comes from the 1fr rows instead. */
-/* Slightly tighter vertical padding than the base rule: at 667x375 the
-   longest name ("Ranked Multiplayer") wraps to two lines, and with .tile
-   being overflow:hidden that clipped the tagline by ~2px rather than
-   scrolling. This buys 4px, which clears it with room to spare. */
-html.landscape-mode #s-menu .tile{min-height:0;padding:10px 12px}
 
 /* ══ Landscape content screens — casual, ranked, rank, statistics ══
    All four share one shape in portrait: a .center-wrap holding a header
@@ -6946,124 +6871,67 @@ html.wt-av .dealer-badge{z-index:3}
 <!-- ═══ MAIN MENU ═══ -->
 <section id="s-menu" class="screen active">
   <div class="menu-wrap">
-    <div class="menu-crest">♠ ♥ ♦ ♣</div>
-    <h1>Dame de Pique</h1>
-    <p class="tagline">Count your hearts, count your cards.</p>
+    <div class="mm-side">
+      <div class="mm-brand">
+        <div class="menu-crest">♠ ♥ ♦ ♣</div>
+        <h1>Dame de Pique</h1>
+        <p class="tagline">Count your hearts, count your cards.</p>
+      </div>
+      <!-- Who you are. Credits and friends are facts about an account, so guests
+           see only the top half (friends also shows, for everyone, as "Offline mode"). -->
+      <div class="mm-me sx-card">
+        <button class="mm-id" id="mm-me" onclick="goPersonal()" aria-label="My Account">
+          <span class="mm-av" id="menu-avatar-icon">☺︎</span>
+          <span><b id="menu-me-name">Guest</b><small id="menu-personal-sub">Log in or sign up</small></span>
+          <span class="mm-go"></span>
+        </button>
+        <div class="mm-wallet">
+          <button id="menu-credits" onclick="goShop()" style="display:none" aria-label="Your credits — open the Shop">
+            <span class="credit-chip" style="--cc:24px" id="menu-credit-chip"></span>
+            <span><span class="cb-figure" id="menu-credit-n">0</span><span class="cb-label">Credits</span></span>
+          </button>
+          <button class="friends-chip" id="menu-friends" onclick="menuChipClick()" style="display:none" aria-label="Friends">
+            <span class="fc-dot"></span>
+            <span><span class="fc-label" id="menu-friends-label">Friends</span><span class="fc-sub" id="menu-friends-sub">0 online</span></span>
+            <span class="fc-badge" id="menu-friends-badge">0</span>
+          </button>
+        </div>
+      </div>
+      <div id="err-menu" class="note bad" style="display:none"></div>
+      <div class="mm-tools">
+        <button class="btn btn-ghost btn-sm" id="mm-inbox" onclick="openInbox()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17z"/><path d="M4 6.5l8 6.5 8-6.5"/></svg>Inbox<span class="ib-badge" id="menu-inbox-badge"></span></button>
+        <button class="btn btn-ghost btn-sm" id="mm-settings" onclick="goSettings()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
+        <button class="btn btn-ghost btn-sm" id="mm-rules" onclick="openRules()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.6 4 5v13.500c3-.4 6 0 8 1.500 2-1.500 5-1.900 8-1.500V5c-3-.4-6 0-8 1.500zM12 6.500V20"/></svg>How to play</button>
+        <button class="btn btn-ghost btn-sm" id="mm-tutorial" onclick="replayTutorial()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.500V16c1.500 1.500 3.300 2.200 5.500 2.200s4-.7 5.500-2.200v-4.500"/></svg>Tutorial</button>
+      </div>
+      <div id="install">
+        <button class="btn btn-ghost btn-block" id="install-btn" onclick="doInstall()">Install as an app</button>
+        <p id="install-how"></p>
+      </div>
+    </div>
 
-    <!-- Credits box. Sits in the identity column under the title, which
-         in landscape is the RAIL, not the tile grid — so it costs nothing
-         against the 2x3 tile budget CLAUDE.md warns is fully spent. It
-         does consume some of the tagline row's 1fr slack; re-measure the
-         rail at 667x375 if anything else is ever added here.
-         Hidden for guests: credits are a fact about an account. -->
-    <button class="credit-box deco-box" id="menu-credits" onclick="goShop()"
-            style="display:none" aria-label="Your credits — open the Shop">
-      <span class="credit-chip" style="--cc:38px" id="menu-credit-chip"></span>
-      <span>
-        <span class="cb-figure" id="menu-credit-n">0</span>
-        <span class="cb-label">Credits</span>
-      </span>
-      <span class="cb-plus" aria-hidden="true">+</span>
-    </button>
-
-    <button class="friends-chip deco-box" id="menu-friends" onclick="menuChipClick()"
-            style="display:none" aria-label="Friends">
-      <span class="fc-dot"></span>
-      <span>
-        <span class="fc-label" id="menu-friends-label">Friends</span>
-        <span class="fc-sub" id="menu-friends-sub">None online</span>
-      </span>
-      <span class="fc-badge" id="menu-friends-badge">0</span>
-    </button>
-
+    <!-- The four ways to play. .primary = the one that also works offline. -->
     <div class="menu-tiles">
-      <!-- Six equal tiles, 2x3. Markup order (Campaign, Daily, Casual,
-           Ranked, Statistics, My Account) is exactly the reading order
-           the landscape grid's auto-placement produces, pairing Campaign
-           above Casual and Daily above Ranked. Campaign used to be a
-           full-width hero spanning row 1 above this grid (see git
-           history) — folded back into an ordinary tile here, which is
-           what let the grid go back to three EQUAL rows instead of
-           `auto repeat(3,1fr)`, so all six tiles are a bit bigger again.
-           Rank used to be the sixth tile in this grid; it's gone from
-           here entirely and lives inside the Ranked Multiplayer screen
-           now (`#ranked-home`'s own Rank entry box) instead. -->
-      <button class="tile" onclick="goCampaign()">
-        <div class="tile-icon">&#9820;&#65038;</div>
-        <div class="tile-body">
-          <div class="tile-title">Campaign<span class="tile-dot" id="menu-campaign-dot"></span></div>
-          <div class="tile-sub">The Hundred Tables &middot; a story campaign</div>
-        </div>
-        <div class="tile-arrow">›</div>
+      <button class="mm-card" id="mm-campaign" onclick="goCampaign()">
+        <span class="mm-top"><span class="mm-ic">&#9820;&#65038;</span><span class="mm-tag" id="mm-tag-campaign"></span></span>
+        <span><span class="mm-t">Campaign</span><span class="mm-d">The Hundred Tables: a story, one table at a time</span></span>
       </button>
-
-      <button class="tile" onclick="goDaily()">
-        <div class="tile-icon">☀︎</div>
-        <div class="tile-body">
-          <div class="tile-title">Daily Challenge<span class="tile-dot" id="menu-daily-dot"></span></div>
-          <div class="tile-sub" id="menu-daily-sub">One hand &middot; same deal for everyone</div>
-        </div>
-        <div class="tile-arrow">›</div>
+      <button class="mm-card" id="mm-daily" onclick="goDaily()">
+        <span class="mm-top"><span class="mm-ic">☀︎</span><span class="mm-tag" id="mm-tag-daily"></span></span>
+        <span><span class="mm-t">Daily Challenge</span><span class="mm-d" id="menu-daily-sub">One hand a day, the same deal for everyone</span></span>
       </button>
-
-      <button class="tile primary" onclick="goCasual()">
-        <div class="tile-icon">♠︎</div>
-        <div class="tile-body">
-          <div class="tile-title">Casual Play</div>
-          <div class="tile-sub">Friends &amp; AI &middot; create or join a room</div>
-        </div>
-        <div class="tile-arrow">›</div>
+      <button class="mm-card primary" id="mm-casual" onclick="goCasual()">
+        <span class="mm-top"><span class="mm-ic">♠︎</span><span class="mm-tag" id="mm-tag-casual"></span></span>
+        <span><span class="mm-t">Casual Play</span><span class="mm-d">With friends or computers: create or join a room</span></span>
       </button>
-
-      <button class="tile" onclick="goRanked()">
-        <div class="tile-icon">♛</div>
-        <div class="tile-body">
-          <div class="tile-title">Ranked Multiplayer</div>
-          <div class="tile-sub">Humans only &middot; climb the ladder</div>
-        </div>
-        <div class="tile-arrow">›</div>
-      </button>
-
-      <button class="tile" onclick="goStats()">
-        <div class="tile-icon">▤</div>
-        <div class="tile-body">
-          <div class="tile-title">Statistics</div>
-          <div class="tile-sub">Your all-time numbers</div>
-        </div>
-        <div class="tile-arrow">›</div>
-      </button>
-
-      <button class="tile" onclick="goPersonal()">
-        <div class="tile-icon" id="menu-avatar-icon">☺︎</div>
-        <div class="tile-body">
-          <div class="tile-title">My Account</div>
-          <div class="tile-sub" id="menu-personal-sub">Choose your nickname &amp; avatar</div>
-        </div>
-        <div class="tile-arrow">›</div>
+      <button class="mm-card" id="mm-ranked" onclick="goRanked()">
+        <span class="mm-top"><span class="mm-ic">♛</span><span class="mm-tag" id="mm-tag-ranked"></span></span>
+        <span><span class="mm-t">Ranked Multiplayer</span><span class="mm-d">Four humans, no computers: climb the ladder</span></span>
       </button>
     </div>
-
-    <div class="exit-row" style="margin-top:22px">
-      <!-- Settings replaced the old Sound | Music pair: the on/off switches
-           (now with volume sliders), the recovery email, account deletion and
-           the privacy policy all live behind it. Then How to play | Tutorial
-           on one line of two, half each - stacked full-width buttons cost a
-           third of the rail's height. The tutorial stays a full labelled
-           button rather than the small round "?" it used to be: it is the one
-           control a new player actually needs to find. -->
-      <div class="exit-pair">
-        <button class="btn btn-ghost btn-sm" onclick="goSettings()">⚙&#xFE0E; Settings</button>
-        <button class="btn btn-ghost btn-sm" onclick="openInbox()" aria-label="Inbox">✉&#xFE0E; Inbox<span class="ib-badge" id="menu-inbox-badge"></span></button>
-      </div>
-      <div class="exit-pair">
-        <button class="btn btn-ghost btn-sm" onclick="openRules()">How to play</button>
-        <button class="btn btn-ghost btn-sm" onclick="replayTutorial()" title="Replay tutorial">🎓 Tutorial</button>
-      </div>
-    </div>
-    <div id="err-menu" class="note bad" style="display:none"></div>
-    <div id="install">
-      <button class="btn btn-ghost btn-block" id="install-btn" onclick="doInstall()">Install as an app</button>
-      <p id="install-how"></p>
+    <div class="mm-more">
+      <button class="mm-link" id="mm-stats" onclick="goStats()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistics</button>
+      <button class="mm-link" id="mm-shop" onclick="goShop()"><svg class="mm-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.500h14l1 11.500H4z"/><path d="M8.500 11V7.500a3.500 3.500 0 0 1 7 0V11"/></svg>Shop</button>
     </div>
   </div>
 </section>
@@ -9091,7 +8959,7 @@ function show(id){
   syncCampaignTheme();
   updateSceneLayer();
   syncCampaignAudio();
-  if(id==='menu') maybeShowDailyRewards();
+  if(id==='menu'){ maybeShowDailyRewards(); requestMenuStatus(); }
 }
 // The game is landscape-only: every screen has a landscape layout, so
 // every screen asks to be locked there. Kept as a set (rather than
@@ -9609,9 +9477,10 @@ function loadDailyDone(){ try{ return localStorage.getItem(DAILY_KEY)||''; }catc
 function saveDailyDone(d){ try{ localStorage.setItem(DAILY_KEY,d); }catch(e){} }
 function refreshDailyBadge(playedToday){
   const done=(playedToday===undefined)?(loadDailyDone()===todayKey()):!!playedToday;
-  const dot=$('menu-daily-dot'); if(dot) dot.classList.toggle('on',done);
+  const tag=$('mm-tag-daily');
+  if(tag){ tag.textContent=done?'✓ Played today':'Ready to play'; tag.classList.toggle('ready',!done); }
   const sub=$('menu-daily-sub');
-  if(sub) sub.textContent=done?'Played today · come back tomorrow':'One hand · same deal for everyone';
+  if(sub) sub.textContent=done?'Come back tomorrow for a new hand':'One hand a day, the same deal for everyone';
 }
 
 function goDaily(){
@@ -11984,20 +11853,33 @@ let resetToken=null;   // raw token pulled from ?resetToken= on page load, if pr
   }
 })();
 
+/* Your own status on the menu's cards: rank on the player card, MMR on Ranked, tables
+   won on Campaign (Daily's is refreshDailyBadge). Asked for on login and on every return
+   to the menu, and read from the same events the Ranked and Statistics screens use.
+   `var`: updateMenuProfileUI can run at boot before this line. */
+var menuRank=null, menuCampaign=null;
+function requestMenuStatus(){
+  if(!account||!accountToken||!socket.connected||offline.on) return;
+  socket.emit('getRankedProfile',{token:accountToken});
+  socket.emit('getCampaignStats',{token:accountToken});
+}
+function renderMenuStatus(){
+  const r=menuRank, placed=r&&!r.isPlacement&&r.rank, n=r&&r.isPlacement?(r.placementGamesPlayed||0):0;
+  $('menu-personal-sub').textContent=!account?'Log in or sign up':placed?r.rank.label:r?'Not ranked yet':'My Account';
+  $('mm-tag-ranked').innerHTML=placed?badgeImg(r.rank,22)+fmtCredits(r.mmr)+' MMR':n?`Placement ${n} of 5`:'';
+  const w=menuCampaign?menuCampaign.levelsWon:0;
+  $('mm-tag-campaign').textContent=w?`${fmtCredits(w)} table${w===1?'':'s'} won`:'';
+}
+socket.on('rankedProfileOk',d=>{ if(account){ menuRank=d; renderMenuStatus(); } });
+socket.on('campaignStatsOk',d=>{ if(account){ menuCampaign=d.stats; renderMenuStatus(); } });
+
 function updateMenuProfileUI(){
   const id=identity();
-  // The one menu tile whose glyph is replaced by the player's own
-  // avatar. ☺︎ stays the fallback in BOTH places (here and the markup).
-  // A portrait avatar comes through as an <img>, so the tile gets a
-  // class that swaps the typographic glyph styling for a round image —
-  // without it the img would inherit .tile-icon's font sizing and
-  // text-shadow and render at the wrong scale.
-  const mi=$('menu-avatar-icon');
-  mi.classList.toggle('has-portrait',!!AVATAR_ART[id.avatar]||isBossAvatar(id.avatar));
-  mi.innerHTML=id.avatar?avatarHTML(id.avatar,id.name):'☺︎';
-  $('menu-personal-sub').textContent=id.name
-    ? `Playing as ${id.name}`
-    : 'Choose your nickname & avatar';
+  // The player card: ☺︎ stands in until there is an avatar (here and in the markup).
+  $('menu-avatar-icon').innerHTML=id.avatar?avatarHTML(id.avatar,id.name):'☺︎';
+  $('menu-me-name').textContent=id.name||'Guest';
+  if(!account) menuRank=menuCampaign=null;
+  renderMenuStatus();
   // The credits box lives or dies with the account, and this is the one
   // function every login/logout path already calls — so its visibility
   // never has to be toggled from three places.
@@ -13816,7 +13698,7 @@ function setNetDown(down){
 }
 document.addEventListener('click',e=>{
   if(!netDown) return;
-  if(!e.target.closest('#s-menu .menu-tiles .tile:not(.primary), #s-menu button[onclick="openInbox()"]')) return;
+  if(!e.target.closest('#s-menu :is(.mm-card:not(.primary),.mm-link,.mm-id,#mm-inbox)')) return;
   e.preventDefault(); e.stopPropagation();
   showBanner('Not available offline. Casual Play works.',{dot:'gold'});
 },true);
@@ -13840,7 +13722,7 @@ function updateFriendsChip(){
   chip.classList.toggle('has-req',reqs>0);
   $('menu-friends-badge').textContent=reqs;
   $('menu-friends-label').textContent=friendsList.length?'Friends':'Add friends';
-  $('menu-friends-sub').textContent=online>0?online+' online':(friendsList.length?'None online':'Tap to start');
+  $('menu-friends-sub').textContent=online>0?online+' online':(friendsList.length?'0 online':'Tap to start');
   if($('friends-sheet').classList.contains('on')) renderFriendsSheet();
 }
 const FS_STATUS_ORDER={lobby:0,menu:1,playing:2,offline:3};
@@ -14076,6 +13958,7 @@ function declineFriendRequestFrom(id,btn){
 socket.on('friendRequestsOk',d=>{
   friendRequestsList=d.requests||[];
   if($('s-personal').classList.contains('active')) renderFriendRequests();
+  updateFriendsChip();   // its badge counts these
   updateInboxBadge();
 });
 // The open profile card's own status, pushed after every send/cancel/
@@ -14901,6 +14784,7 @@ socket.on('authOk',d=>{
   account=d.account;
   try{ localStorage.setItem(LNK,JSON.stringify({name:account.nickname,avatar:account.avatar||''})); }catch(e){}
   updateMenuProfileUI();
+  requestMenuStatus();
   // Now that an account is attached, re-ask: the connect-time request went
   // out as a guest and so couldn't tell us whether TODAY is already played.
   socket.emit('getDailyStatus',{accountToken});
@@ -17476,26 +17360,24 @@ var TOUR_KEY='ddp.appTourSeen';
 var TOUR_ACCT_KEY='ddp.acctTourDone';   // the My Account half of the tour has been delivered (or finished)
 function tourSeenFlag(){ try{ return !!localStorage.getItem(TOUR_KEY); }catch(e){ return true; } }
 var TOUR_STEPS=[
-  {id:'campaign',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(1)',title:'Campaign',
+  {id:'campaign',screen:'menu',target:'#mm-campaign',title:'Campaign',
    text:'<b>The Hundred Tables</b>: a story across four Houses. Every table is a fixed hand with a goal &mdash; clear it, or go for <b>Gold</b>. Beat a House\'s boss to move on. Needs an account.'},
-  {id:'daily',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(2)',title:'Daily Challenge',
+  {id:'daily',screen:'menu',target:'#mm-daily',title:'Daily Challenge',
    text:'One hand a day, the <b>same deal for everyone</b>. Your score goes on the daily leaderboard, and the top three win credits.'},
-  {id:'casual',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(3)',title:'Casual Play',
+  {id:'casual',screen:'menu',target:'#mm-casual',title:'Casual Play',
    text:'A room for you and your friends, or against computers. Pick a match length from <b>4 to 16 hands</b> and share the room code.'},
-  {id:'ranked',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(4)',title:'Ranked Multiplayer',
+  {id:'ranked',screen:'menu',target:'#mm-ranked',title:'Ranked Multiplayer',
    text:'Four humans, no computers. Win games to <b>climb the ladder</b> from Novice to Legend; your first 5 games are placement matches. Needs an account.'},
-  {id:'stats',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(5)',title:'Statistics',
+  {id:'stats',screen:'menu',target:'#mm-stats',title:'Statistics',
    text:'Your all-time numbers for casual, ranked and the campaign: best hands, moons shot, streaks and more.'},
-  {id:'inbox',screen:'menu',target:'#s-menu .exit-pair:first-child .btn:nth-child(2)',title:'Inbox',
+  {id:'inbox',screen:'menu',target:'#mm-inbox',title:'Inbox',
    text:'Game invites from friends, friend requests and news about the game all land here. A badge shows when something is waiting.'},
-  {id:'settings',screen:'menu',target:'#s-menu .exit-pair:first-child .btn:nth-child(1)',title:'Settings',
+  {id:'settings',screen:'menu',target:'#mm-settings',title:'Settings',
    text:'Sound and music volume, your recovery email, the privacy policy and deleting your data.'},
-  {id:'shop',screen:'menu',target:'#menu-credits',title:'The Shop',
-   enter:()=>{ const b=$('menu-credits'); if(b) b.style.display='flex'; },
-   leave:()=>{ setCreditBalance(creditBalance); },
-   text:'Your <b>credits</b> live here. You earn them by finishing games and challenges, and spend them in the <b>Shop</b> on themes, scenes, card designs, avatars and music. Tap it any time to open the Shop. (The box shows once you have an account.)'},
-  {id:'account',screen:'menu',target:'#s-menu .menu-tiles>.tile:nth-child(6)',mode:'click',event:'personal',noSkip:true,title:'My Account',
-   text:'This is where you set up who you are: name, avatar, customisation, achievements and friends.',hint:'Tap <b>My Account</b> to go in'},
+  {id:'shop',screen:'menu',target:'#mm-shop',title:'The Shop',
+   text:'You earn <b>credits</b> by finishing games and challenges, and spend them in the <b>Shop</b> on themes, scenes, card designs, avatars and music. Once you have an account, your credits show next to your name.'},
+  {id:'account',screen:'menu',target:'#mm-me',mode:'click',event:'personal',noSkip:true,title:'My Account',
+   text:'This is where you set up who you are: name, avatar, customisation, achievements and friends.',hint:'Tap <b>your name</b> to go in'},
   {id:'signup',screen:'personal',when:()=>!account,target:'#acct-guest-gate,#acct-form',mode:'click',event:'auth',title:'Create your account',
    text:'First you need an account, so your progress, friends and credits follow you. Tap <b>Create account</b> and pick a username and password. An email is optional: it lets you reset a lost password.',
    noSkip:true,hint:'Create your account to continue'},

@@ -5476,6 +5476,15 @@ before pushing.
 - `acct-guest-gate` and `acct-form` are shown with `display=''`, not `'block'`: landscape lays them out as grids. `rankedProfileOk` now also carries `span`.
 - **Verified** on the real server with PGlite: save/undo, all seven pickers stored, crest popup, Shop links, friend accept/remove/add/copy, two-tap logout, login by Enter, reset forms, the My Account half of the tour; 667x375 to 915x412 at 16/18/20px with and without a 45px cutout. NOT verified: a real phone, a real password reset email.
 
+## Main menu redesign (2026-12-23) - supersedes the older "Landscape main menu" and "Menu tiles" notes above
+- **Same card language as Statistics and My Account.** Left (`.mm-side`): name, player card (`.mm-me`: avatar, name, rank, credits -> Shop, friends -> sheet), then Inbox / Settings / How to play / Tutorial and Install. Right: the four ways to play (`.menu-tiles` > `.mm-card`, 2x2) over Statistics / Shop (`.mm-link`). **The player card (`#mm-me`) is the only way to My Account** (owner's call: a separate button was double); the tour's "tap My Account" step points at it. Shop is a named button now; it was only reachable through the credits box, which guests never see.
+- **The menu no longer uses `.tile`** (the campaign hub and the Ranked screen's Rank button still do). Every button has an id (`mm-campaign`, `mm-me`, ...): the app tour and the offline rules target those ids, not nth-child.
+- **Each card's corner shows your own status** (`.mm-tag`): Daily "Ready to play" / "Played today" (`refreshDailyBadge`), Ranked MMR or placement count, Campaign tables won. `requestMenuStatus()` asks for the last two with the existing `getRankedProfile` / `getCampaignStats` events on login and on every return to the menu; `menuRank`/`menuCampaign` are cleared on logout. No server change.
+- `.mm-card.primary` (Casual) is the one mode that works offline; `html.net-down` greys everything else and hides the credits so "Offline mode" fits.
+- Portrait (desktop windows) is one column: `.mm-side` is `display:contents` there and `order` puts the tools last.
+- Fixed on the way: `friendRequestsOk` did not refresh the friends button, so a waiting request was not counted there.
+- **Verified** on the real server with PGlite: every button, the menu half of the tour, offline, guest, logout; 667x375 to 915x412 at 16/18/20px with and without a 45px cutout (no scrolling); contrast in all eight themes. NOT verified: a real phone.
+
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres
   compiled to WASM, `npm i` in a scratch folder OUTSIDE the repo). Make a copy of `db.js`

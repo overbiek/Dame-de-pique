@@ -5456,7 +5456,7 @@ before pushing.
 
 ## Statistics screen redesign (2026-12-23)
 - **`#s-stats` is no longer a grid of equal tiles.** Each tab leads with one headline, then a positive/even/negative bar, three key numbers and one Records table (best / worst); the rest sits in `<details>` folds (Blitz, All details). Every statistic the old tiles showed is still there. The three panels are empty shells filled by `casualStatsHTML` / `rankedStatsHTML` / `campaignStatsHTML` (`public/index.html`, next to `switchStatsTab`); the old `st-*` / `rst-*` / `cst-*` ids are gone. CSS is the `.sx-*` block.
-- **The Daily screen still uses `.stats-grid` / `.stat-card`**: don't delete those rules.
+- The Daily screen no longer uses `.stats-grid` / `.stat-card` (redesigned 2026-12-27); no markup uses them now.
 - Tab order is Campaign, Casual, Ranked (owner's call); the screen opens on Campaign.
 - **Headlines**: Casual = share of finished games that ended positive; Ranked = current MMR with rank badge and progress through the division (`n / 5` during placement, "Max rank" at Legend); Campaign = levels won.
 - `rankedStatsOk` now also carries `profile` (mmr, placement count, `rank`, `span`, both null during placement, same rule as `getRankedProfile`), and `getRankedStats` returns `gamesFinished`. The player profile box does not get `profile`.
@@ -5491,6 +5491,19 @@ before pushing.
 - Portrait (desktop windows) is one column: `.mm-side` is `display:contents` there and `order` puts the tools last.
 - Fixed on the way: `friendRequestsOk` did not refresh the friends button, so a waiting request was not counted there.
 - **Verified** on the real server with PGlite: every button, the menu half of the tour, offline, guest, logout; 667x375 to 915x412 at 16/18/20px with and without a 45px cutout (no scrolling); contrast in all eight themes. NOT verified: a real phone.
+
+## Daily Challenge screen redesign (2026-12-27) - supersedes the layout notes for `#s-daily` above
+- **The leaderboard is the screen.** Landscape: a narrow left column (title, date, your hand or score, a small 2x2 block for day streak /
+  best streak / dailies won / top 3) and the board filling the right side over the full height. It is no longer a 50/50 split.
+- **The top three are a podium** (`dailyPodiumHTML`: second | first | third, each with its prize), built into `#daily-prizes`; the list under it
+  starts at the 4th row. Before you finish today's hand the three cards say "Hidden" and still show the prizes. Ties keep sharing a place, so the
+  podium can read 2nd, 1st, 2nd and a tied third can sit in the list. The gold,
+  taller card follows the PLACE (`.first`), not the middle position, so a tie for first shows two or three equal winners; a fourth tied player is
+  in the list with the same place and prize. Your own row stays pinned at the foot (`.daily-you`).
+- Flat cards like the menu and Statistics (`.dc-*`); `.daily-hero` and the board left the `.deco-box` selector lists. The pass direction is shown
+  until you have played; "tricks · place" after. A guest is told to log in to see the list.
+- No server change. **Verified** on the real server with PGlite (played / not played / guest / long name / profile tap), 667x375 and 915x412 at
+  16/18/20px, a tall desktop window, contrast in all eight themes. NOT verified: a real phone.
 
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres

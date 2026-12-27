@@ -332,9 +332,7 @@
 .slot,
 .codebox,
 .pod,
-.daily-hero,
 .profile-hero,
-#daily-board-wrap,
 .profile-chip,
 .acct-chip,
 .seg-btn,
@@ -346,9 +344,7 @@
 .slot::before,.slot::after,
 .codebox::before,.codebox::after,
 .pod::before,.pod::after,
-.daily-hero::before,.daily-hero::after,
 .profile-hero::before,.profile-hero::after,
-#daily-board-wrap::before,#daily-board-wrap::after,
 .profile-chip::before,.profile-chip::after,
 .acct-chip::before,.acct-chip::after,
 .seg-btn::before,.seg-btn::after,
@@ -362,9 +358,7 @@
 .slot::before,
 .codebox::before,
 .pod::before,
-.daily-hero::before,
 .profile-hero::before,
-#daily-board-wrap::before,
 .profile-chip::before,
 .acct-chip::before,
 .seg-btn::before,
@@ -390,9 +384,7 @@
 .slot::after,
 .codebox::after,
 .pod::after,
-.daily-hero::after,
 .profile-hero::after,
-#daily-board-wrap::after,
 .profile-chip::after,
 .acct-chip::after,
 .seg-btn::after,
@@ -1116,78 +1108,70 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .seg-dots em.on{opacity:.95}
 
 /* ══ Daily Challenge ══ */
-.daily-hero{
-  text-align:center;padding:16px 10px 12px;border-radius:18px;
-  background:linear-gradient(160deg,rgba(var(--ddp-brass-rgb),.12),rgba(var(--ddp-gloss-rgb),.02));
-  border:1px solid rgba(var(--ddp-brass-rgb),.24);
-}
-.daily-date{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-.daily-score{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;
-  font-size:2.4rem;font-weight:700;line-height:1.1;color:var(--gold-hi);margin:4px 0 2px;
-}
-.daily-sub{font-size:.82rem;color:var(--muted)}
-/* Two rows of two: day streak | best streak, then dailies won | top-3 finishes */
-.daily-streaks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-/* The leaderboard is a self-contained box: fixed heading, scrolling rows,
-   and the player's own standing pinned to the bottom EDGE OF THE BOX.
-   Deliberately not position:fixed like #rank-you-bar — that one spans the
-   viewport because the ranked leaderboard is the whole screen, whereas
-   this one shares the screen with the hero panel beside it. */
+/* The leaderboard is the screen: a podium for the top three, the rest in a list, your own place pinned under it. Your score and
+   streaks are a quiet column beside it. Same flat cards as the menu and Statistics. */
+.dc-today{background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:center}
+.dc-label{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dc-score{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:1.7rem;font-weight:700;line-height:1.15;color:var(--cream);margin:2px 0}
+.dc-sub{font-size:.76rem;line-height:1.35;color:var(--muted)}
+.dc-today .btn{margin-top:10px}
+.dc-mine{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dc-mine>div{padding:6px 4px;text-align:center}
+.dc-mine>div:nth-child(even){border-left:1px solid var(--line)}
+.dc-mine>div:nth-child(n+3){border-top:1px solid var(--line)}
+.dc-mine b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:.95rem;font-weight:600;color:var(--cream);line-height:1.25}
+.dc-mine span{display:block;font-size:.66rem;color:var(--muted);line-height:1.25}
 #daily-board-wrap{
   display:flex;flex-direction:column;min-height:0;margin-top:16px;
-  /* portrait has no height to bound it against, so cap it rather than let
-     100 rows run down the page. Landscape resets this — there the grid's
-     1fr row is the bound. */
-  max-height:46vh;
-  border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  background:rgba(var(--ddp-gloss-rgb),.03);
+  /* portrait has no height to bound it against, so cap it; landscape resets this and the grid row is the bound */
+  max-height:70vh;
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:rgba(var(--ddp-gloss-rgb),.045);
 }
-.daily-board-head{
-  flex:0 0 auto;padding:9px 12px;font-family:'Playfair Display',serif;
-  font-size:.92rem;color:var(--gold-hi);
-  border-bottom:1px solid var(--line);background:rgba(var(--ddp-scrim-rgb),.14);
-}
-.daily-board-scroll{
-  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:0 4px;
-}
+.daily-board-head{flex:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px 2px}
+.daily-board-head b{font-family:'Playfair Display',serif;font-weight:600;font-size:1.15rem;color:var(--gold-hi)}
+.daily-board-head small{font-size:.72rem;color:var(--muted);white-space:nowrap}
+/* Three cards, the leader in the middle. The look follows the PLACE (.first), not the position, so a tie for first shows equal winners. */
+.dc-podium{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;padding:8px 12px 10px}
+.dc-pl{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;text-align:center;
+  border:1px solid var(--line);border-radius:12px;background:rgba(var(--ddp-scrim-rgb),.22)}
+.dc-pl.p1{order:2}.dc-pl.p2{order:1}.dc-pl.p3{order:3}
+.dc-pl.first{padding-top:9px;border-color:rgba(var(--ddp-brass-rgb),.6);background:linear-gradient(180deg,rgba(var(--ddp-brass-rgb),.2),rgba(var(--ddp-brass-rgb),.04))}
+.dc-pl.me{outline:2px solid var(--gold-hi);outline-offset:-2px}
+.dc-pl.tap{cursor:pointer}
+.dc-top{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.dc-top i{font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dc-top b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:.76rem;color:var(--gold-hi)}
+.dc-top .credit-chip{vertical-align:-3px;margin-right:2px}
+.dc-av{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;
+  background:rgba(var(--ddp-brass-rgb),.14);border:1px solid rgba(var(--ddp-brass-rgb),.3);color:var(--cream);font-size:.95rem}
+.dc-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dc-pl.first .dc-av{width:44px;height:44px;font-size:1.2rem;border-color:var(--gold-hi)}
+.dc-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;color:var(--cream)}
+.dc-pts{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:700;line-height:1.2;color:var(--gold-hi)}
+.dc-pl.open .dc-name,.dc-pl.open .dc-pts{color:var(--faint)}
+.daily-board-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px;
+  scrollbar-width:thin;scrollbar-color:rgba(var(--ddp-brass-rgb),.35) transparent}
+.dc-empty{padding:12px 8px;text-align:center;font-size:.84rem;color:var(--muted)}
 .daily-you{
   flex:0 0 auto;display:flex;align-items:center;gap:8px;
-  padding:8px 12px;border-top:1px solid rgba(var(--ddp-brass-rgb),.35);
+  padding:8px 14px;border-top:1px solid rgba(var(--ddp-brass-rgb),.35);
   background:rgba(var(--ddp-brass-rgb),.14);color:var(--gold-hi);font-size:.85rem;
 }
-.daily-you .pos{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;
-  flex:0 0 auto;min-width:2.6em;color:var(--muted);
-}
-.daily-you .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.daily-you .sc{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;
-  flex:0 0 auto;font-weight:700;
-}
-/* Prize strip (1st / 2nd / 3rd with the credit chip) and the per-row prize */
-.daily-prizes{
-  flex:0 0 auto;display:flex;gap:6px;padding:7px 10px;
-  border-bottom:1px solid var(--line);background:rgba(var(--ddp-brass-rgb),.07);
-}
-.daily-prizes .dp{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
-  padding:4px 4px;border-radius:9px;border:1px solid rgba(var(--ddp-brass-rgb),.28);
-  background:rgba(var(--ddp-scrim-rgb),.22);white-space:nowrap;
-}
-.daily-prizes .dp i{font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.daily-prizes .dp b,.daily-rows td.prize-col b,.daily-you .prz b{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--gold-hi);font-size:.82rem;
-}
+.daily-you .pos{font-family:var(--font-num);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:2.6em;color:var(--muted)}
+.daily-you .who{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.daily-you .who>span:last-child,.daily-rows .lb-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-you .sc{font-family:var(--font-num);font-variant-numeric:tabular-nums;flex:0 0 auto;font-weight:700}
+.daily-rows td.prize-col b,.daily-you .prz b{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--gold-hi);font-size:.82rem}
 .daily-rows td.prize-col{width:1%;white-space:nowrap;text-align:right;padding-left:2px}
-.daily-rows td.prize-col .credit-chip,.daily-you .prz .credit-chip,.daily-prizes .credit-chip{vertical-align:-3px;margin-right:3px}
+.daily-rows td.prize-col .credit-chip,.daily-you .prz .credit-chip{vertical-align:-3px;margin-right:3px}
 .daily-you .prz{flex:0 0 auto;margin-left:6px;white-space:nowrap}
+.daily-you .dc-av,.daily-rows .dc-av{width:24px;height:24px;font-size:.75rem}
 .daily-rows{width:100%;border-collapse:collapse;font-size:.85rem}
-.daily-rows th,.daily-rows td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
-.daily-rows td.pos-col,.daily-rows td.score-col{
-  font-family:var(--font-num);font-variant-numeric:tabular-nums;
-}
+.daily-rows td{padding:5px 6px;border-top:1px solid var(--line);text-align:left}
+.daily-rows .lb-who{display:flex;align-items:center;gap:8px;min-width:0}
+.daily-rows td.name-col{max-width:0;width:100%}
+.daily-rows td.pos-col,.daily-rows td.score-col{font-family:var(--font-num);font-variant-numeric:tabular-nums}
 .daily-rows td.pos-col{width:2.4em;color:var(--faint)}
 .daily-rows td.score-col{text-align:right;font-weight:700;color:var(--cream)}
 .daily-rows tr.me td{background:rgba(var(--ddp-brass-rgb),.12);color:var(--gold-hi)}
@@ -4871,28 +4855,36 @@ html.landscape-mode #s-landing>.center-wrap>.exit-row{grid-row:6}
    auto-placement for the board would be fragile, so every child of this
    screen's .center-wrap gets a cell by name. */
 html.landscape-mode #s-daily>.center-wrap{
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:minmax(196px,250px) 1fr;
   grid-template-rows:auto auto auto 1fr auto;
 }
 html.landscape-mode #s-daily>.center-wrap>.screen-header{grid-column:1;grid-row:1}
 html.landscape-mode #s-daily>.center-wrap>h2{grid-column:1;grid-row:2}
 html.landscape-mode #s-daily>.center-wrap>.tagline{grid-column:1;grid-row:3}
-html.landscape-mode #s-daily>.center-wrap>#daily-board-wrap{
-  grid-column:1;grid-row:4;
-  /* the box does its own scrolling internally (.daily-board-scroll), so
-     the grid item itself must NOT scroll or the pinned "you" row would
-     scroll away with the rows */
-  overflow:hidden;padding-left:0;border-left:0;margin-top:10px;max-height:none;
-}
-/* the divider between the halves is the generic border-left these already
-   carry — only one of the three is ever visible at a time */
 html.landscape-mode #s-daily>.center-wrap>#daily-loading,
 html.landscape-mode #s-daily>.center-wrap>#daily-error,
-html.landscape-mode #s-daily>.center-wrap>#daily-content{grid-column:2;grid-row:1 / -1}
+html.landscape-mode #s-daily>.center-wrap>#daily-content{grid-column:1;grid-row:4;padding-left:0;border-left:0;min-height:0;overflow-y:auto;margin-top:8px}
+html.landscape-mode #s-daily>.center-wrap>#daily-board-wrap{
+  grid-column:2;grid-row:1 / -1;
+  /* the box scrolls inside itself (.daily-board-scroll), so your own pinned row never scrolls away */
+  overflow:hidden;padding:0;margin:0;max-height:none;border:1px solid var(--line);
+}
 html.landscape-mode #s-daily>.center-wrap>#err-daily{grid-column:1;grid-row:5}
-/* two stat cards side by side is plenty in half a screen */
-html.landscape-mode #s-daily .daily-score{font-size:1.9rem}
-html.landscape-mode #s-daily .daily-hero{padding:10px 8px 8px}
+@media (max-height:400px),(max-width:760px){
+  html.landscape-mode #s-daily .dc-today{padding:8px 10px}
+  html.landscape-mode #s-daily .dc-score{font-size:1.45rem}
+  html.landscape-mode #s-daily .dc-today .btn{margin-top:7px}
+  html.landscape-mode #s-daily .dc-mine{margin-top:6px}
+  html.landscape-mode #s-daily .dc-mine>div{padding:3px}
+  html.landscape-mode #s-daily .daily-board-head{padding-top:7px}
+  html.landscape-mode #s-daily .dc-podium{gap:6px;padding:5px 9px 7px}
+  html.landscape-mode #s-daily .dc-pl{padding:4px 4px 5px;gap:1px}
+  html.landscape-mode #s-daily .dc-pl.first{padding-top:5px}
+  html.landscape-mode #s-daily .dc-av{width:28px;height:28px}
+  html.landscape-mode #s-daily .dc-pl.first .dc-av{width:34px;height:34px}
+  html.landscape-mode #s-daily .daily-you .dc-av,html.landscape-mode #s-daily .daily-rows .dc-av{width:22px;height:22px}
+  html.landscape-mode #s-daily .daily-you{padding:6px 12px}
+}
 
 /* ── My Account: the one rail screen with NO rail ──
    Every other screen here is header-chrome-in-a-narrow-rail plus one wide
@@ -7219,7 +7211,7 @@ html.wt-av .dealer-badge{z-index:3}
       <button class="btn btn-ghost btn-sm backlink" onclick="show('menu')">‹ Menu</button>
     </div>
     <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.35rem,5.6vw,1.8rem);font-weight:600;color:var(--gold-hi)">Daily Challenge</h2>
-    <p class="tagline">One hand &middot; same deal for everyone</p>
+    <p class="tagline" id="daily-date">One hand &middot; same deal for everyone</p>
 
     <div id="daily-loading">
       <div class="empty-state">
@@ -7238,50 +7230,33 @@ html.wt-av .dealer-badge{z-index:3}
     </div>
 
     <div id="daily-content" style="display:none">
-      <div class="daily-hero">
-        <div class="daily-date" id="daily-date">—</div>
-        <div class="daily-score" id="daily-score">🗓️</div>
-        <div class="daily-sub" id="daily-sub"></div>
+      <div class="dc-today">
+        <div class="dc-label" id="daily-label">Today's hand</div>
+        <div class="dc-score" id="daily-score" style="display:none"></div>
+        <div class="dc-sub" id="daily-sub"></div>
+        <button class="btn btn-primary btn-block" id="daily-play" onclick="startDaily()">Play today's hand</button>
       </div>
 
-      <div class="daily-streaks" id="daily-streaks" style="display:none">
-        <div class="stat-card">
-          <div class="stat-value" id="daily-streak">0</div>
-          <div class="stat-label">Day streak</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="daily-best-streak">0</div>
-          <div class="stat-label">Best streak</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="daily-wins">0</div>
-          <div class="stat-label">Dailies won</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="daily-top3">0</div>
-          <div class="stat-label">Top 3 finishes</div>
-        </div>
+      <div class="dc-mine" id="daily-streaks" style="display:none">
+        <div><b id="daily-streak">0</b><span>Day streak</span></div>
+        <div><b id="daily-best-streak">0</b><span>Best streak</span></div>
+        <div><b id="daily-wins">0</b><span>Dailies won</span></div>
+        <div><b id="daily-top3">0</b><span>Top 3 finishes</span></div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="daily-play" style="margin-top:14px"
-              onclick="startDaily()">Play today's hand</button>
       <p class="note" id="daily-guest" style="display:none;margin-top:10px">
         You're playing as a guest &mdash; log in to appear on the leaderboard and build a streak.
       </p>
     </div>
 
-    <!-- A direct child of .center-wrap, NOT of #daily-content: in landscape
-         it takes the whole left half on its own, so it can't be nested
-         inside the panel that occupies the right half. In portrait it
-         simply falls below the hero, which is the right reading order
-         there too. Its own scroll lives on .daily-board-scroll so the
-         heading and the pinned "you" row stay put while the rows move. -->
+    <!-- A direct child of .center-wrap, NOT of #daily-content: in landscape it takes the whole right side. Its own scroll
+         lives on .daily-board-scroll, so the heading, the podium and your pinned row stay put while the rows move. -->
     <div id="daily-board-wrap" style="display:none">
-      <div class="daily-board-head">Today's leaderboard</div>
-      <!-- What the top three win, shown whether or not the board is unlocked -->
-      <div class="daily-prizes" id="daily-prizes" style="display:none"></div>
+      <div class="daily-board-head"><b>Today's leaderboard</b><small id="daily-count"></small></div>
+      <!-- the top three and what they win; shown (unfilled) even before you may see who they are -->
+      <div class="dc-podium" id="daily-prizes"></div>
       <div class="daily-board-scroll">
-        <div id="daily-board-empty" class="note" style="display:none">Nobody has finished today's hand yet. Be first.</div>
+        <div id="daily-board-empty" class="dc-empty" style="display:none"></div>
         <table class="daily-rows" id="daily-board" style="display:none"><tbody id="daily-board-rows"></tbody></table>
       </div>
       <div class="daily-you" id="daily-you" style="display:none"></div>
@@ -9596,10 +9571,12 @@ function goDaily(){
     $('daily-board-wrap').style.display='none';
   }else{
     $('daily-board-wrap').style.display='flex';
+    $('daily-prizes').innerHTML=dailyPodiumHTML([],true);
+    $('daily-count').textContent='';
     $('daily-board').style.display='none';
     $('daily-you').style.display='none';
     $('daily-board-empty').style.display='block';
-    $('daily-board-empty').textContent="Finish today's hand to see the leaderboard.";
+    $('daily-board-empty').textContent=dailyLockedText();
   }
   socket.emit('getDailyStatus',{accountToken:account?accountToken:''});
   socket.emit('getDailyLeaderboard',{accountToken:account?accountToken:''});
@@ -9637,23 +9614,24 @@ socket.on('dailyStatus',d=>{
   $('daily-content').style.display='block';
   $('daily-date').textContent=fmtDailyDate(d.date);
   $('daily-guest').style.display=d.guest?'block':'none';
-  $('daily-streaks').style.display=d.guest?'none':'flex';
+  $('daily-streaks').style.display=d.guest?'none':'';
   $('daily-streak').textContent=d.streak||0;
   $('daily-best-streak').textContent=d.bestStreak||0;
   $('daily-wins').textContent=d.wins||0;
   $('daily-top3').textContent=d.top3||0;
 
+  $('daily-label').textContent=d.playedToday?'Your score today':"Today's hand";
+  $('daily-score').style.display=d.playedToday?'block':'none';
+  $('daily-play').style.display=d.playedToday?'none':'block';
   if(d.playedToday){
     $('daily-score').textContent=(d.score>0?'+':'')+d.score;
     const bits=[`${d.tricksWon} trick${d.tricksWon===1?'':'s'}`];
     if(d.position) bits.push(`${ordinal(d.position)} of ${d.entries}`);
     if(d.shotMoon) bits.push('shot the moon 🌕');
     $('daily-sub').textContent=bits.join(' · ');
-    $('daily-play').style.display='none';
   }else{
-    $('daily-score').textContent='🗓️';
-    $('daily-sub').textContent=`Today's hand is waiting · ${DAILY_DIR_TEXT[d.passDir]||'one attempt'}`;
-    $('daily-play').style.display='block';
+    const dir=DAILY_DIR_TEXT[d.passDir];
+    $('daily-sub').textContent=(dir?dir.charAt(0).toUpperCase()+dir.slice(1)+' · ':'')+'one attempt';
   }
 });
 function ordinal(n){
@@ -9671,40 +9649,54 @@ function dailyPrizeFor(pos,score){
 function dailyPrizeHTML(credits){
   return credits?`${creditChipHTML(13)}<b>${credits}</b>`:'';
 }
+// a guest's hand is never banked, so for them finishing it unlocks nothing: say what does
+function dailyLockedText(){ return (account?'Finish':'Log in and finish')+" today's hand to see who is ahead."; }
+function dailyAvatarHTML(r){ return `<span class="dc-av">${avatarHTML(r.avatar,r.nickname)}</span>`; }
+const dailyScoreText=n=>(n>0?'+':'')+n;
+// Somebody else's row or podium card opens their profile, the same card the lobby seats and Friends tab open.
+function dailyProfileAttrs(r){
+  return r.accountId?` onclick="openPlayerProfile(${r.accountId})" role="button" tabindex="0" aria-label="View ${esc(r.nickname)}'s profile"`:'';
+}
+// The top three places, always three cards: a place nobody holds yet (or that you may not see yet) still shows what it wins.
+function dailyPodiumHTML(top,locked){
+  return [0,1,2].map(i=>{
+    const r=locked?null:top[i], place=r?r.pos:i+1;
+    const prize=dailyPrizeHTML(r?dailyPrizeFor(r.pos,r.score):dailyPrizes[place]);
+    const rank=`p${i+1}${place===1?' first':''}`;
+    const head=`<div class="dc-top"><i>${ordinal(place)}</i><span>${prize}</span></div>`;
+    if(!r) return `<div class="dc-pl ${rank} open">${head}<span class="dc-av">${locked?'?':''}</span><span class="dc-name">${locked?'Hidden':'Open'}</span><span class="dc-pts">–</span></div>`;
+    const mine=account&&r.accountId===account.id;
+    return `<div class="dc-pl ${rank}${mine?' me':''}${r.accountId?' tap':''}"${dailyProfileAttrs(r)}>${head}${dailyAvatarHTML(r)}`
+      +`<span class="dc-name">${esc(r.nickname)}${r.shotMoon?' 🌕':''}</span><span class="dc-pts">${dailyScoreText(r.score)}</span></div>`;
+  }).join('');
+}
 socket.on('dailyLeaderboardOk',d=>{
   if(!$('s-daily').classList.contains('active')) return;
   dailyPrizes=d.prizes||{};
   dailyPrizeFloor=typeof d.prizeFloor==='number'?d.prizeFloor:-Infinity;
-  const strip=$('daily-prizes');
-  const places=[1,2,3].filter(n=>dailyPrizes[n]);
-  strip.innerHTML=places.map(n=>`<span class="dp"><i>${ordinal(n)}</i>${dailyPrizeHTML(dailyPrizes[n])}</span>`).join('');
-  strip.style.display=places.length?'flex':'none';
-  const rows=d.rows||[];
-  const has=rows.length>0;
-  $('daily-board-wrap').style.display='flex';
-  $('daily-board').style.display=(has&&!d.locked)?'table':'none';
-  $('daily-board-empty').style.display=(has&&!d.locked)?'none':'block';
-  $('daily-board-empty').textContent=d.locked
-    ?"Finish today's hand to see the leaderboard."
-    :"Nobody has finished today's hand yet. Be first.";
   // Positions come from the row order the server already sorted, but ties
   // share a rank — so read the rank off the score rather than the index,
   // which is what makes the pinned row below agree with the list.
   let pos=0,prevScore=null;
-  $('daily-board-rows').innerHTML=rows.map((r,i)=>{
+  const rows=(d.locked?[]:(d.rows||[])).map((r,i)=>{
     if(r.score!==prevScore){ pos=i+1; prevScore=r.score; }
+    return Object.assign({pos},r);
+  });
+  $('daily-board-wrap').style.display='flex';
+  $('daily-prizes').innerHTML=dailyPodiumHTML(rows.slice(0,3),!!d.locked);
+  $('daily-count').textContent=rows.length?`${rows.length>=100?'100+':rows.length} played`:'';
+  const rest=rows.slice(3);
+  $('daily-board').style.display=rest.length?'table':'none';
+  const empty=$('daily-board-empty');
+  empty.style.display=(d.locked||!rows.length)?'block':'none';
+  empty.textContent=d.locked?dailyLockedText():"Nobody has finished today's hand yet. Be first.";
+  $('daily-board-rows').innerHTML=rest.map(r=>{
     const mine=account&&r.accountId===account.id;
-    // Same profile card the lobby seats and Friends tab open — a
-    // leaderboard row is never a friend by definition, so this goes
-    // through openPlayerProfile, not openFriendProfile.
-    const who=r.accountId
-      ? `<span class="lb-who tap" onclick="openPlayerProfile(${r.accountId})" role="button" tabindex="0" aria-label="View ${esc(r.nickname)}'s profile"><span class="lb-av">${avatarHTML(r.avatar,r.nickname)}</span> ${esc(r.nickname)}${r.shotMoon?' 🌕':''}</span>`
-      : `<span class="lb-av">${avatarHTML(r.avatar,r.nickname)}</span> ${esc(r.nickname)}${r.shotMoon?' 🌕':''}`;
     return `<tr class="${mine?'me':''}">
-      <td class="pos-col">${pos}</td>
-      <td>${who}</td>
-      <td class="score-col">${r.score>0?'+':''}${r.score}</td>
-      <td class="prize-col">${dailyPrizeHTML(dailyPrizeFor(pos,r.score))}</td>
+      <td class="pos-col">${r.pos}</td>
+      <td class="name-col"><span class="lb-who${r.accountId?' tap':''}"${dailyProfileAttrs(r)}>${dailyAvatarHTML(r)}<span class="lb-name">${esc(r.nickname)}${r.shotMoon?' 🌕':''}</span></span></td>
+      <td class="score-col">${dailyScoreText(r.score)}</td>
+      <td class="prize-col">${dailyPrizeHTML(dailyPrizeFor(r.pos,r.score))}</td>
     </tr>`;
   }).join('');
 
@@ -9712,10 +9704,11 @@ socket.on('dailyLeaderboardOk',d=>{
   // not they're in the visible 100, so "where am I" never needs a scroll.
   const you=$('daily-you');
   if(d.you){
+    const prize=dailyPrizeFor(d.you.position,d.you.score);
     you.innerHTML=`<span class="pos">${ordinal(d.you.position)}</span>`
-      +`<span class="who"><span class="lb-av">${avatarHTML(d.you.avatar,d.you.nickname)}</span> ${esc(d.you.nickname)} (you)</span>`
-      +`<span class="sc">${d.you.score>0?'+':''}${d.you.score}</span>`
-      +(dailyPrizeFor(d.you.position,d.you.score)?`<span class="prz">${dailyPrizeHTML(dailyPrizeFor(d.you.position,d.you.score))}</span>`:'');
+      +`<span class="who">${dailyAvatarHTML(d.you)}<span>${esc(d.you.nickname)} (you)</span></span>`
+      +`<span class="sc">${dailyScoreText(d.you.score)}</span>`
+      +(prize?`<span class="prz">${dailyPrizeHTML(prize)}</span>`:'');
     you.style.display='flex';
   }else{
     you.style.display='none';

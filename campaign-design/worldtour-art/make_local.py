@@ -22,6 +22,9 @@ FOLDERS = {'it': 'italy locals', 'es': 'spain locals', 'be': 'belgium locals', '
 # Asia: one folder per country under Asia/local portraits; file names vary (sau_01.jpg, SAU-25.png, ind_03.png), so find them by number.
 ASIA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Asia', 'local portraits')
 ASIA_FOLDERS = {'sau': 'Saudi arabia', 'ind': 'India', 'tha': 'Thailand', 'vnm': 'Vietnam', 'phl': 'phillipines', 'idn': 'Indonesia', 'twn': 'Taiwan', 'chn': 'China', 'kor': 'Korea', 'jpn': 'japan'}
+# Africa: one folder per country code under Africa/local portraits (egy_01.jpg ...).
+AFRICA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Africa', 'local portraits')
+AFRICA_FOLDERS = {c: c for c in ('egy', 'tun', 'mar', 'dza', 'gha', 'nga', 'uga', 'ken', 'tza', 'zaf')}
 OUT_PX = 384
 sys.path.insert(0, HERE)
 import make_portrait as mp
@@ -68,7 +71,10 @@ def cutout_model(img):
     cand = res < np.where(ys < split * h, tol_top, tol)
     cand = ndi.binary_opening(cand, np.ones((3, 3), bool), iterations=2)       # cut thin bridges (single hairs) into the person
     lab, n = ndi.label(cand)
-    edge = set(np.unique(np.concatenate([lab[0, :], lab[:, 0], lab[:, -1], lab[-1, :]]))) - {0}
+    if os.environ.get('WT_NOBOTTOM'):                       # a grey garment matches the backdrop: never start removing from the bottom or lower sides
+        low = int(h * .72); edge = set(np.unique(np.concatenate([lab[0, :], lab[:low, 0], lab[:low, -1]]))) - {0}
+    else:
+        edge = set(np.unique(np.concatenate([lab[0, :], lab[:, 0], lab[:, -1], lab[-1, :]]))) - {0}
     bgm = np.isin(lab, list(edge))
     if os.environ.get('WT_HOLES'):                          # also clear backdrop shut in by a scarf, curls or a hoop earring
         size = np.bincount(lab.ravel()); size[0] = 0
@@ -86,6 +92,16 @@ def cutout_model(img):
         body = ndi.binary_closing(np.asarray(alpha) > 128, structure=np.ones((3, 3), bool), iterations=close)
         body = ndi.binary_fill_holes(body)
         alpha = ImageChops.lighter(alpha, Image.fromarray(np.where(body, 255, 0).astype(np.uint8), 'L').filter(ImageFilter.GaussianBlur(1.3)))
+    body_from = float(os.environ.get('WT_BODY', '0'))        # optional: below this height the shoulders are solid (their convex hull), for grey clothes
+    if body_from:
+        from scipy.spatial import ConvexHull
+        ys_, xs_ = np.nonzero(np.asarray(alpha) > 128)
+        low_ = ys_ > body_from * h
+        pts = np.stack([xs_[low_], ys_[low_]], 1)
+        pts = np.concatenate([pts, [[pts[:, 0].min(), h - 1], [pts[:, 0].max(), h - 1]]])   # a bite at the bottom edge is closed too
+        hull = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(hull).polygon([(int(x), int(y)) for x, y in pts[ConvexHull(pts).vertices]], fill=255)
+        alpha = ImageChops.lighter(alpha, hull.filter(ImageFilter.GaussianBlur(1.3)))
     out = rgb.convert('RGBA'); out.putalpha(alpha)
     return out
 
@@ -95,8 +111,8 @@ if os.environ.get('WT_CUTOUT') == 'model':
 
 
 def find_src(cc, nn):
-    if cc in ASIA_FOLDERS:
-        d = os.path.join(ASIA_SRC, ASIA_FOLDERS[cc])
+    if cc in ASIA_FOLDERS or cc in AFRICA_FOLDERS:
+        d = os.path.join(ASIA_SRC, ASIA_FOLDERS[cc]) if cc in ASIA_FOLDERS else os.path.join(AFRICA_SRC, AFRICA_FOLDERS[cc])
         for f in sorted(os.listdir(d)):
             stem, ext = os.path.splitext(f)
             if ext.lower() in ('.jpg', '.jpeg', '.png', '.webp') and stem.lower().replace('-', '_') == '%s_%s' % (cc, nn):
@@ -105,11 +121,47 @@ def find_src(cc, nn):
     return os.path.join(SRC_DIR, FOLDERS[cc], '%s_%s.jpg' % (cc, nn))
 
 
+# Portraits whose default cut showed grey haze beside the hair or bites out of grey clothes: the setting that fixed each, checked by eye,
+# so a rerun gives the same picture.
+_HAIR = dict(WT_TOL_TOP='26', WT_TOL='15', WT_SPLIT='0.80', WT_HOLES='300')
+SETTINGS = {
+    'hair': _HAIR,
+    'hair2': dict(WT_TOL_TOP='26', WT_TOL='8', WT_SPLIT='0.66', WT_HOLES='300'),
+    'hair+body': dict(_HAIR, WT_BODY='0.74'),
+    # for clothes much darker or lighter than the grey backdrop, so a wide tolerance cannot reach them
+    'wide': dict(WT_TOL_TOP='34', WT_TOL='28', WT_SPLIT='0.80', WT_HOLES='300'),
+    'wider': dict(WT_TOL_TOP='44', WT_TOL='36', WT_SPLIT='0.80', WT_HOLES='300'),
+    'wide+body': dict(WT_TOL_TOP='34', WT_TOL='28', WT_SPLIT='0.80', WT_HOLES='300', WT_BODY='0.82'),
+    'grey': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70'),
+    'grey2': dict(WT_TOL_TOP='22', WT_TOL='6', WT_SPLIT='0.50', WT_NOBOTTOM='1', WT_BODY='0.70', WT_CLOSE='7'),
+    'scarf': dict(WT_TOL_TOP='9', WT_TOL='6', WT_SPLIT='0.50', WT_NOBOTTOM='1', WT_BODY='0.70', WT_CLOSE='7'),
+}
+TUNED = {
+    'egy': {'08': 'hair', '16': 'hair', '23': 'hair'},
+    'tun': {'02': 'hair2', '08': 'hair', '22': 'hair', '24': 'hair+body', '27': 'hair'},
+    'mar': {'04': 'hair', '08': 'scarf', '10': 'hair', '15': 'grey', '24': 'hair'},
+    'dza': {'02': 'hair', '16': 'grey', '18': 'hair', '19': 'hair', '27': 'hair'},
+    'nga': {'08': 'grey2', '10': 'hair', '11': 'grey'},
+    'zaf': {'05': 'grey', '08': 'hair', '11': 'grey', '12': 'wide', '14': 'wider', '18': 'wide', '19': 'hair2', '24': 'wide+body'},
+}
+
+
+def make_tuned(cc, nn, src, dst, ring):
+    tuned = SETTINGS.get(TUNED.get(cc, {}).get(nn), {})
+    before = {k: os.environ.get(k) for k in tuned}
+    os.environ.update(tuned)
+    try:
+        mp.make(src, dst, tint='#6b5a40', ring_path=ring)
+    finally:
+        for k, v in before.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
 def one(cc, nn, ring):
     src = find_src(cc, nn)
     dst_dir = os.path.join(OUT_DIR, cc); os.makedirs(dst_dir, exist_ok=True)
     dst = os.path.join(dst_dir, nn + '.webp')
-    mp.make(src, dst, tint='#6b5a40', ring_path=ring)
+    make_tuned(cc, nn, src, dst, ring)
     im = Image.open(dst).convert('RGBA').resize((OUT_PX, OUT_PX), Image.LANCZOS)
     im.save(dst, quality=88, method=5)
     return dst
@@ -119,10 +171,10 @@ def champion_one(cc, ring):
     """The champion-to-be (wt_local_<cc>_27): the champion's own raw portrait inside the plain LOCAL ring, so before the Keeper's Table he looks
     like any other local. The gold seal (public/campaign/worldtour/champions/<cc>.webp) is only shown at table 10, where he is crowned."""
     import make_champion as mc
-    src = os.path.join(mc.ASIA_DIR, mc.ASIA_RAW[cc]) if cc in mc.ASIA_RAW else os.path.join(mc.CHAMP_DIR, mc.RAW[cc])
+    src = os.path.join(*mc.THIN_RAW[cc]) if cc in mc.THIN_RAW else os.path.join(mc.CHAMP_DIR, mc.RAW[cc])
     dst_dir = os.path.join(OUT_DIR, cc); os.makedirs(dst_dir, exist_ok=True)
     dst = os.path.join(dst_dir, '27.webp')
-    mp.make(src, dst, tint='#6b5a40', ring_path=ring)
+    make_tuned(cc, '27', src, dst, ring)
     im = Image.open(dst).convert('RGBA').resize((OUT_PX, OUT_PX), Image.LANCZOS)
     im.save(dst, quality=88, method=5)
     return dst

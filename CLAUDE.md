@@ -5606,6 +5606,17 @@ Rules:
 - **Two cutouts in `make_local.py`.** Italy and Spain use `make_portrait.cutout` (a brightness/saturation band): fine for them, but on other sets it ate grey and white hair and beards (a hole in a white beard, bites out of white hair) and left grey islands where the backdrop was a little lighter or darker. **Every country except Italy and Spain was made with `WT_CUTOUT=model`** (`cutout_model`: the smooth backdrop is fitted from the top and side strips as a quadratic surface, a pixel is backdrop only if it matches that surface AND touches the border). **Use `WT_CUTOUT=model` for any new country.** A grey garment close to the backdrop colour needs a tighter match: `WT_TOL=9` (default 15) fixed Denmark 17's sweater, `WT_TOL=6` leaves a grey halo round the hair. A light jacket edge can still leave a small bite at 9: add `WT_CLOSE=8` (fills small concave bites in the outline; Britain 22 was made with `WT_TOL=9 WT_CLOSE=8`; closing is WRONG when long hair leaves a gap to the shoulders, it fills it with backdrop). **When a grey garment AND a lighter halo beside the hair both occur (Poland 12), split the tolerance: `WT_TOL_TOP=26 WT_TOL=9 WT_SPLIT=0.80`** (loose above the split, where there is only hair and backdrop; tight below it, where the garment is). Poland 12 was made with exactly that. `WT_LOCALS_OUT=<dir>` writes somewhere else for a test run. Run with `--contact <cc>` and LOOK at the sheet: the checks that pass on numbers (26 files, no errors) do not catch a hole in a beard.
 - Checked: the real `server.js` seats 27 unique locals over tables 1-9 for all ten countries (scratch harness) and still returns the generic id for other countries; `node --check` passes. **Not run**: a real table with the new portraits through the socket, a phone.
 
+## African local portraits (2026-12-27)
+- **All ten African countries have their own locals** (egy tun mar dza gha nga uga ken tza zaf; ISO alpha-3 codes, `WT_LOCALS` and the client
+  list). Sources are
+  `afbeeldingen/World Tour/Africa/local portraits/<cc>/<cc>_NN.jpg`; `make_local.py <cc> --contact` with `WT_CUTOUT=model`, then
+  `make_local.py --champion <cc>` for `27.webp`.
+- **Cutout faults are fixed per portrait** (`TUNED` / `SETTINGS` in `make_local.py`), so a rerun gives the same picture. Grey haze beside hair:
+  a looser tolerance above the shoulders. Bites out of grey clothes: `WT_NOBOTTOM` (never remove from the bottom edge) plus `WT_BODY` (the shoulders
+  are kept solid). Look at the pictures at full size: the small contact sheet hides these faults.
+- **Correction to the section above:** `_27` is the champion's face in the PLAIN local ring (made by `--champion`), not the gold-seal portrait;
+  the seal only shows at the Keeper's Table.
+
 ## Hard computers (casual lobby option, 2026-12)
 - **A room option, `G.aiLevel` = `'normal'` (default) or `'hard'`**, set by the host with the `setAILevel` socket event while the room is still in the
   lobby (casual rooms only: ranked, daily and campaign refuse it and `aiChoose` ignores it there). The lobby shows a **Normal | Hard pill in the

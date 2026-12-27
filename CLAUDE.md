@@ -5675,3 +5675,10 @@ Rules:
 - **One campaign hand per account.** `startCampaignLevel` closes any older one (`dropOlderCampaignHands`). Leaving a campaign table must forget the room on the client (`campaignForgetRoom`, which also closes a finished hand on the server) or a reconnect brings the old screen back. `dropCampaignSnapshot` reads the token before `leaveRoom` clears it.
 - **A table's story is not tied to the return from the hand**: `missedScene` (wt-map.js) plays the latest cleared-but-unseen scene whenever the city is opened.
 - **World Tour unlock is per table, not `highestUnlockedLevel`** (`campaignLevelOpen`), because continents can be played in any order. `getCampaignState` waits for a result still being written.
+
+## An older screen after restarting the installed app (2026-12-27)
+- **Reported**: reopening the app showed the previous Daily screen until a refresh. A phone can restore the page from memory or its own
+  HTTP cache, or the service worker falls back to its saved copy when the start is slow (4 s).
+- `sw.js` `networkFirst` now asks the server with `cache: 'no-cache'` and `waitUntil`s the save, so a slow answer still replaces the saved copy.
+- `reloadIfNewer()` (index.html) compares the page's `Last-Modified` with a `HEAD /` on start, on return, on `pageshow` and on every `show('menu')`, and reloads once per
+  version, **only on the menu** (never a game, tutorial, tour, offline game or pending link). A deploy changes that date.

@@ -9013,6 +9013,7 @@ function identity(){
 const $=id=>document.getElementById(id);
 let currentScreenId='menu'; // kept in sync by show(), read by updateLandscapeMode()
 function show(id){
+  if(id==='menu') setTimeout(reloadIfNewer,0);   // back on the menu: a safe moment to pick up a newer version
   // Add the new screen's 'active' class before removing everyone else's,
   // so there's never a synchronous window where every screen is
   // display:none at once (which briefly reveals the felt background
@@ -16640,6 +16641,27 @@ window.addEventListener('appinstalled',()=>{ $('install').style.display='none'; 
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
+/* A phone that reopens the app can show an older copy of this page: it wakes the one still in memory, restores it from its own
+   cache, or gets the saved copy because the start was slow. So ask the server for the page's date when the app starts, comes back
+   or returns to the menu, and reload once if it is newer. Only from the menu: never over a game. */
+var staleCheckAt=0;
+async function reloadIfNewer(){
+  try{
+    // nor while a shared link, a password reset or the app tour is waiting: a reload would lose them
+    const free=()=>currentScreenId==='menu'&&!tutorialActive&&!offline.on&&!pendingJoinCode&&!resetToken&&!tour.on;
+    if(!free()||document.visibilityState!=='visible'||Date.now()-staleCheckAt<15000) return;
+    staleCheckAt=Date.now();
+    const r=await fetch('/',{method:'HEAD',cache:'no-store'});
+    const latest=r.ok&&r.headers.get('last-modified');
+    if(!latest||!(Date.parse(latest)-Date.parse(document.lastModified)>2000)||!free()) return;
+    if(sessionStorage.getItem('ddp.reloadedFor')===latest) return;   // once per version, never a loop
+    sessionStorage.setItem('ddp.reloadedFor',latest);
+    location.reload();
+  }catch(e){}
+}
+window.addEventListener('load',()=>reloadIfNewer());
+window.addEventListener('pageshow',()=>reloadIfNewer());
+document.addEventListener('visibilitychange',()=>reloadIfNewer());
 
 /* ══════════════════════════════ TUTORIAL ══════════════════════════════
    Design: see the brief this was implemented from. Summary of the one

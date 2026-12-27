@@ -117,15 +117,20 @@ self.addEventListener('activate', e => {
 const NET_WAIT_MS = 4000;
 let weakUntil = 0;   // after one wait ran out, the next files don't each wait again
 
-function networkFirst(request, cacheKey, store) {
+function networkFirst(event, request, cacheKey, store) {
   const saved = () => caches.match(cacheKey);
-  const net = fetch(request).then(res => {
+  let kept;
+  // 'no-cache': always ask the server ("unchanged" is a tiny answer). Without it a phone that restores the app can be answered
+  // from its own HTTP cache, and shows the previous version.
+  const net = fetch(request, { cache: 'no-cache' }).then(res => {
     if (res.ok && store) {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(cacheKey, copy));
+      kept = caches.open(CACHE).then(c => c.put(cacheKey, copy));
     }
     return res;
   });
+  // stay alive until a slow answer has been saved, or the next start shows the old copy again
+  event.waitUntil(net.then(() => kept).catch(() => {}));
   return new Promise(resolve => {
     let done = false;
     const answer = res => { if (!done) { done = true; clearTimeout(timer); resolve(res); } };
@@ -149,7 +154,7 @@ self.addEventListener('fetch', e => {
   // Page loads: always try the network so updates land immediately
   if (e.request.mode === 'navigate') {
     // Keep the newest page for offline starts (a share link has a query; the page is the same)
-    e.respondWith(networkFirst(e.request, '/', url.origin === location.origin && url.pathname === '/'));
+    e.respondWith(networkFirst(e, e.request, '/', url.origin === location.origin && url.pathname === '/'));
     return;
   }
 
@@ -159,7 +164,7 @@ self.addEventListener('fetch', e => {
   // the sound effects. They're small, and offline play still works from the
   // copy kept below.
   if (url.origin === location.origin && url.pathname.endsWith('.js') && url.pathname !== '/sw.js') {
-    e.respondWith(networkFirst(e.request, e.request, true));
+    e.respondWith(networkFirst(e, e.request, e.request, true));
     return;
   }
 

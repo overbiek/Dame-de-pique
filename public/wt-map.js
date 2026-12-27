@@ -659,7 +659,12 @@ function tapContinent(k){
   if(!euDone()&&k!=='EU')return toast('Europe comes first — the tour starts in Rome.');
   if(k==='EU')return goView({name:'continent',k:'EU'});
   if(st==='locked')return toast('Finish '+CONT[chosen()]+' first — a continent is played to the end before the next.');
-  if(st==='done'||st==='active')return goView({name:BUILT[k]?'continent':'cont',k});   // the one in progress opens straight onto its levels, no "Continue" sheet
+  if(st==='done'||st==='active'){
+    goView({name:BUILT[k]?'continent':'cont',k});   // the one in progress opens straight onto its levels, no "Continue" sheet
+    // all ten countries won but the continent never closed (app shut on the last invitation): close it now, or the others stay locked
+    if(st==='active'&&BUILT[k]&&doneCount(k)===10&&!missedScene(listOf(k)[9].k))showContDone(k);
+    return;
+  }
   flyTo(clampCam(fitBox(D.vb[k],{t:56,b:140,l:16,r:16})),1100);   // zoom in on the tapped continent (kept inside the picture); "Not yet" zooms back out to the world
   // Only a continent that has not been chosen yet (st==='avail') has conversations and the Begin sheet; the one in progress, a finished
   // continent and Europe open straight onto their levels (handled above) and never play story again.
@@ -722,9 +727,14 @@ async function afterClear(k,n){
   selNode=null;
   renderAll();
   busy=true;await story(block);busy=false;
+  if(typeof wtStory!=='undefined'&&wtStory&&!wtStoryBlock(wtStory,block))wtMarkSeen('wt_'+block);   // no scene for this table: don't offer it again
   if(CITY)renderCityNodes();
   if(n===10&&first)setTimeout(()=>showInvite(c),250);
 }
+/* A table's scene plays on the way back from the hand. If that moment was missed (app closed or reloaded, connection lost), the account
+   shows the table as cleared and the scene unseen: it is played the next time the country is on screen. Only the latest one; a missed
+   Keeper's Table also brings its invitation and the trip to the next country with it. */
+function missedScene(k){const n=tablesOf(k);return n&&!wtStorySeen(k+'.'+((idxOf(k)%10)*10+n))?n:0;}
 /* Attribution for the map imagery (also on /credits.html, linked from Settings). Wording follows what NASA GIBS and Terrain Tiles ask for. */
 function showCredits(){
   const m=$('modal');
@@ -864,7 +874,7 @@ function enterCity(k){
   });
 }
 function hideCity(){if(!CITY)return;CITY=false;closeLvlModal();root.classList.remove('in-city');$('lvl').classList.remove('on');}
-async function tapCity(k){await enterCity(k);playOpening(k);}
+async function tapCity(k){await enterCity(k);const n=missedScene(k);if(n){if(!busy&&!blocked())afterClear(k,n);}else playOpening(k);}
 
 /* ---------- dev (open the game with ?wtdev=1) ---------- */
 function devClear(){
@@ -963,6 +973,7 @@ function open(opts){
   return loadData().then(()=>{
     drawBase();
     W=innerWidth;H=innerHeight;busy=false;parked=false;resumed=false;unhold();
+    hideCity();   // a map parked under a table that was left some other way still has that city's picture up
     root.classList.add('on');
     try{ cancelAnimationFrame(choiceGlobeRAF); }catch(e){}
     view=euDone()?{name:'world',k:null,country:null}:{name:'continent',k:'EU',country:null};
@@ -1010,12 +1021,12 @@ function afterTable(absN,wasCleared){
     try{ cancelAnimationFrame(choiceGlobeRAF); }catch(e){}
     const i=Math.floor((absN-1)/10),n=absN-i*10,k=ALL[i].k;
     renderAll();renderCityNodes();
-    if(isCleared(absN)&&!wasCleared)afterClear(k,n);
+    const m=missedScene(k);if(m)afterClear(k,m);
     return Promise.resolve();
   }
   resumed=false;
   return open().then(()=>{
-    const i=Math.floor((absN-1)/10),n=absN-i*10,k=ALL[i].k,go=()=>{ if(isCleared(absN)&&!wasCleared)afterClear(k,n); };
+    const i=Math.floor((absN-1)/10),k=ALL[i].k,go=()=>{ const m=missedScene(k);if(m)afterClear(k,m); };
     goView({name:'country',k:contOf(i),country:k},{instant:true});
     if(hasPic(k))enterCity(k).then(go);else go();
   });

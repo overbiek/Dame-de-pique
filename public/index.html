@@ -10252,8 +10252,18 @@ function goCampaign(){
 // straight into the new house's map here would silently skip both —
 // the player would never see the reunion cinematic. Houses are exactly
 // 100 levels each, so "same house" is just "same //100 block".
+/* Leaving a campaign table for good: forget the room here and, for a finished hand, close it on the server. Without this a later
+   reconnect (the phone went to sleep) brought the old result screen, or a forfeited hand, back over the map. */
+function campaignForgetRoom(){
+  if(S&&S.campaign&&S.phase==='final'&&room) socket.emit('leaveRoom',{code:room,token,campaign:true});
+  clearSession();
+  S=null; me=-1; room=''; host=false; token=''; picked=[];
+  autoDeadline=0; voteDeadline=0;
+  paceQ=[]; clearTimeout(paceTimer); paceTimer=null;
+}
 function goCampaignFromTable(){
   const played=(S&&S.campaign&&S.campaignLevel)||null;
+  campaignForgetRoom();
   // A World Tour table (401+) goes back onto the Europe map, not the Hundred Tables: wtReturn is picked up by campaignStateOk
   // once the fresh state (with the new result) has arrived, because the map reads its clears from it.
   if(played>400){
@@ -11847,9 +11857,20 @@ socket.on('campaignOutOfAttempts',()=>{ campaignStartPending=false; wtStartPendi
 // creations for the same account) — reset on either a successful join
 // or a campaignError response, whichever arrives.
 let campaignStartPending=false;
+/* A start request with no answer (line dropped, server restarting) used to leave campaignStartPending set for the rest of the
+   session, so no table would start again until the app was reopened. */
+let campaignStartTimer=null;
+function campaignStartFailed(msg){
+  campaignStartPending=false; clearTimeout(campaignStartTimer);
+  if(wtStartPending){ wtStartPending=false; try{ WTMAP.unhold(); WTMAP.notify(msg); }catch(e){} return; }
+  toast('err-campaign',msg);
+}
 function campaignStartLevel(levelId){
   if(campaignStartPending) return;
+  if(!socket.connected) return campaignStartFailed('No connection. Try again in a moment.');   // never queue it: it would start later, unasked
   campaignStartPending=true;
+  clearTimeout(campaignStartTimer);
+  campaignStartTimer=setTimeout(()=>{ if(campaignStartPending) campaignStartFailed('The table did not answer. Try again.'); },12000);
   const id=identity();
   socket.emit('startCampaignLevel',{name:id.name,avatar:id.avatar||'',
     accountToken:accountToken||'',levelId});
@@ -14829,6 +14850,8 @@ socket.on('rejoinFailed',()=>{
   // The saved room is gone. boot set room/token from it, which would otherwise
   // linger and block a pending link join.
   if(me===-1){ room=''; token=''; }
+  // A campaign table that no longer exists must not stay on screen: nothing on it would answer any more.
+  if(S&&S.campaign&&['pass','play','summary','final'].indexOf(currentScreenId)>=0) goCampaignFromTable();
   tryAutoJoin();
 });
 
@@ -15035,7 +15058,7 @@ function openCampaignLeaveModal(){
 function closeCampaignLeaveModal(){ $('camp-leave-modal').classList.remove('show'); }
 function confirmCampaignForfeit(){
   closeCampaignLeaveModal();
-  socket.emit('leaveRoom',{code:room});
+  socket.emit('leaveRoom',{code:room,token,campaign:true});
 }
 function askEnd(btn){ armConfirm(btn,'Tap again to ask',()=>socket.emit('endGame',{code:room})); }
 function voteEnd(agree){ socket.emit('endVote',{code:room,agree:!!agree}); }
@@ -15097,12 +15120,12 @@ function goLanding(msg){
 // room isn't rejoined on the next connect (see the rejoin-on-connect
 // handler); goLanding already clears it on the casual path.
 socket.on('leftRoom',d=>{
-  if(d&&d.campaign){ clearSession(); goCampaignFromTable(); return; }
+  if(d&&d.campaign){ if(room) goCampaignFromTable(); return; }   // no room: already back on the map
   if(d&&d.daily){ goLanding("Today's challenge is forfeited — come back tomorrow."); return; }
   goLanding('You left the game.');
 });
 socket.on('roomClosed',d=>{
-  if(d&&d.campaign){ clearSession(); goCampaignFromTable(); return; }
+  if(d&&d.campaign){ if(room) goCampaignFromTable(); return; }
   if(d&&d.daily){ goLanding("Today's challenge is forfeited — come back tomorrow."); return; }
   goLanding((d&&d.reason)||'The game was closed.');
 });

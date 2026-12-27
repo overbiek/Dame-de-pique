@@ -5646,3 +5646,8 @@ Rules:
   Bolivia's level-select pictures (`LVLPIC`), seals, champion and local portraits. The unused `pry_select.webp` belongs to the old route.
 - **Verified**: tables 701-900 through the real `server.js` headless (seats, names, hands, backgrounds); all 222 story blocks through `wtBlockToCues`;
   the map in the preview at 915x412 with `?wtdev=1`. **NOT verified**: a real table played on an account, a phone.
+
+## Leaving campaign tables, and missed World Tour scenes (2026-12-27)
+- **One campaign hand per account.** `startCampaignLevel` closes any older one (`dropOlderCampaignHands`). Leaving a campaign table must forget the room on the client (`campaignForgetRoom`, which also closes a finished hand on the server) or a reconnect brings the old screen back. `dropCampaignSnapshot` reads the token before `leaveRoom` clears it.
+- **A table's story is not tied to the return from the hand**: `missedScene` (wt-map.js) plays the latest cleared-but-unseen scene whenever the city is opened.
+- **World Tour unlock is per table, not `highestUnlockedLevel`** (`campaignLevelOpen`), because continents can be played in any order. `getCampaignState` waits for a result still being written.

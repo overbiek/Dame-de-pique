@@ -2125,6 +2125,10 @@ async function loadCampaignSnapshot(code, token) {
 async function deleteCampaignSnapshot(token) {
   await pool.query(`DELETE FROM campaign_room_snapshots WHERE token = $1::text`, [token]);
 }
+// Every saved hand of one account: a new table replaces them all.
+async function deleteCampaignSnapshotsForAccount(accountId) {
+  await pool.query(`DELETE FROM campaign_room_snapshots WHERE account_id = $1::int`, [accountId]);
+}
 // Snapshots nobody came back for (a hand abandoned for weeks). Run once at boot.
 async function purgeCampaignSnapshots(days) {
   const { rows } = await pool.query(
@@ -2134,7 +2138,7 @@ async function purgeCampaignSnapshots(days) {
 
 module.exports = {
   pool, ensureSchema, toPublic,
-  saveCampaignSnapshot, loadCampaignSnapshot, deleteCampaignSnapshot, purgeCampaignSnapshots,
+  saveCampaignSnapshot, loadCampaignSnapshot, deleteCampaignSnapshot, deleteCampaignSnapshotsForAccount, purgeCampaignSnapshots,
   createAccount, findAccountByUsername, findAccountById,
   createSession, findAccountByToken, deleteSession, updateProfile,
   setAccountEmail, findAccountByEmail, createPasswordReset, findValidPasswordReset,

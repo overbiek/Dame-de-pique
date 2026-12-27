@@ -11565,6 +11565,15 @@ function submitCampaignLevelResult(G) {
   const moonsThisLevel = (G.moonCounts && G.moonCounts[0]) || 0;
   const queensThisLevel = (G.ach && G.ach.queens[0]) || 0;
 
+  // The map is often asked for the moment the hand ends ("Back to the Map"): getCampaignState waits on this, or it could answer
+  // with the table still not cleared, and the story after it was then never played.
+  const accountId = p.accountId;
+  let written;
+  const pending = new Promise(resolve => { written = resolve; });
+  pendingCampaignWrites.set(accountId, pending);
+  const settle = () => { written(); if (pendingCampaignWrites.get(accountId) === pending) pendingCampaignWrites.delete(accountId); };
+  setTimeout(settle, 5000);   // never hold the map up for a database that is down
+
   trackStat(async () => {
     // Keeper's Tables (beatChampion) and trick missions bank their own figure (margin / tricks won) next to the score,
     // so the "best scores" list can show what the mission is actually about. Other objectives keep showing the score.
@@ -11584,8 +11593,35 @@ function submitCampaignLevelResult(G) {
       const unlock = await db.advanceCampaignUnlock(p.accountId, level.id);
       if (unlock.advanced) newUnlock = unlock.highestUnlockedLevel;
     }
+    settle();
     if (socketId) io.to(socketId).emit('campaignResult', { ...payload, creditsAwarded, newUnlock });
   });
+}
+
+const pendingCampaignWrites = new Map();   // accountId -> resolves once that account's latest table result is saved
+
+// Is this table open to play? The Hundred Tables are one line (highestUnlockedLevel). The World Tour's five continents can be
+// played in ANY order, so one number cannot gate them: a table is also open once the one before it is cleared, and a
+// continent's first table once Europe (401-500) is finished.
+function campaignLevelOpen(level, state) {
+  if (level.id <= state.highestUnlockedLevel) return true;
+  if (level.id <= 500) return false;
+  const cleared = id => state.results.some(r => r.levelId === id && r.cleared);
+  return (level.id - 401) % 100 === 0 ? cleared(500) : cleared(level.id - 1);
+}
+
+// One campaign hand per account: starting a table ends any older one still held (a forfeit whose message got lost, a finished
+// hand never left, another device). Two held at once both sent their state to the same player and fought over the screen.
+async function dropOlderCampaignHands(accountId, socket) {
+  for (const code in rooms) {
+    const G = rooms[code];
+    if (!G.campaign || !G.players[0] || G.players[0].accountId !== accountId) continue;
+    socket.leave(code);
+    if (G.players[0].socketId === socket.id) G.players[0].socketId = null;
+    closeRoom(G, 'A new table was started.');
+  }
+  try { await db.deleteCampaignSnapshotsForAccount(accountId); }
+  catch (e) { console.error('old campaign snapshots delete failed:', e.message); }
 }
 
 // Assembles everything the map screen needs in one round trip — chapter/
@@ -12169,13 +12205,15 @@ function dropCampaignSnapshot(G) {
   if (!DB_ENABLED) return;
   const p0 = G.players[0];
   if (!p0 || !p0.token) return;
-  const st = snapEntry(p0.token);
+  // Read NOW: the delete runs later, and leaveRoom clears the seat's token in the meantime.
+  const token = p0.token;
+  const st = snapEntry(token);
   if (st.gone) return;
   st.gone = true; st.text = null;
   st.chain = st.chain
-    .then(() => db.deleteCampaignSnapshot(p0.token))
+    .then(() => db.deleteCampaignSnapshot(token))
     .catch(e => console.error('campaign snapshot delete failed:', e.message))
-    .then(() => { snapState.delete(p0.token); });
+    .then(() => { snapState.delete(token); });
 }
 const snapRestoring = new Map();   // code:token -> Promise (two rejoins at once must restore once)
 async function restoreCampaignRoom(code, token) {
@@ -13724,6 +13762,7 @@ io.on('connection', (socket) => {
     const acct = await lookupAccountByToken(accountToken);
     if (!acct) return socket.emit('campaignStateErr', { msg: 'Log in to play Campaign Mode.' });
     try {
+      await pendingCampaignWrites.get(acct.id);
       const payload = await buildCampaignMapPayload(acct.id);
       socket.emit('campaignStateOk', payload);
     } catch (e) {
@@ -13789,8 +13828,9 @@ io.on('connection', (socket) => {
     // uncaughtException/unhandledRejection handlers near server.listen
     // for the other half of this — this is the friendly-error half.
     try {
+      await pendingCampaignWrites.get(acct.id);
       const state = await db.getCampaignState(acct.id, CAMPAIGN_MAX_ATTEMPTS, CAMPAIGN_ATTEMPT_REFILL_MS);
-      if (level.id > state.highestUnlockedLevel) {
+      if (!campaignLevelOpen(level, state)) {
         return socket.emit('campaignError', { msg: 'That table is still locked.' });
       }
       if (!CAMPAIGN_UNLIMITED_ATTEMPTS) {
@@ -13809,6 +13849,7 @@ io.on('connection', (socket) => {
         }
       }
       const clean = String(name || '').trim().slice(0, 16) || acct.nickname || 'Player';
+      await dropOlderCampaignHands(acct.id, socket);
       const { G, token } = await createCampaignRoom(clean, sanitizeAvatar(avatar), acct.id, socket.id, level.id);
       socket.join(G.code);
       socket.emit('joined', { code: G.code, playerIndex: 0, token, isHost: true });
@@ -14026,11 +14067,22 @@ io.on('connection', (socket) => {
     if (!checkVoteComplete(G)) broadcastRoom(G);
   });
 
-  socket.on('leaveRoom', ({ code }) => {
+  socket.on('leaveRoom', ({ code, token, campaign }) => {
     const G = findRoom(code);
-    if (!G) return;
-    const idx = G.players.findIndex(p => p.socketId === socket.id);
-    if (idx === -1) return;
+    const idx = G ? G.players.findIndex(p => p.socketId === socket.id) : -1;
+    if (idx === -1) {
+      // A campaign player can be looking at a hand this process no longer ties to them (restart, reconnect not finished). The
+      // token proves it is theirs: end it, and let them off the table instead of leaving the button doing nothing.
+      if (campaign && token) {
+        if (G && G.campaign && G.players[0].token === token) closeRoom(G, 'Table forfeited.');
+        else if (DB_ENABLED) db.deleteCampaignSnapshot(String(token)).catch(e => console.error('campaign snapshot delete failed:', e.message));
+        socket.emit('leftRoom', { campaign: true });
+      }
+      return;
+    }
+    // BEFORE the seat is handed over below, which clears the token the saved copy is filed under: that left every forfeited hand
+    // in the database, and the next reconnect brought it back.
+    if (G.campaign) dropCampaignSnapshot(G);
 
     const wasHost = !!(G.hostToken && G.players[idx].token === G.hostToken);
     socket.leave(G.code);
@@ -14131,7 +14183,7 @@ setInterval(() => {
     // redeploy does NOT lose it either: campaign hands are snapshotted to
     // Postgres and restored when the player reconnects — see
     // persistCampaignRoom / restoreCampaignRoom.)
-    if (!G.ranked && !G.daily && G.players.filter(p => !p.isAI).length === 1) {
+    if (!G.ranked && !G.daily && !(G.campaign && G.phase === 'final') && G.players.filter(p => !p.isAI).length === 1) {
       G.emptySince = null;
       continue;
     }

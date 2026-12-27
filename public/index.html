@@ -1175,6 +1175,28 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .daily-rows td.pos-col{width:2.4em;color:var(--faint)}
 .daily-rows td.score-col{text-align:right;font-weight:700;color:var(--cream)}
 .daily-rows tr.me td{background:rgba(var(--ddp-brass-rgb),.12);color:var(--gold-hi)}
+/* The reveal after today's hand: cards pop in, rows count down to your place, sparks and a banner for the top three. */
+#daily-board-wrap{position:relative}
+.dc-pl.dr-pop{animation:dr-pop .42s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes dr-pop{from{transform:scale(.5);opacity:0}}
+.dc-pl.dr-pop.dr-you{animation:dr-pop .5s cubic-bezier(.2,1.4,.4,1) backwards,dr-glow 1.1s ease .5s 2}
+@keyframes dr-glow{50%{box-shadow:0 0 24px 4px rgba(var(--ddp-brass-rgb),.8)}}
+.daily-rows tr.dr-in{animation:dr-in .35s ease backwards}
+@keyframes dr-in{from{opacity:0}}
+.daily-rows tr.dr-you td{animation:dr-row 1s ease 2}
+@keyframes dr-row{50%{background:rgba(var(--ddp-brass-rgb),.5)}}
+.daily-you.dr-slide{animation:dr-slide .45s ease backwards}
+@keyframes dr-slide{from{transform:translateY(100%);opacity:0}}
+.dr-fx{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
+.dr-fx i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:2px;background:var(--gold-hi);opacity:0;
+  animation:dr-spark 1.3s ease-out var(--d) forwards}
+.dr-fx i:nth-child(3n){background:var(--cream);width:8px;height:8px}
+@keyframes dr-spark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg)}}
+.dr-banner{position:absolute;left:50%;z-index:6;white-space:nowrap;pointer-events:none;padding:6px 18px;border-radius:999px;
+  font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:var(--ddp-on-brass);
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dr-banner 2.8s ease forwards}
+@keyframes dr-banner{0%{opacity:0;transform:translateX(-50%) scale(.6)}12%{opacity:1;transform:translateX(-50%) scale(1.1)}
+  18%{transform:translateX(-50%) scale(1)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 
 /* Credit tally: a small box that slides in from the left edge when credits
    are earned, chips fly into it and the total counts up. Deliberately NOT
@@ -9013,6 +9035,7 @@ function identity(){
 const $=id=>document.getElementById(id);
 let currentScreenId='menu'; // kept in sync by show(), read by updateLandscapeMode()
 function show(id){
+  if(id!=='daily') cancelDailyReveal();
   if(id==='menu') setTimeout(reloadIfNewer,0);   // back on the menu: a safe moment to pick up a newer version
   // Add the new screen's 'active' class before removing everyone else's,
   // so there's never a synchronous window where every screen is
@@ -9556,6 +9579,7 @@ function refreshDailyBadge(playedToday){
 }
 
 function goDaily(){
+  cancelDailyReveal();
   show('daily');
   $('daily-loading').style.display='block';
   $('daily-error').style.display='none';
@@ -9599,7 +9623,10 @@ function fmtDailyDate(iso){
   const d=new Date(iso+'T00:00:00Z');
   return d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 }
+let lastDailyStatus=null;
 socket.on('dailyStatus',d=>{
+  if(dailyReveal&&!d.playedToday) return;   // asked before the score was in
+  lastDailyStatus=d;
   // Only a logged-in answer means anything: "played today" is a fact about
   // an ACCOUNT, and there's nowhere to bank a guest's attempt. So a guest
   // response never marks the tile and never touches the cache — which also
@@ -9609,6 +9636,9 @@ socket.on('dailyStatus',d=>{
     if(d.playedToday) saveDailyDone(d.date); else if(loadDailyDone()===d.date) saveDailyDone('');
   }
   refreshDailyBadge(d.guest?false:d.playedToday);
+  paintDailyStatus(d);
+});
+function paintDailyStatus(d){
   if(!$('s-daily').classList.contains('active')) return;
   $('daily-loading').style.display='none';
   $('daily-error').style.display='none';
@@ -9627,14 +9657,14 @@ socket.on('dailyStatus',d=>{
   if(d.playedToday){
     $('daily-score').textContent=(d.score>0?'+':'')+d.score;
     const bits=[`${d.tricksWon} trick${d.tricksWon===1?'':'s'}`];
-    if(d.position) bits.push(`${ordinal(d.position)} of ${d.entries}`);
+    if(d.position&&!dailyReveal) bits.push(`${ordinal(d.position)} of ${d.entries}`);
     if(d.shotMoon) bits.push('shot the moon 🌕');
     $('daily-sub').textContent=bits.join(' · ');
   }else{
     const dir=DAILY_DIR_TEXT[d.passDir];
     $('daily-sub').textContent=(dir?dir.charAt(0).toUpperCase()+dir.slice(1)+' · ':'')+'one attempt';
   }
-});
+}
 function ordinal(n){
   const s=['th','st','nd','rd'],v=n%100;
   return n+(s[(v-20)%10]||s[v]||s[0]);
@@ -9683,38 +9713,214 @@ socket.on('dailyLeaderboardOk',d=>{
     if(r.score!==prevScore){ pos=i+1; prevScore=r.score; }
     return Object.assign({pos},r);
   });
+  if(dailyReveal){
+    if(dailyReveal.stage!=='asked') return;   // still waiting for the score, or already counting down
+    const at=rows.findIndex(r=>account&&r.accountId===account.id);
+    if(at>=0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){ runDailyReveal(rows,at,d); return; }
+    cancelDailyReveal();
+    if(lastDailyStatus) paintDailyStatus(lastDailyStatus);
+  }
   $('daily-board-wrap').style.display='flex';
   $('daily-prizes').innerHTML=dailyPodiumHTML(rows.slice(0,3),!!d.locked);
-  $('daily-count').textContent=rows.length?`${rows.length>=100?'100+':rows.length} played`:'';
+  $('daily-count').textContent=dailyCountText(rows,d);
   const rest=rows.slice(3);
   $('daily-board').style.display=rest.length?'table':'none';
   const empty=$('daily-board-empty');
   empty.style.display=(d.locked||!rows.length)?'block':'none';
   empty.textContent=d.locked?dailyLockedText():"Nobody has finished today's hand yet. Be first.";
-  $('daily-board-rows').innerHTML=rest.map(r=>{
-    const mine=account&&r.accountId===account.id;
-    return `<tr class="${mine?'me':''}">
+  $('daily-board-rows').innerHTML=rest.map(r=>dailyRowHTML(r)).join('');
+  paintDailyYou(d.you);
+});
+function dailyCountText(rows,d){
+  const n=d.you?d.you.entries:rows.length;
+  return rows.length?`${!d.you&&n>=100?'100+':n} played`:'';
+}
+function dailyRowHTML(r,cls){
+  const mine=account&&r.accountId===account.id;
+  return `<tr class="${mine?'me':''}${cls?' '+cls:''}">
       <td class="pos-col">${r.pos}</td>
       <td class="name-col"><span class="lb-who${r.accountId?' tap':''}"${dailyProfileAttrs(r)}>${dailyAvatarHTML(r)}<span class="lb-name">${esc(r.nickname)}${r.shotMoon?' 🌕':''}</span></span></td>
       <td class="score-col">${dailyScoreText(r.score)}</td>
       <td class="prize-col">${dailyPrizeHTML(dailyPrizeFor(r.pos,r.score))}</td>
     </tr>`;
-  }).join('');
-
+}
+function paintDailyYou(mine){
   // The player's own standing is pinned to the foot of the box whether or
   // not they're in the visible 100, so "where am I" never needs a scroll.
   const you=$('daily-you');
-  if(d.you){
-    const prize=dailyPrizeFor(d.you.position,d.you.score);
-    you.innerHTML=`<span class="pos">${ordinal(d.you.position)}</span>`
-      +`<span class="who">${dailyAvatarHTML(d.you)}<span>${esc(d.you.nickname)} (you)</span></span>`
-      +`<span class="sc">${dailyScoreText(d.you.score)}</span>`
+  you.classList.remove('dr-slide');
+  if(mine){
+    const prize=dailyPrizeFor(mine.position,mine.score);
+    you.innerHTML=`<span class="pos">${ordinal(mine.position)}</span>`
+      +`<span class="who">${dailyAvatarHTML(mine)}<span>${esc(mine.nickname)} (you)</span></span>`
+      +`<span class="sc">${dailyScoreText(mine.score)}</span>`
       +(prize?`<span class="prz">${dailyPrizeHTML(prize)}</span>`:'');
     you.style.display='flex';
   }else{
     you.style.display='none';
   }
-});
+}
+
+/* ── After today's hand ──
+   You land on the Daily screen and the board appears from the top down, faster and faster, until it reaches your own place; first
+   place shows at once. Then the rest of the scores. A tap on the board skips to the end. */
+var dailyReveal=null;   // {stage:'wait'|'asked'|'run', timer, credits, skip}   (var: show() reads it before this line has run)
+var dailyRevealedRoom='';
+function startDailyReveal(G){
+  const score=G.players[G.myIndex].score, code=G.code;
+  clearSession();
+  checkUnlocksSoon();
+  S=null; me=-1; room=''; host=false; token=''; picked=[]; autoDeadline=0; voteDeadline=0;
+  cancelDailyReveal();
+  dailyRevealedRoom=code;
+  show('daily');
+  // the score is only banked a moment later, so show what the table already knows and wait for dailyResult before asking
+  dailyReveal={stage:'wait',timer:setTimeout(askDailyBoard,8000),credits:0,skip:null};
+  $('daily-loading').style.display='none';
+  $('daily-error').style.display='none';
+  $('daily-content').style.display='block';
+  $('daily-date').textContent=fmtDailyDate(G.dailyDate||todayKey());
+  $('daily-guest').style.display='none';
+  $('daily-streaks').style.display='none';
+  $('daily-label').textContent='Your score today';
+  $('daily-score').textContent=dailyScoreText(score);
+  $('daily-score').style.display='block';
+  $('daily-sub').textContent='';
+  $('daily-play').style.display='none';
+  $('daily-board-wrap').style.display='flex';
+  $('daily-prizes').innerHTML=dailyPodiumHTML([],true);
+  $('daily-count').textContent='';
+  $('daily-board').style.display='none';
+  $('daily-board-rows').innerHTML='';
+  $('daily-you').style.display='none';
+  $('daily-board-empty').style.display='block';
+  $('daily-board-empty').textContent='Adding your score…';
+}
+function askDailyBoard(){
+  if(!dailyReveal||dailyReveal.stage!=='wait') return;
+  clearTimeout(dailyReveal.timer);
+  dailyReveal.stage='asked';
+  socket.emit('getDailyStatus',{accountToken:account?accountToken:''});
+  socket.emit('getDailyLeaderboard',{accountToken:account?accountToken:'',reveal:true});
+}
+// Ends it however it ends (finished, another screen, no board): the credits it was holding back are shown now.
+function cancelDailyReveal(){
+  const r=dailyReveal;
+  if(!r) return;
+  dailyReveal=null;
+  clearTimeout(r.timer);
+  if(r.credits) queueCreditTally(r.credits);
+}
+function runDailyReveal(rows,at,d){
+  const run=dailyReveal; run.stage='run';
+  const you=rows[at], first=you.pos===1&&at<3;
+  const temp=document.createElement('div'); temp.innerHTML=dailyPodiumHTML(rows.slice(0,3),false);
+  const cards=[...temp.children];
+  const podium=$('daily-prizes'), tbody=$('daily-board-rows'), box=$('daily-board-wrap').querySelector('.daily-board-scroll');
+  podium.innerHTML=dailyPodiumHTML([],true);
+  tbody.innerHTML='';
+  $('daily-board').style.display='table';
+  $('daily-board-empty').style.display='none';
+  $('daily-you').style.display='none';
+
+  const shown=new Set();
+  let mine=null;
+  function put(i,delay){
+    if(shown.has(i)) return;
+    shown.add(i);
+    let el;
+    if(i<3){
+      el=cards[i];
+      el.classList.add('dr-pop');
+      if(delay) el.style.animationDelay=delay+'ms';
+      podium.children[i].replaceWith(el);
+    }else{
+      tbody.insertAdjacentHTML('beforeend',dailyRowHTML(rows[i]));
+      el=tbody.lastElementChild;
+    }
+    if(i===at) mine=el;
+  }
+  // when each line appears: a steady start on the podium, then ever faster, so hundreds of places still take only seconds
+  const order=first?[at]:rows.slice(0,at+1).map((_,i)=>i);
+  let t=0;
+  const when=order.map((_,n)=>(t+=n===0?500:n<3?520:Math.max(4,380*Math.pow(.87,n-3))));
+  let n=0, lastTick=0, arrived=false, t0=performance.now();
+
+  function arrive(quiet){
+    arrived=true;
+    mine.classList.add('dr-you');
+    $('daily-count').textContent=dailyCountText(rows,d);
+    paintDailyYou(d.you);
+    $('daily-you').classList.add('dr-slide');
+    if(quiet) return;
+    const place=you.pos, prize=dailyPrizeFor(place,you.score);
+    if(at<3&&place<=3){
+      dailyCelebrate(mine,place===1?"You're first today!":`${ordinal(place)} place!`,place===1);
+      if(place===1) SFX.play('gameWin'); else SFX.play('rankUp',2);
+    }else{
+      SFX.play('rankUp',1);
+      if(prize) dailyCelebrate(mine,`${ordinal(place)} place!`,false);
+    }
+  }
+  function rest(skipped){
+    let k=0;
+    const end=Math.min(rows.length,Math.max(100,at+30));
+    for(let i=0;i<Math.min(3,rows.length);i++) if(!shown.has(i)) put(i,200*k++);
+    const more=[];
+    for(let i=3;i<end;i++) if(!shown.has(i)) more.push(dailyRowHTML(rows[i],'dr-in'));
+    tbody.insertAdjacentHTML('beforeend',more.join(''));
+    if(at>=3&&mine){   // bring your line to the middle, so the places just below you show too
+      const to=box.scrollTop+mine.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;
+      box.scrollTo({top:Math.max(0,to),behavior:skipped?'auto':'smooth'});
+    }else box.scrollTop=0;
+    cancelDailyReveal();
+    if(lastDailyStatus) paintDailyStatus(lastDailyStatus);   // now the place may show beside your score
+  }
+  function step(){
+    if(dailyReveal!==run) return;
+    const now=performance.now()-t0;
+    let moved=false;
+    while(n<order.length&&when[n]<=now){ put(order[n]); n++; moved=true; }
+    if(moved){
+      box.scrollTop=box.scrollHeight;
+      $('daily-count').textContent=ordinal(rows[order[n-1]].pos)+'…';
+      if(n<order.length&&now-lastTick>60){ lastTick=now; SFX.play('creditTick',n/order.length); }
+    }
+    if(n<order.length){ run.timer=setTimeout(step,16); return; }
+    arrive(false);
+    run.timer=setTimeout(()=>rest(false),first?1300:at<3?900:650);
+  }
+  run.skip=()=>{
+    clearTimeout(run.timer);
+    while(n<order.length) put(order[n++]);
+    if(!arrived) arrive(true);
+    rest(true);
+  };
+  run.timer=setTimeout(step,16);
+}
+function dailyCelebrate(target,text,big){
+  const wrap=$('daily-board-wrap');
+  const w=wrap.getBoundingClientRect(), r=target.getBoundingClientRect();
+  const fx=document.createElement('div'); fx.className='dr-fx';
+  fx.style.left=(r.left-w.left+r.width/2)+'px';
+  fx.style.top=(r.top-w.top+r.height/2)+'px';
+  const count=big?44:18;
+  let h='';
+  for(let k=0;k<count;k++){
+    const a=k/count*6.283+Math.random()*.3, far=(big?80:45)+Math.random()*(big?120:40);
+    h+=`<i style="--dx:${Math.cos(a)*far}px;--dy:${Math.sin(a)*far*.7}px;--d:${(Math.random()*(big?.5:.15)).toFixed(2)}s"></i>`;
+  }
+  fx.innerHTML=h;
+  const banner=document.createElement('div'); banner.className='dr-banner'; banner.textContent=text;
+  // under the podium, or under your own line when that is in the list, so it never covers it
+  banner.style.top=((target.tagName==='TR'?r.bottom+8:$('daily-prizes').getBoundingClientRect().bottom-6)-w.top)+'px';
+  wrap.append(fx,banner);
+  setTimeout(()=>{ fx.remove(); banner.remove(); },2900);
+}
+// a tap on the board while it counts down jumps to the end (and does not open the profile under the finger)
+$('daily-board-wrap').addEventListener('click',e=>{
+  if(dailyReveal&&dailyReveal.skip){ e.stopPropagation(); e.preventDefault(); dailyReveal.skip(); }
+},true);
 socket.on('dailyError',d=>{
   if(!$('s-daily').classList.contains('active')){ toast('err-menu',d.msg); return; }
   // A refusal ("already played today") arrives on the same channel as a
@@ -9734,7 +9940,8 @@ socket.on('dailyResult',d=>{
   checkUnlocksSoon();
   // Credits are banked server-side from the server's own copy of the
   // score (see submitDailyResult); this only reports what was paid.
-  if(d.credits) queueCreditTally(d.credits);
+  if(dailyReveal){ dailyReveal.credits=d.credits||0; askDailyBoard(); }
+  else if(d.credits) queueCreditTally(d.credits);
   lastDailyResult=d;
   // A guest's attempt isn't banked anywhere, so they're free to play again
   // — don't mark the tile as done for them.
@@ -16524,6 +16731,10 @@ socket.on('finalCreditsOk',d=>{
   if(d.credits&&d.credits[me]>0) queueCreditTally(d.credits[me]);
 });
 function renderFinal(G){
+  if(G.daily&&account&&!offline.on){
+    if(G.code!==dailyRevealedRoom) startDailyReveal(G);
+    return;
+  }
   show('final');
   checkUnlocksSoon();   // the game just finished: anything it unlocked pops up in a moment
   const isDaily=!!G.daily;

@@ -2569,10 +2569,11 @@ function submitDailyResult(G) {
   const tricksWon = p.tricks.length / 4;
   const shotMoon = G.moonShooter === 0;
   const socketId = p.socketId;
+  const accountId = p.accountId;   // the player can leave before the writes below are done
   const payload = { date: G.dailyDate, score, tricksWon, shotMoon, streak: null, position: null, entries: null,
                     credits: DAILY_CREDIT_FLOOR + Math.round(Math.max(0, score) * DAILY_CREDIT_PER_POINT) };
 
-  if (!DB_ENABLED || !p.accountId) {
+  if (!DB_ENABLED || !accountId) {
     // Guests still get their score and the day's deal; they just don't
     // appear on the leaderboard and don't carry a streak.
     // Guests earn nothing anywhere in this system, so the credit figure is
@@ -2584,16 +2585,16 @@ function submitDailyResult(G) {
   // Same retry policy as every other stat write — a Railway blip must not
   // silently cost someone their streak.
   trackStat(async () => {
-    await db.recordDailyScore(p.accountId, G.dailyDate, score, tricksWon, shotMoon);
-    const streak = await db.bumpDailyStreak(p.accountId, G.dailyDate);
+    await db.recordDailyScore(accountId, G.dailyDate, score, tricksWon, shotMoon);
+    const streak = await db.bumpDailyStreak(accountId, G.dailyDate);
     // Flat floor for showing up, plus a straight multiplier on a positive
     // finish only. Deliberately simpler than the multiplayer formula: this
     // is one attempt a day, not a placement, so there is nothing to clamp
     // against. Keyed on the date, so the whole block stays safe to retry.
     const dailyCredits = DAILY_CREDIT_FLOOR
       + Math.round(Math.max(0, score) * DAILY_CREDIT_PER_POINT);
-    await db.grantCredits(p.accountId, dailyCredits, 'daily_reward', G.dailyDate);
-    const standing = await db.getDailyStanding(p.accountId, G.dailyDate);
+    await db.grantCredits(accountId, dailyCredits, 'daily_reward', G.dailyDate);
+    const standing = await db.getDailyStanding(accountId, G.dailyDate);
     if (socketId) {
       io.to(socketId).emit('dailyResult', {
         ...payload,
@@ -2627,10 +2628,11 @@ function forfeitDailyChallenge(G) {
   if (G.dailySubmitted) return;   // already finished for real — don't overwrite a real score
   G.dailySubmitted = true;
   const p = G.players[0];
-  if (!DB_ENABLED || !p.accountId) return;   // guests bank nothing either way, win or lose
+  const accountId = p.accountId;   // the seat is cleared right after a Leave, while the writes are still running
+  if (!DB_ENABLED || !accountId) return;   // guests bank nothing either way, win or lose
   trackStat(async () => {
-    await db.recordDailyScore(p.accountId, G.dailyDate, DAILY_FORFEIT_SCORE, 0, false);
-    await db.bumpDailyStreak(p.accountId, G.dailyDate);
+    await db.recordDailyScore(accountId, G.dailyDate, DAILY_FORFEIT_SCORE, 0, false);
+    await db.bumpDailyStreak(accountId, G.dailyDate);
   });
 }
 
@@ -13703,7 +13705,7 @@ io.on('connection', (socket) => {
   // so a new day with no score yet is locked again with no extra state to
   // clear. Enforced here, not just hidden client-side, same "don't trust
   // the client to hide it" reasoning as getCampaignFriendsResults.
-  socket.on('getDailyLeaderboard', async ({ accountToken }) => {
+  socket.on('getDailyLeaderboard', async ({ accountToken, reveal }) => {
     const date = dailyDateKey();
     // The prize table travels with every board reply so the client shows what
     // the server actually pays (DAILY_PODIUM_CREDITS) instead of its own copy;
@@ -13717,12 +13719,14 @@ io.on('connection', (socket) => {
       // score to unlock the board with — always locked for a guest.
       const mine = acct ? await db.getDailyScore(acct.id, date) : null;
       if (!mine) return socket.emit('dailyLeaderboardOk', { date, rows: [], you: null, locked: true, ...prizeInfo });
-      const rows = await db.getDailyLeaderboard(date, 100);
       // Sent whenever the player has a score today, even if they're
       // already visible in the top 100 — the client pins it to the bottom
       // of the board as a permanent "you are here", not as an
       // outside-the-list fallback the way the ranked ladder does.
       const standing = await db.getDailyStanding(acct.id, date);
+      // Right after the hand the client counts down the board to the player's own line, so it needs every row down to there.
+      const limit = reveal && standing ? Math.min(1000, Math.max(100, standing.entries)) : 100;
+      const rows = await db.getDailyLeaderboard(date, limit);
       const you = standing ? {
         accountId: acct.id, position: standing.position, entries: standing.entries,
         nickname: acct.nickname, avatar: acct.avatar, score: standing.score,
@@ -14097,6 +14101,8 @@ io.on('connection', (socket) => {
     // G here rather than client-side, since the room may be closed (and
     // the client's own state cleared) by the time this is handled.
     socket.emit('leftRoom', { campaign: !!G.campaign, daily: !!G.daily && !G.dailySubmitted });
+    // Banked BEFORE the seat is handed over below, which clears the account it is filed under.
+    if (G.daily) forfeitDailyChallenge(G);
 
     if (G.phase === 'lobby' || G.phase === 'final') {
       // Free the seat entirely

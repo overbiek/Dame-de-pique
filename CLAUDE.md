@@ -5682,3 +5682,14 @@ Rules:
 - `sw.js` `networkFirst` now asks the server with `cache: 'no-cache'` and `waitUntil`s the save, so a slow answer still replaces the saved copy.
 - `reloadIfNewer()` (index.html) compares the page's `Last-Modified` with a `HEAD /` on start, on return, on `pageshow` and on every `show('menu')`, and reloads once per
   version, **only on the menu** (never a game, tutorial, tour, offline game or pending link). A deploy changes that date.
+
+## Daily Challenge: the rank reveal after today's hand (2026-12-27)
+- A logged-in player no longer sees the final screen for a daily hand: after the round summary `renderFinal` calls `startDailyReveal`, which
+  forgets the room, shows the Daily screen and waits for `dailyResult` before asking for the board (`getDailyLeaderboard {reveal:true}`, every
+  row down to your own, capped at 1000). Guests keep the final screen.
+- `runDailyReveal` fills the board from 1st downwards, accelerating, to your line; first place (incl. a tie, if within the three cards) shows
+  at once. Banner and sparks for the top three, a tap on the board skips, leaving the screen cancels (`cancelDailyReveal` in `show()`), reduced
+  motion draws the plain board. Your place beside the score and the credit popup are held back until it ends.
+- **Leaving mid-hand banked nothing** (fixed): `leaveRoom` cleared the seat's `accountId` before `closeRoom` reached `forfeitDailyChallenge`.
+  It is now called before the seat is cleared, and both daily writers copy `accountId` before their awaits.
+- Tested on the real server with PGlite (one real hand, 415 rows, 667x375 and 915x412). NOT tested on a phone or against Railway's Postgres.

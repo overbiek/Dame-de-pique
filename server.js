@@ -5157,7 +5157,8 @@ const CAMPAIGN_LEVELS = {
            parseHand('4♣ 8♥ 7♦ K♦ 6♥ 2♣ 7♠ 6♦ Q♦ J♥ 10♦ J♠ Q♠'),
            parseHand('10♣ 2♥ 8♥ 3♠ 8♠ 9♦ 3♥ K♦ 4♥ 2♠ Q♦ K♥ A♠'),
          ],
-         objective: { type: 'score', min: 50, gold: 51 } },
+         // Retuned (simulation, 600 runs, normal AI): was 50/51 (clear 3.2%, gold 2.7%), now 34/44 (clear 12%, gold 6%).
+         objective: { type: 'score', min: 34, gold: 44 } },
 
   // ═══ House of Clubs, Chapter 10: The Root Crown Chamber (291-300) ═══
   // House of Clubs' own finale — same rotation mechanism as Chapters 8-9

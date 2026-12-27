@@ -5791,7 +5791,11 @@ html.landscape-mode #s-campaign .camp-bg{position:fixed}
   font-family:var(--font-num);font-variant-numeric:tabular-nums;
   font-size:12px;font-weight:600;color:var(--cream);
 }
-.camp-refill{font-size:9px;letter-spacing:.04em;color:var(--muted);margin-left:2px;white-space:nowrap}
+/* The countdown must not move anything as it ticks: fixed-width digits, and room reserved for the longest text ("Next in 60:00",
+   13 characters) so dropping from 10:00 to 9:59 doesn't shrink the pill either. */
+.camp-refill{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:.04em;
+  color:var(--muted);margin-left:2px;white-space:nowrap}
+.camp-refill:not(:empty){display:inline-block;min-width:calc(13ch + .52em)}
 
 .camp-route-wrap{
   position:absolute;left:0;right:0;bottom:14px;

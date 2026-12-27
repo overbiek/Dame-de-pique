@@ -68,7 +68,7 @@ const CSS=`#wtmap{
 #wtmap #wm-lvl.on~#wm-credit{display:none}
 #wtmap #wm-att{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:rgba(2,6,5,.72);border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap}
 #wtmap #wm-att .n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--cream)}
-#wtmap #wm-att .r{font-size:9px;letter-spacing:.04em;color:var(--muted)}
+#wtmap #wm-att .r{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:9px;letter-spacing:.04em;color:var(--muted);display:inline-block;min-width:calc(13ch + .52em)}
 #wtmap #wm-att .r:empty{display:none}
 #wtmap #wm-seat small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
 #wtmap #wm-seat strong{font-family:var(--num);font-size:17px;color:var(--brass-hi);font-weight:600}

@@ -5701,7 +5701,8 @@ const CAMPAIGN_LEVELS = {
            parseHand('2♠ 4♥ 5♦ 7♣ A♥ 8♣ 3♠ 8♦ Q♣ 2♥ 2♣ 9♥ A♣'),
            parseHand('K♥ 9♣ K♦ 10♣ 4♥ 6♠ 8♣ A♠ 9♠ 2♦ 3♣ A♦ 10♦'),
          ],
-         objective: { type: 'score', min: 127, gold: 138 } },
+         // Retuned (simulation, 400 runs, normal AI): was 127/138 (clear 0.3%, gold 0.3%), now 67/100 (clear 5%, gold 1%).
+         objective: { type: 'score', min: 67, gold: 100 } },
 
   // ═══ House of Diamonds, Chapter 40: levelStart 391 (finale) ═══
   391: { id: 391, chapter: 40, type: 'Normal', forcePassDir: 'left', hands: 1,

@@ -28,6 +28,9 @@ AFRICA_FOLDERS = {c: c for c in ('egy', 'tun', 'mar', 'dza', 'gha', 'nga', 'uga'
 # South America: the same layout as Africa (col_01.jpg ...).
 SA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'South America', 'local portraits')
 SA_FOLDERS = {c: c for c in ('col', 'ven', 'sur', 'bra', 'ecu', 'per', 'bol', 'chl', 'ury', 'arg')}
+# North and Middle America: the same layout (tto_01.jpg ...).
+NA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'North America', 'local portraits')
+NA_FOLDERS = {c: c for c in ('tto', 'pan', 'cri', 'gtm', 'mex', 'dom', 'jam', 'cub', 'can', 'usa')}
 OUT_PX = 384
 sys.path.insert(0, HERE)
 import make_portrait as mp
@@ -123,9 +126,10 @@ if os.environ.get('WT_CUTOUT') == 'model':
 
 
 def find_src(cc, nn):
-    if cc in ASIA_FOLDERS or cc in AFRICA_FOLDERS or cc in SA_FOLDERS:
+    if cc in ASIA_FOLDERS or cc in AFRICA_FOLDERS or cc in SA_FOLDERS or cc in NA_FOLDERS:
         d = (os.path.join(ASIA_SRC, ASIA_FOLDERS[cc]) if cc in ASIA_FOLDERS
-             else os.path.join(AFRICA_SRC, AFRICA_FOLDERS[cc]) if cc in AFRICA_FOLDERS else os.path.join(SA_SRC, SA_FOLDERS[cc]))
+             else os.path.join(AFRICA_SRC, AFRICA_FOLDERS[cc]) if cc in AFRICA_FOLDERS
+             else os.path.join(NA_SRC, NA_FOLDERS[cc]) if cc in NA_FOLDERS else os.path.join(SA_SRC, SA_FOLDERS[cc]))
         for f in sorted(os.listdir(d)):
             stem, ext = os.path.splitext(f)
             if ext.lower() in ('.jpg', '.jpeg', '.png', '.webp') and stem.lower().replace('-', '_') == '%s_%s' % (cc, nn):
@@ -162,6 +166,9 @@ SETTINGS = {
     'grey-peel': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70', WT_PEEL='75', WT_PEEL_CHROMA='20', WT_PEEL_SPLIT='0.60'),
     'grey-wide': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70'),
     'nobottom': dict(WT_TOL_TOP='26', WT_TOL='15', WT_SPLIT='0.80', WT_NOBOTTOM='1'),
+    # shoulders kept solid for a grey shirt under a bald head; 'white' trims haze round white hair without peeling it
+    'solid': dict(WT_BODY='0.66', WT_NOBOTTOM='1'),
+    'white': dict(WT_TOL_TOP='28', WT_TOL='12', WT_SPLIT='0.66', WT_HOLES='300'),
 }
 TUNED = {
     'chl': {'02': 'peel', '04': 'peel', '08': 'peel', '10': 'peel-up', '14': 'peel-up', '16': 'peel-up', '18': 'peel-up', '19': 'grey-wide', '20': 'peel-up+body',
@@ -183,6 +190,11 @@ TUNED = {
     'dza': {'02': 'hair', '16': 'grey', '18': 'hair', '19': 'hair', '27': 'hair'},
     'nga': {'08': 'grey2', '10': 'hair', '11': 'grey'},
     'zaf': {'05': 'grey', '08': 'hair', '11': 'grey', '12': 'wide', '14': 'wider', '18': 'wide', '19': 'hair2', '24': 'wide+body'},
+    'tto': {'02': 'peel', '04': 'peel-up', '08': 'peel-up', '09': 'solid', '11': 'grey-wide', '16': 'peel-up', '24': 'peel-warm', '26': 'peel-up', '27': 'peel-warm'},
+    'pan': {'06': 'grey-peel', '15': 'grey-wide', '16': 'peel-warm', '22': 'peel-up', '24': 'peel-up'},
+    'cri': {'02': 'peel-up', '06': 'peel-up', '08': 'peel-up', '10': 'peel-up', '14': 'white', '16': 'peel', '22': 'peel-up', '24': 'peel', '26': 'peel-up'},
+    'gtm': {'06': 'peel-up', '12': 'peel-warm', '13': 'peel-up', '16': 'peel-up', '18': 'peel-warm', '22': 'peel-up'},
+    'mex': {'04': 'peel-up', '07': 'grey-wide', '08': 'peel-warm', '10': 'peel-warm', '12': 'peel-up', '16': 'grey-wide', '22': 'peel-up', '24': 'peel-up'},
 }
 
 

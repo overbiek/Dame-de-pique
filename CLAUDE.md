@@ -5729,3 +5729,9 @@ Rules:
 - `WT_PEEL` (settings `peel*`) removes the soft grey haze beside dark or coloured hair by growing the backdrop into low-colour pixels near
   its brightness. It eats grey and white hair and beards, and grey or patterned clothes unless limited (`WT_PEEL_SPLIT`, `WT_BODY`), so look at
   each picture at full size. Grey clothes without haze: `grey-wide`.
+
+## North American local portraits: the first five countries (2026-12-28)
+- Trinidad, Panama, Costa Rica, Guatemala and Mexico have their 27 seats (`WT_LOCALS`, the client list, `locals/<cc>/`). Sources:
+  `afbeeldingen/World Tour/North America/local portraits/<cc>/`. The Dominican Republic lacks `dom_26`; Jamaica, Cuba, Canada and the USA
+  have no pictures yet, so those five countries still show the one generic local.
+- Two presets were added: `solid` (keeps the shoulders of a grey shirt whole) and `white` (trims haze round white hair without peeling).

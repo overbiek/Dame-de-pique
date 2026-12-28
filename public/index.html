@@ -3877,6 +3877,8 @@ html.landscape-mode #s-draw .dcw.is-win:has(>.rank-art) .slot-name{color:var(--r
 .set-song{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
 .set-song b{color:var(--cream);font-weight:600}
 #set-email-card .set-hint{margin:2px 0 8px}
+.set-email-ok{margin:6px 0 2px;font-size:.86rem;font-weight:700;color:var(--ddp-pos)}
+#set-email-addr{overflow-wrap:anywhere}
 /* The recovery email lives in the LEFT rail, under the Settings title, at the
    bottom (rows 4-5 are the rail's auto rows; row 3 is the flexible one). It is a
    direct child of .center-wrap, so the shared rule would push it into the body
@@ -7121,9 +7123,17 @@ html.wt-av .dealer-badge{z-index:3}
          saveEmail() and the authOk prefill did not change. Logged-in only. -->
     <div class="set-card" id="set-email-card" style="display:none">
       <label class="set-label" for="pv-email">Recovery email</label>
-      <p class="set-hint">Only used to reset a forgotten password.</p>
-      <input type="email" id="pv-email" autocomplete="email" placeholder="you@example.com">
-      <button class="btn btn-ghost btn-block" onclick="saveEmail()" style="margin-top:8px">Save email</button>
+      <div id="set-email-edit">
+        <p class="set-hint">Only used to reset a forgotten password.</p>
+        <input type="email" id="pv-email" autocomplete="email" placeholder="you@example.com">
+        <button class="btn btn-ghost btn-block" onclick="saveEmail()" style="margin-top:8px">Save email</button>
+      </div>
+      <!-- Once an address is on the account, the box gives way to this -->
+      <div id="set-email-done" style="display:none">
+        <p class="set-email-ok">✓ Address saved successfully</p>
+        <p class="set-hint" id="set-email-addr"></p>
+        <a href="#" class="link-inline" onclick="event.preventDefault();editEmail()">Change</a>
+      </div>
     </div>
   </div>
 </section>
@@ -13727,6 +13737,15 @@ function saveEmail(){
   lastAuthAction='updateEmail';
   socket.emit('updateEmail',{token:accountToken,email});
 }
+var emailEditing=false;   // var: authOk can call renderEmailCard before this line runs
+// An account with an address shows the confirmation instead of the input, until "Change" is tapped.
+function renderEmailCard(){
+  const saved=!!(account&&account.email)&&!emailEditing;
+  $('set-email-edit').style.display=saved?'none':'';
+  $('set-email-done').style.display=saved?'':'none';
+  $('set-email-addr').textContent=saved?account.email:'';
+}
+function editEmail(){ emailEditing=true; renderEmailCard(); $('pv-email').focus(); }
 
 /* ── Settings screen (#s-settings) ──
    Sound/Music switches + volume, the recovery email, account deletion and the
@@ -13734,6 +13753,7 @@ function saveEmail(){
    here from My Account, so saveEmail() and the authOk prefill are unchanged. */
 function goSettings(){
   show('settings');
+  emailEditing=false;
   updateSfxToggleUI(); updateMusicToggleUI();
   const sv=loadVol(SVK), mv=loadVol(MVK);
   $('set-sfx-vol').value=sv; $('set-sfx-val').textContent=sv+'%';
@@ -13748,6 +13768,7 @@ function renderSettingsAccount(){
   $('set-account-user').style.display=on?'block':'none';
   $('set-email-card').style.display=on?'block':'none';
   if(on&&$('pv-email')) $('pv-email').value=account.email||'';
+  renderEmailCard();
   cancelDeleteAccount();
 }
 function openDeleteAccount(){
@@ -15121,10 +15142,7 @@ socket.on('authOk',d=>{
   }else if(lastAuthAction==='updateEmail'){
     renderAccountUI();
     if($('pv-email')) $('pv-email').value=account.email||'';
-    // On Settings the recovery email sits in the narrow left rail, which has no
-    // spare height for an inline "Saved." line - say it in the banner instead.
-    if($('s-settings').classList.contains('active')) showBanner('Email saved.',{dot:'gold'});
-    else toast('pv-saved','Saved.');
+    emailEditing=false;   // the card itself now says it is saved (renderEmailCard below)
   }else{ // resume (silent — this fires on every page load if a token is stored)
     renderAccountUI();
     if($('s-personal').classList.contains('active')){
@@ -15134,6 +15152,7 @@ socket.on('authOk',d=>{
     }
     if($('pv-email')) $('pv-email').value=account.email||'';
   }
+  renderEmailCard();
 });
 socket.on('authError',d=>{
   if(lastAuthAction==='resume'){

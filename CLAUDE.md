@@ -5752,3 +5752,7 @@ Rules:
   only delivers to its own account. `PUBLIC_URL` must be set (no trailing slash) or the reset link points at localhost.
 - Changing the script: Deploy, Manage deployments, edit, New version (keeps the same address).
 - Tested end to end on PGlite with a stand-in script. NOT tested with real Google or a real inbox.
+
+## Settings: the recovery email card confirms itself (2026-12-28)
+- With an address on the account the input gives way to "Address saved successfully", the address and a Change link
+  (`renderEmailCard`, `emailEditing`). The old "Email saved." banner on Settings was easy to miss and is gone.

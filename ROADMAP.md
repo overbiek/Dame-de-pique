@@ -20,7 +20,7 @@ what protects you once strangers are playing.
 | World Tour: Europe, Asia, Africa, South and North America (500 tables) | Live, some local portraits missing |
 | World Tour: Oceania | No movie script yet |
 | Privacy policy, data deletion page, in-app account deletion | Done |
-| Password reset | Built, never tested with a real email |
+| Password reset | Done, tested with a real email (sent through the game's Gmail) |
 | Report and block players, name filter, terms of use | Not built |
 | Android app and store listing | Not started |
 
@@ -32,8 +32,7 @@ The game runs at `dame-de-pique-production.up.railway.app`.
   name, and Google [requires reporting and blocking](https://support.google.com/googleplay/android-developer/answer/9876937)
   for content made by users.
 - [ ] **Terms of use**, linked from the app next to the privacy policy.
-- [ ] **Test password reset** with a real email, and check the email key
-  (`RESEND_API_KEY`) is set on Railway.
+- [x] **Password reset** tested with a real email.
 - [ ] **Delete a test account** on the live server and check its data is gone.
 - [ ] **Get told when it crashes.** Today you only find out by reading the
   Railway logs.

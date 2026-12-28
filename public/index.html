@@ -7684,6 +7684,7 @@ html.wt-av .dealer-badge{z-index:3}
                expired token has no natural "back to login" state, and a
                fresh one is meant to be finished, not abandoned. -->
           <div id="reset-new-form" style="display:none">
+            <p id="reset-new-who" style="display:none;margin:0 0 8px;text-align:center">New password for <b id="reset-new-name" style="overflow-wrap:anywhere"></b></p>
             <input type="password" id="reset-new-password" autocomplete="new-password" placeholder="New password">
             <button class="btn btn-primary btn-block" onclick="submitResetPassword()">Set new password</button>
             <div id="err-reset-new" class="note bad" style="display:none"></div>
@@ -13720,7 +13721,21 @@ function openResetNewPasswordForm(){
   $('reset-new-form').style.display='block';
   $('reset-new-password').value='';
   $('err-reset-new').style.display='none';
+  $('reset-new-who').style.display='none';
+  socket.emit('checkResetToken',{token:resetToken});
 }
+// The link changes the account it was sent for, whoever is logged in on this device: say whose it is.
+socket.on('resetTokenInfo',d=>{
+  if(!resetToken) return;
+  if(d.username){
+    $('reset-new-name').textContent=d.username;
+    $('reset-new-who').style.display='';
+  }else{
+    const err=$('err-reset-new');
+    err.textContent='This reset link is invalid or has expired. Request a new one.';
+    err.style.display='';
+  }
+});
 function submitResetPassword(){
   const password=$('reset-new-password').value;
   if(!password||password.length<6){

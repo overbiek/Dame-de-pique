@@ -13007,6 +13007,19 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Whose password a reset link changes, so the new-password screen can say it. Only the holder of a
+  // working link learns the name.
+  socket.on('checkResetToken', async ({ token: rawToken } = {}) => {
+    if (!DB_ENABLED || !rawToken) return;
+    try {
+      const reset = await db.findValidPasswordReset(crypto.createHash('sha256').update(String(rawToken)).digest('hex'));
+      const account = reset && await db.findAccountById(reset.account_id);
+      socket.emit('resetTokenInfo', { username: account ? account.username : null });
+    } catch (e) {
+      console.error('checkResetToken error:', e.message);
+    }
+  });
+
   socket.on('resetPassword', async ({ token: rawToken, password }) => {
     if (!DB_ENABLED) return socket.emit('authError', { msg: 'Accounts aren\'t set up on this server yet.' });
     const p = String(password || '');
@@ -13021,7 +13034,7 @@ io.on('connection', (socket) => {
       }
       const passwordHash = await bcrypt.hash(p, 10);
       await db.updatePassword(reset.account_id, passwordHash);
-      await db.usePasswordReset(tokenHash);
+      await db.usePasswordResets(reset.account_id);
       // Every existing session is signed out, including this one if it
       // happened to be logged in elsewhere — the same "changing your
       // password logs you out everywhere" convention most accounts use.

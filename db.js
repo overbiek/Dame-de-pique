@@ -774,8 +774,9 @@ async function findValidPasswordReset(tokenHash) {
   return rows[0] || null;
 }
 
-async function usePasswordReset(tokenHash) {
-  await pool.query(`UPDATE password_resets SET used_at = now() WHERE token_hash = $1`, [tokenHash]);
+// A password change spends every open link of the account, not only the one that was used.
+async function usePasswordResets(accountId) {
+  await pool.query(`UPDATE password_resets SET used_at = now() WHERE account_id = $1 AND used_at IS NULL`, [accountId]);
 }
 
 async function updatePassword(accountId, passwordHash) {
@@ -2181,7 +2182,7 @@ module.exports = {
   createAccount, findAccountByUsername, findAccountById,
   createSession, findAccountByToken, deleteSession, updateProfile,
   setAccountEmail, findAccountByEmail, createPasswordReset, findValidPasswordReset,
-  usePasswordReset, updatePassword, deleteSessionsForAccount, deleteAccount,
+  usePasswordResets, updatePassword, deleteSessionsForAccount, deleteAccount,
   getOrCreateFriendCode, findAccountByFriendCode, addFriend, removeFriend, areFriends, getFriends,
   sendFriendRequest, acceptFriendRequest, declineFriendRequest, cancelFriendRequest,
   getIncomingFriendRequests, getFriendRequestStatus,

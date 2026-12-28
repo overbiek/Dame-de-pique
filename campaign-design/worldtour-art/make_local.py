@@ -25,6 +25,9 @@ ASIA_FOLDERS = {'sau': 'Saudi arabia', 'ind': 'India', 'tha': 'Thailand', 'vnm':
 # Africa: one folder per country code under Africa/local portraits (egy_01.jpg ...).
 AFRICA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'Africa', 'local portraits')
 AFRICA_FOLDERS = {c: c for c in ('egy', 'tun', 'mar', 'dza', 'gha', 'nga', 'uga', 'ken', 'tza', 'zaf')}
+# South America: the same layout as Africa (col_01.jpg ...).
+SA_SRC = os.path.join(ROOT, 'afbeeldingen', 'World Tour', 'South America', 'local portraits')
+SA_FOLDERS = {c: c for c in ('col', 'ven', 'sur', 'bra', 'ecu', 'per', 'bol', 'chl', 'ury', 'arg')}
 OUT_PX = 384
 sys.path.insert(0, HERE)
 import make_portrait as mp
@@ -69,6 +72,9 @@ def cutout_model(img):
     tol_top = float(os.environ.get('WT_TOL_TOP', tol))      # looser above WT_SPLIT (only hair and backdrop up there): removes the lighter halo beside the head
     split = float(os.environ.get('WT_SPLIT', '0.70'))
     cand = res < np.where(ys < split * h, tol_top, tol)
+    capline = float(os.environ.get('WT_CAPLINE', '0'))       # a cap or hat the colour of the backdrop: above this height only a close match counts
+    if capline:
+        cand &= (ys >= capline * h) | (res < float(os.environ.get('WT_CAP_TOL', '9')))
     cand = ndi.binary_opening(cand, np.ones((3, 3), bool), iterations=2)       # cut thin bridges (single hairs) into the person
     lab, n = ndi.label(cand)
     if os.environ.get('WT_NOBOTTOM'):                       # a grey garment matches the backdrop: never start removing from the bottom or lower sides
@@ -111,8 +117,9 @@ if os.environ.get('WT_CUTOUT') == 'model':
 
 
 def find_src(cc, nn):
-    if cc in ASIA_FOLDERS or cc in AFRICA_FOLDERS:
-        d = os.path.join(ASIA_SRC, ASIA_FOLDERS[cc]) if cc in ASIA_FOLDERS else os.path.join(AFRICA_SRC, AFRICA_FOLDERS[cc])
+    if cc in ASIA_FOLDERS or cc in AFRICA_FOLDERS or cc in SA_FOLDERS:
+        d = (os.path.join(ASIA_SRC, ASIA_FOLDERS[cc]) if cc in ASIA_FOLDERS
+             else os.path.join(AFRICA_SRC, AFRICA_FOLDERS[cc]) if cc in AFRICA_FOLDERS else os.path.join(SA_SRC, SA_FOLDERS[cc]))
         for f in sorted(os.listdir(d)):
             stem, ext = os.path.splitext(f)
             if ext.lower() in ('.jpg', '.jpeg', '.png', '.webp') and stem.lower().replace('-', '_') == '%s_%s' % (cc, nn):
@@ -135,8 +142,21 @@ SETTINGS = {
     'grey': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70'),
     'grey2': dict(WT_TOL_TOP='22', WT_TOL='6', WT_SPLIT='0.50', WT_NOBOTTOM='1', WT_BODY='0.70', WT_CLOSE='7'),
     'scarf': dict(WT_TOL_TOP='9', WT_TOL='6', WT_SPLIT='0.50', WT_NOBOTTOM='1', WT_BODY='0.70', WT_CLOSE='7'),
+    # South American champion pictures (27): the settings their gold-seal cut needed
+    'sa-champ': dict(WT_TOL_TOP='28', WT_SPLIT='0.75', WT_HOLES='300'),
+    'cap': dict(WT_TOL_TOP='30', WT_TOL='15', WT_SPLIT='0.75', WT_CAPLINE='0.36', WT_CAP_TOL='9'),
+    'cap2': dict(WT_TOL_TOP='30', WT_TOL='12', WT_SPLIT='0.72', WT_CAPLINE='0.40', WT_CAP_TOL='6', WT_HOLES='300'),
+    'cap3': dict(WT_TOL_TOP='36', WT_TOL='15', WT_SPLIT='0.72', WT_CAPLINE='0.42', WT_CAP_TOL='8'),
+    'denim': dict(WT_TOL_TOP='28', WT_SPLIT='0.60', WT_TOL='8', WT_HOLES='300'),
 }
 TUNED = {
+    'col': {'02': 'wide', '04': 'wide', '07': 'wide', '08': 'wide', '10': 'wider', '18': 'hair', '22': 'wide', '26': 'hair+body', '27': 'sa-champ'},
+    'ven': {'02': 'wide+body', '04': 'wide', '08': 'grey', '14': 'wide', '16': 'hair', '22': 'cap'},
+    'sur': {'12': 'hair', '21': 'grey', '24': 'wide', '27': 'sa-champ'},
+    'bra': {'11': 'grey', '16': 'hair+body', '24': 'wide+body', '27': 'denim'},
+    'ecu': {'08': 'cap2', '13': 'grey', '27': 'sa-champ'},
+    'per': {'02': 'wide', '13': 'wide', '14': 'hair', '24': 'wide+body', '27': 'sa-champ'},
+    'bol': {'04': 'wide'},
     'egy': {'08': 'hair', '16': 'hair', '23': 'hair'},
     'tun': {'02': 'hair2', '08': 'hair', '22': 'hair', '24': 'hair+body', '27': 'hair'},
     'mar': {'04': 'hair', '08': 'scarf', '10': 'hair', '15': 'grey', '24': 'hair'},

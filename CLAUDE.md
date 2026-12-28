@@ -5693,3 +5693,9 @@ Rules:
 - **Leaving mid-hand banked nothing** (fixed): `leaveRoom` cleared the seat's `accountId` before `closeRoom` reached `forfeitDailyChallenge`.
   It is now called before the seat is cleared, and both daily writers copy `accountId` before their awaits.
 - Tested on the real server with PGlite (one real hand, 415 rows, 667x375 and 915x412). NOT tested on a phone or against Railway's Postgres.
+
+## South American local portraits: seven of ten countries (2026-12-28)
+- col ven sur bra ecu per bol have their 27 seats (`WT_LOCALS`, the client list, `locals/<cc>/`). Sources:
+  `afbeeldingen/World Tour/South America/local portraits/<cc>/`. Chile has only 2 raw pictures, Uruguay and Argentina none: they stay generic.
+- Cut with `WT_CUTOUT=model`; the per-portrait fixes are in `TUNED` in `make_local.py`. New `WT_CAPLINE` / `WT_CAP_TOL`: a cap the colour of
+  the backdrop is only removed on a close match above that height (`cap`, `cap2` settings).

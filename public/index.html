@@ -1084,6 +1084,28 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .cs-empty p{margin:6px 0 12px;font-size:.86rem;color:var(--muted)}
 @media (orientation:portrait) and (max-width:460px){ .cs-lens{grid-template-columns:1fr 1fr} }
 
+/* ══ Ranked ══ Same cards: your rank with the way to the next division, Find match, the leaderboard. */
+#ranked-home>*+*,#ranked-queue>*+*{margin-top:10px}
+.rk-top{display:flex;align-items:center;gap:14px}
+.rk-emblem{flex:0 0 auto;width:64px;height:64px;display:grid;place-items:center}
+.rk-emblem img{display:block;width:100%;height:100%;object-fit:contain}
+.rk-emblem:empty{display:none}
+.rk-q{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 1.5rem/1 'Playfair Display',serif;color:var(--gold-hi);
+  background:rgba(var(--ddp-brass-rgb),.16);border:1.5px solid rgba(var(--ddp-brass-rgb),.55)}
+.rk-txt{flex:1;min-width:0}
+.rk-txt b{display:block;font:700 1.45rem/1.15 'Playfair Display',serif;font-variant-numeric:lining-nums;color:var(--gold-hi)}
+.rk-txt small{display:block;margin-top:2px;font-size:.8rem;line-height:1.35;color:var(--muted)}
+.rk-pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:13px 0 6px}
+.rk-pips i{height:9px;border-radius:5px;background:rgba(var(--ddp-ink-rgb),.16)}
+.rk-pips i.on{background:var(--gold-hi)}
+.rk-leg:not(:has(span:not(:empty))){display:none}
+.rk-leg span:last-child{margin-left:auto}
+.rk-link{margin-bottom:0}
+.rk-search .rk-txt b{font-size:1.15rem}
+.rk-spin{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:3px solid rgba(var(--ddp-brass-rgb),.25);border-top-color:var(--gold-hi);animation:rkSpin 1s linear infinite}
+@keyframes rkSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rk-spin{animation:none}}
+
 /* ══ Daily Challenge ══ */
 /* The leaderboard is the screen: a podium for the top three, the rest in a list, your own place pinned under it. Your score and
    streaks are a quiet column beside it. Same flat cards as the menu and Statistics. */
@@ -4836,6 +4858,12 @@ html.landscape-mode #s-landing>.center-wrap>.exit-row{grid-row:6}
   html.landscape-mode #s-landing .cs-lens{gap:6px;margin-bottom:7px}
   html.landscape-mode #s-landing .cs-len{padding:6px 2px}
   html.landscape-mode #s-landing #casual-ready>*+*{margin-top:7px}
+  html.landscape-mode #s-ranked .sx-card:not(.sx-keys){padding:9px 11px}
+  html.landscape-mode #s-ranked .rk-emblem{width:52px;height:52px}
+  html.landscape-mode #s-ranked .rk-q{width:44px;height:44px;font-size:1.25rem}
+  html.landscape-mode #s-ranked .sx-track,html.landscape-mode #s-ranked .rk-pips{margin:9px 0 5px}
+  html.landscape-mode #s-ranked .rk-link{padding:8px 10px;margin-top:8px}
+  html.landscape-mode #s-ranked #ranked-home>*+*,html.landscape-mode #s-ranked #ranked-queue>*+*{margin-top:8px}
 }
 
 /* ── Daily Challenge: an even half/half split, not the narrow rail ──
@@ -7510,42 +7538,44 @@ html.wt-av .dealer-badge{z-index:3}
     <p class="tagline">Humans only &middot; no AI seats</p>
 
     <div id="ranked-noaccount" style="display:none">
-      <div class="empty-state">
-        <div class="empty-icon">⚔️</div>
-        <h3>Log in to play Ranked</h3>
-        <p>Ranked follows your account, not this device &mdash; log in or create one to start climbing the ladder.</p>
+      <div class="sx-card cs-empty">
+        <div class="sx-h">Log in to play Ranked</div>
+        <p>Ranked follows your account, not this device: log in or create one to start climbing the ladder.</p>
+        <button class="btn btn-primary btn-block" onclick="goPersonal()">Go to My Account</button>
       </div>
-      <button class="btn btn-primary btn-block" onclick="goPersonal()" style="margin-top:8px">Go to My Account</button>
     </div>
 
     <div id="ranked-home" style="display:none">
-      <div class="empty-state" id="ranked-home-status">
-        <div class="empty-icon">⚔️</div>
-        <h3 id="ranked-home-title">Loading&hellip;</h3>
-        <p id="ranked-home-sub"></p>
-      </div>
-      <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="startRankedQueue()">Find match</button>
-      <!-- Rank used to be its own main-menu tile; it now lives here
-           instead, as the natural "you're already looking at Ranked"
-           entry point. Plain .tile reuse — same deco-box-treated,
-           theme-aware component the menu tiles already are, so this
-           needed zero new CSS. -->
-      <button class="tile" style="margin-top:12px" onclick="goRank()">
-        <div class="tile-icon">◆</div>
-        <div class="tile-body">
-          <div class="tile-title">Rank</div>
-          <div class="tile-sub">Leaderboard &amp; your standing</div>
+      <div class="sx-card" id="ranked-home-status">
+        <div class="rk-top">
+          <span class="rk-emblem" id="rk-emblem"></span>
+          <span class="rk-txt"><b id="ranked-home-title">Loading&hellip;</b><small id="ranked-home-sub"></small></span>
         </div>
+        <div class="sx-track" id="rk-track" style="display:none"><i></i></div>
+        <div class="rk-pips" id="rk-pips" style="display:none"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="sx-leg rk-leg"><span id="rk-left"></span><span id="rk-right"></span></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startRankedQueue()">Find match</button>
+      <button class="cs-me rk-link" onclick="goRank()">
+        <span class="mm-ic">&#9670;</span>
+        <span><b>Rank</b><small>Leaderboard &amp; your standing</small></span>
+        <span class="mm-go"></span>
       </button>
     </div>
 
     <div id="ranked-queue" style="display:none">
-      <div class="empty-state">
-        <div class="empty-icon">⏳</div>
-        <h3>Searching for a match&hellip;</h3>
-        <p id="ranked-queue-status">Waiting 0s &middot; range &plusmn;100 MMR</p>
+      <div class="sx-card rk-search">
+        <div class="rk-top">
+          <span class="rk-spin" aria-hidden="true"></span>
+          <span class="rk-txt"><b>Searching for a match&hellip;</b><small>Four players, no computers</small></span>
+        </div>
       </div>
-      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="cancelRankedQueue()">Cancel</button>
+      <div class="sx-card sx-keys">
+        <div><b id="rq-time">0:00</b><span>waiting</span></div>
+        <div><b id="rq-range">&plusmn;100</b><span>MMR range</span></div>
+        <div><b id="rq-size">&ndash;</b><span>in queue</span></div>
+      </div>
+      <button class="btn btn-ghost btn-block" onclick="cancelRankedQueue()">Cancel</button>
     </div>
 
     <div class="exit-row" style="margin-top:14px">
@@ -14756,16 +14786,29 @@ function goRanked(){
   if(!account){ $('ranked-noaccount').style.display='block'; return; }
   if(rankedQueued){ $('ranked-queue').style.display='block'; return; }
   $('ranked-home').style.display='block';
-  $('ranked-home-title').textContent='Loading…';
-  $('ranked-home-sub').textContent='';
+  rankedCard({title:'Loading…'});
   socket.emit('getRankedProfile',{token:accountToken});
+}
+// The rank card on this screen. Whatever a state does not pass is hidden.
+function rankedCard(o){
+  $('ranked-home-title').textContent=o.title;
+  $('ranked-home-sub').textContent=o.sub||'';
+  $('rk-emblem').innerHTML=o.emblem||'';
+  $('rk-track').style.display=o.pct==null?'none':'block';
+  $('rk-track').firstElementChild.style.width=(o.pct||0)+'%';
+  $('rk-pips').style.display=o.played==null?'none':'grid';
+  [...$('rk-pips').children].forEach((el,i)=>el.classList.toggle('on',i<o.played));
+  $('rk-left').textContent=o.left||'';
+  $('rk-right').textContent=o.right||'';
 }
 function startRankedQueue(){
   if(!account) return;
   rankedQueued=true;
   $('ranked-home').style.display='none';
   $('ranked-queue').style.display='block';
-  $('ranked-queue-status').textContent='Waiting 0s · range ±100 MMR';
+  $('rq-time').textContent='0:00';
+  $('rq-range').textContent='±100';
+  $('rq-size').textContent='–';
   socket.emit('joinRankedQueue',{accountToken});
 }
 function cancelRankedQueue(){
@@ -14776,25 +14819,25 @@ function cancelRankedQueue(){
 socket.on('rankedQueueUpdate',d=>{
   if(!rankedQueued) return;
   const secs=Math.round(d.elapsedMs/1000);
-  $('ranked-queue-status').textContent=`Waiting ${secs}s · range ±${d.radius} MMR · ${d.queueSize} in queue`;
+  $('rq-time').textContent=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`;
+  $('rq-range').textContent=`±${d.radius}`;
+  $('rq-size').textContent=d.queueSize;
 });
 socket.on('rankedProfileOk',d=>{
   if(!$('s-ranked').classList.contains('active')) return;
-  const icon=$('ranked-home-status').querySelector('.empty-icon');
   if(d.isPlacement){
-    icon.textContent='⚔️';
-    $('ranked-home-title').textContent=`Placement Match ${d.placementGamesPlayed+1}/5`;
-    $('ranked-home-sub').textContent='Matchmaking already uses your real rating — your rank just stays hidden until placements finish.';
+    const n=d.placementGamesPlayed||0;
+    rankedCard({title:`Placement ${n+1} of 5`,sub:'Matchmaking already uses your real rating. Your rank shows after placements.',
+      emblem:'<span class="rk-q">?</span>',played:n,left:`${n} played`,right:`${5-n} to go`});
   }else{
-    icon.innerHTML=badgeImg(d.rank,56);
-    $('ranked-home-title').textContent=d.rank.label;
-    $('ranked-home-sub').textContent=`${d.mmr} MMR`;
+    const sp=d.span;
+    rankedCard({title:d.rank.label,sub:`${d.mmr.toLocaleString('en')} MMR`,emblem:badgeImg(d.rank,64),
+      pct:sp?rrPct(d.mmr,sp):null,right:sp?(sp.ceil!=null?`${sp.ceil-d.mmr} to ${sp.next.label}`:'Max rank'):''});
   }
 });
 socket.on('rankedProfileError',d=>{
   if(!$('s-ranked').classList.contains('active')) return;
-  $('ranked-home-title').textContent="Couldn't load your rank";
-  $('ranked-home-sub').textContent=d.msg;
+  rankedCard({title:"Couldn't load your rank",sub:d.msg});
 });
 socket.on('rankedMatchFound',d=>{
   rankedQueued=false;

@@ -5515,6 +5515,14 @@ before pushing.
 - Verified against the local server (guest): create with a picked length, a wrong code, offline and no-profile states,
   667x375 and 915x412, 16-20px root font, Clair. NOT verified: a real phone.
 
+## Ranked screen redesign (2026-12-28)
+- **Same cards as Casual Play.** Body: a rank card (`rankedCard()` fills emblem, label, MMR, bar to the next division from
+  `span`; five pips during placement), Find match, and a link card to the Rank leaderboard (no `.tile` here any more; only
+  the campaign hub still uses it). Searching shows a spinner card and waiting time / MMR range / players in queue
+  (`rq-time`, `rq-range`, `rq-size`, which replaced `ranked-queue-status`). The leaderboard screen itself (`#s-rank`) is unchanged.
+- Verified in the preview with a fake account and injected events (the local server has no database): ranked, placement,
+  searching, cancel, error and logged out, 667x375 and 915x412, 20px root font, Clair. NOT verified: a real match, a phone.
+
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres
   compiled to WASM, `npm i` in a scratch folder OUTSIDE the repo). Make a copy of `db.js`

@@ -1120,7 +1120,7 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .dc-mine>div:nth-child(n+3){border-top:1px solid var(--line)}
 .dc-mine b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:.95rem;font-weight:600;color:var(--cream);line-height:1.25}
 .dc-mine span{display:block;font-size:.66rem;color:var(--muted);line-height:1.25}
-#daily-board-wrap{
+#daily-board-wrap,#rank-board-wrap{
   display:flex;flex-direction:column;min-height:0;margin-top:16px;
   /* portrait has no height to bound it against, so cap it; landscape resets this and the grid row is the bound */
   max-height:70vh;
@@ -1174,6 +1174,12 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .daily-rows td.pos-col{width:2.4em;color:var(--faint)}
 .daily-rows td.score-col{text-align:right;font-weight:700;color:var(--cream)}
 .daily-rows tr.me td{background:rgba(var(--ddp-brass-rgb),.12);color:var(--gold-hi)}
+/* The ranked ladder is the same board: each card and row also names the rank. */
+.dc-rank{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;line-height:1.25;color:var(--muted)}
+.dc-top .rank-badge{margin:-3px 0}
+.daily-rows td.rank-col{white-space:nowrap;font-size:.76rem;color:var(--muted)}
+.daily-rows td.rank-col .rank-badge,.daily-you .rank-badge{margin-right:4px;vertical-align:-4px}
+.rk-mine{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.92rem;font-weight:600;color:var(--cream)}
 /* The reveal after today's hand: cards pop in, rows count down to your place, sparks and a banner for the top three. */
 #daily-board-wrap{position:relative}
 .dc-pl.dr-pop{animation:dr-pop .42s cubic-bezier(.2,1.4,.4,1) backwards}
@@ -3525,23 +3531,6 @@ html.landscape-mode #s-lobby #l-slots{row-gap:22px;column-gap:8px;margin:17px 0}
 
 /* ══ Ranked leaderboard ══ */
 .rank-badge{vertical-align:middle;display:inline-block}
-.lb-table td .rank-badge{margin-right:5px;margin-bottom:-4px}
-.lb-table{width:100%;border-collapse:collapse;font-size:.85rem}
-.lb-table th{text-align:left;color:var(--faint);font-size:.68rem;text-transform:uppercase;
-  letter-spacing:.05em;padding:0 8px 6px;border-bottom:1px solid var(--line)}
-.lb-table td{padding:7px 8px;border-bottom:1px solid var(--line)}
-.lb-table tr.me td{background:rgba(var(--ddp-brass-rgb),.08)}
-.lb-note{font-size:.74rem;color:var(--faint);text-align:center;margin-top:10px}
-#rank-you-bar{
-  display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;
-  align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
-  padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);
-  background:linear-gradient(0deg,var(--ddp-felt),rgba(var(--ddp-felt-rgb),.96) 70%,rgba(var(--ddp-felt-rgb),.85));
-  border-top:1px solid rgba(var(--ddp-brass-rgb),.34);
-  font-size:.82rem;color:var(--cream);
-}
-#rank-you-bar .you-pos{font-family:'Playfair Display',serif;font-weight:700;color:var(--gold-hi)}
-#rank-you-bar .you-mmr{color:var(--faint)}
 .mini-btn{font:600 .72rem 'DM Sans',sans-serif;padding:7px 13px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(108,182,255,.32);background:rgba(108,182,255,.10);color:var(--ddp-ai);flex:0 0 auto}
 .mini-btn.on{background:rgba(108,182,255,.26);border-color:rgba(108,182,255,.55)}
@@ -4826,10 +4815,6 @@ html.landscape-mode #s-stats .sx-keys span{font-size:.68rem}
 #friend-profile .fp-name{font-size:1.05rem}
 #friend-profile .hero-title{font-size:.5rem}
 }
-/* #rank-you-bar is position:fixed to the viewport bottom, so the
-   leaderboard has to reserve room or its last rows sit under it */
-html.landscape-mode #s-rank #rank-content{padding-bottom:52px}
-
 /* ── Casual Play: profile chip moves into the rail ──
    Everything else on this screen keeps the shared rail/body split
    (chrome left, one scrolling body panel right). The profile chip is
@@ -4893,20 +4878,32 @@ html.landscape-mode #s-daily>.center-wrap>#daily-board-wrap{
   overflow:hidden;padding:0;margin:0;max-height:none;border:1px solid var(--line);
 }
 html.landscape-mode #s-daily>.center-wrap>#err-daily{grid-column:1;grid-row:5}
+/* Rank: the same split, your place on the left and the ladder on the right */
+html.landscape-mode #s-rank>.center-wrap{
+  grid-template-columns:minmax(196px,250px) 1fr;
+  grid-template-rows:auto auto auto 1fr auto;
+}
+html.landscape-mode #s-rank>.center-wrap>.screen-header{grid-column:1;grid-row:1}
+html.landscape-mode #s-rank>.center-wrap>h2{grid-column:1;grid-row:2}
+html.landscape-mode #s-rank>.center-wrap>.tagline{grid-column:1;grid-row:3}
+html.landscape-mode #s-rank>.center-wrap>#rank-side{grid-column:1;grid-row:4;padding-left:0;border-left:0;min-height:0;overflow-y:auto;margin-top:8px}
+html.landscape-mode #s-rank>.center-wrap>#rank-board-wrap{
+  grid-column:2;grid-row:1 / -1;overflow:hidden;padding:0;margin:0;max-height:none;border:1px solid var(--line);
+}
 @media (max-height:400px),(max-width:760px){
-  html.landscape-mode #s-daily .dc-today{padding:8px 10px}
-  html.landscape-mode #s-daily .dc-score{font-size:1.45rem}
-  html.landscape-mode #s-daily .dc-today .btn{margin-top:7px}
-  html.landscape-mode #s-daily .dc-mine{margin-top:6px}
-  html.landscape-mode #s-daily .dc-mine>div{padding:3px}
-  html.landscape-mode #s-daily .daily-board-head{padding-top:7px}
-  html.landscape-mode #s-daily .dc-podium{gap:6px;padding:5px 9px 7px}
-  html.landscape-mode #s-daily .dc-pl{padding:4px 4px 5px;gap:1px}
-  html.landscape-mode #s-daily .dc-pl.first{padding-top:5px}
-  html.landscape-mode #s-daily .dc-av{width:28px;height:28px}
-  html.landscape-mode #s-daily .dc-pl.first .dc-av{width:34px;height:34px}
-  html.landscape-mode #s-daily .daily-you .dc-av,html.landscape-mode #s-daily .daily-rows .dc-av{width:22px;height:22px}
-  html.landscape-mode #s-daily .daily-you{padding:6px 12px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-today{padding:8px 10px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-score{font-size:1.45rem}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-today .btn{margin-top:7px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-mine{margin-top:6px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-mine>div{padding:3px}
+  html.landscape-mode :is(#s-daily,#s-rank) .daily-board-head{padding-top:7px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-podium{gap:6px;padding:5px 9px 7px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-pl{padding:4px 4px 5px;gap:1px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-pl.first{padding-top:5px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-av{width:28px;height:28px}
+  html.landscape-mode :is(#s-daily,#s-rank) .dc-pl.first .dc-av{width:34px;height:34px}
+  html.landscape-mode :is(#s-daily,#s-rank) .daily-you .dc-av,html.landscape-mode :is(#s-daily,#s-rank) .daily-rows .dc-av{width:22px;height:22px}
+  html.landscape-mode :is(#s-daily,#s-rank) .daily-you{padding:6px 12px}
 }
 
 /* ── My Account: the one rail screen with NO rail ──
@@ -5399,7 +5396,6 @@ html.landscape-mode #s-final .frow-score{font-size:1rem}
 .seat-score,.mystrip .tot,.tcap .sc,
 .tb-badge,.tb-line,.autoline,
 .stat-value,.frow-score,.frow-credits,.scores .tot,.sheet td,
-#rank-you-bar .you-pos,#rank-you-bar .you-mmr,
 .rtable td:last-child{
   font-family:var(--font-num);
   font-variant-numeric:tabular-nums;
@@ -7595,30 +7591,26 @@ html.wt-av .dealer-badge{z-index:3}
     <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.35rem,5.6vw,1.8rem);font-weight:600;color:var(--gold-hi)">Rank</h2>
     <p class="tagline">Leaderboard</p>
 
-    <div id="rank-loading">
-      <div class="empty-state">
-        <div class="empty-icon">⏳</div>
-        <h3>Loading leaderboard&hellip;</h3>
+    <div id="rank-side">
+      <div class="dc-today" id="rank-mine" style="display:none">
+        <div class="dc-label">Your place</div>
+        <div class="dc-score" id="rank-place"></div>
+        <div class="rk-mine" id="rank-mine-rank"></div>
+        <div class="dc-sub" id="rank-mine-sub"></div>
       </div>
     </div>
 
-    <div id="rank-empty" style="display:none">
-      <div class="empty-state">
-        <div class="empty-icon">🏆</div>
-        <h3>No ranked matches yet</h3>
-        <p>Once someone finishes a placement run, ratings and the leaderboard will show up right here.</p>
+    <!-- the Daily board's box: heading, podium and your pinned row stay put while the rows scroll -->
+    <div id="rank-board-wrap">
+      <div class="daily-board-head"><b>Leaderboard</b><small id="rank-count"></small></div>
+      <div class="dc-podium" id="rank-podium"></div>
+      <div class="daily-board-scroll">
+        <div id="rank-board-empty" class="dc-empty"></div>
+        <table class="daily-rows" id="rank-board" style="display:none"><tbody id="rank-rows"></tbody></table>
       </div>
-    </div>
-
-    <div id="rank-content" style="display:none">
-      <table class="lb-table">
-        <thead><tr><th>#</th><th>Player</th><th>Rank</th><th>MMR</th></tr></thead>
-        <tbody id="rank-rows"></tbody>
-      </table>
-      <p class="lb-note">Top 100 shown. Not in the list? Your own standing is pinned below.</p>
+      <div class="daily-you" id="rank-you-bar" style="display:none"></div>
     </div>
   </div>
-  <div id="rank-you-bar"></div>
 </section>
 
 <!-- ═══ PERSONAL (avatar & name) ═══ -->
@@ -14994,51 +14986,82 @@ function showRankPop(d){
 
 function goRank(){
   show('rank');
-  $('rank-loading').style.display='block';
-  $('rank-empty').style.display='none';
-  $('rank-content').style.display='none';
+  $('rank-mine').style.display='none';
+  $('rank-podium').innerHTML='';
+  $('rank-count').textContent='';
+  $('rank-board').style.display='none';
   $('rank-you-bar').style.display='none';
+  rankBoardNote('Loading the leaderboard…');
   socket.emit('getLeaderboard',{token:accountToken});
 }
+function rankBoardNote(text){
+  $('rank-board-empty').textContent=text||'';
+  $('rank-board-empty').style.display=text?'block':'none';
+}
 function leaderboardRowLabel(r){ return r.isPlacement?`Placement ${r.placementGamesPlayed}/5`:r.rank.label; }
-socket.on('leaderboardOk',d=>{
-  if(!$('s-rank').classList.contains('active')) return;
-  $('rank-loading').style.display='none';
-  if(!d.rows.length){ $('rank-empty').style.display='block'; return; }
-  $('rank-content').style.display='block';
-  $('rank-rows').innerHTML=d.rows.map((r,i)=>{
-    const badge=r.isPlacement?'':badgeImg(r.rank,20);
+const rankBadgeFor=(r,size)=>r.isPlacement?'':badgeImg(r.rank,size);
+const rankMmrText=n=>n.toLocaleString('en');
+// Three cards like the Daily podium; a place nobody holds yet says so.
+function rankPodiumHTML(top){
+  return [0,1,2].map(i=>{
+    const r=top[i], place=r?r.pos:i+1;
+    const cls=`p${i+1}${place===1?' first':''}`;
+    const head=`<div class="dc-top"><i>${ordinal(place)}</i>${r?rankBadgeFor(r,20):''}</div>`;
+    if(!r) return `<div class="dc-pl ${cls} open">${head}<span class="dc-av"></span><span class="dc-name">Open</span><span class="dc-pts">–</span></div>`;
     const mine=account&&r.accountId===account.id;
-    // Same profile card the lobby seats/friends list/daily leaderboard
-    // open — a ranked-leaderboard row is never a friend by definition,
-    // so this goes through openPlayerProfile, not openFriendProfile.
-    const who=r.accountId
-      ? `<span class="lb-who tap" onclick="openPlayerProfile(${r.accountId})" role="button" tabindex="0" aria-label="View ${esc(r.nickname)}'s profile"><span class="lb-av">${avatarHTML(r.avatar,r.nickname)}</span> ${esc(r.nickname)}</span>`
-      : `<span class="lb-av">${avatarHTML(r.avatar,r.nickname)}</span> ${esc(r.nickname)}`;
-    return `<tr class="${mine?'me':''}">
-      <td>${i+1}</td>
-      <td>${who}</td>
-      <td>${badge}${esc(leaderboardRowLabel(r))}</td>
-      <td>${r.mmr}</td>
-    </tr>`;
+    return `<div class="dc-pl ${cls}${mine?' me':''}${r.accountId?' tap':''}"${dailyProfileAttrs(r)}>${head}${dailyAvatarHTML(r)}`
+      +`<span class="dc-name">${esc(r.nickname)}</span><span class="dc-pts">${rankMmrText(r.mmr)}</span>`
+      +`<span class="dc-rank">${esc(leaderboardRowLabel(r))}</span></div>`;
   }).join('');
-  if(d.you){
-    const y=d.you;
-    const badge=y.isPlacement?'':badgeImg(y.rank,22);
-    $('rank-you-bar').innerHTML=`
-      <span class="you-pos">#${y.position}</span>
-      <span class="you-name">${y.avatar||''} ${esc(y.nickname)}</span>
-      ${badge}<span class="you-rank">${esc(leaderboardRowLabel(y))}</span>
-      <span class="you-mmr">${y.mmr} MMR</span>`;
+}
+function rankRowHTML(r){
+  const mine=account&&r.accountId===account.id;
+  // A ladder row is never a friend by definition, so it opens the plain player profile.
+  return `<tr class="${mine?'me':''}">
+      <td class="pos-col">${r.pos}</td>
+      <td class="name-col"><span class="lb-who${r.accountId?' tap':''}"${dailyProfileAttrs(r)}>${dailyAvatarHTML(r)}<span class="lb-name">${esc(r.nickname)}</span></span></td>
+      <td class="rank-col">${rankBadgeFor(r,18)}${esc(leaderboardRowLabel(r))}</td>
+      <td class="score-col">${rankMmrText(r.mmr)}</td>
+    </tr>`;
+}
+// Your own standing: the card on the left and the row pinned under the list.
+function paintRankMine(mine){
+  $('rank-mine').style.display='';
+  if(mine){
+    $('rank-place').textContent=ordinal(mine.pos);
+    $('rank-mine-rank').innerHTML=rankBadgeFor(mine,30)+`<span>${esc(leaderboardRowLabel(mine))}</span>`;
+    $('rank-mine-sub').textContent=`${rankMmrText(mine.mmr)} MMR`;
+    $('rank-you-bar').innerHTML=`<span class="pos">${ordinal(mine.pos)}</span>`
+      +`<span class="who">${dailyAvatarHTML(mine)}<span>${esc(mine.nickname)} (you)</span></span>`
+      +`<span>${rankBadgeFor(mine,20)}</span><span class="sc">${rankMmrText(mine.mmr)}</span>`;
     $('rank-you-bar').style.display='flex';
   }else{
+    $('rank-place').textContent='–';
+    $('rank-mine-rank').innerHTML='';
+    $('rank-mine-sub').textContent=account?'Play 5 placement games to get a rank.':'Log in to join the ladder.';
     $('rank-you-bar').style.display='none';
   }
+}
+socket.on('leaderboardOk',d=>{
+  if(!$('s-rank').classList.contains('active')) return;
+  // Equal ratings share a place, as the server's own RANK() does for a player outside the list.
+  let pos=0,prev=null;
+  const rows=(d.rows||[]).map((r,i)=>{
+    if(r.mmr!==prev){ pos=i+1; prev=r.mmr; }
+    return Object.assign({pos},r);
+  });
+  $('rank-podium').innerHTML=rankPodiumHTML(rows.slice(0,3));
+  $('rank-count').textContent=rows.length?(rows.length>=100?'Top 100':`${rows.length} ${rows.length===1?'player':'players'}`):'';
+  const rest=rows.slice(3);
+  $('rank-board').style.display=rest.length?'table':'none';
+  $('rank-rows').innerHTML=rest.map(rankRowHTML).join('');
+  rankBoardNote(rows.length?'':'No ranked matches yet. Once a ranked game is finished, the ladder shows up here.');
+  const own=account&&rows.find(r=>r.accountId===account.id);
+  paintRankMine(own||(d.you&&Object.assign({pos:d.you.position},d.you))||null);
 });
 socket.on('leaderboardError',d=>{
   if(!$('s-rank').classList.contains('active')) return;
-  $('rank-loading').style.display='none';
-  $('rank-empty').style.display='block';
+  rankBoardNote((d&&d.msg)||'Could not load the leaderboard. Try again.');
 });
 socket.on('errorMsg',d=>{
   // The join from a shared link failed (room closed, full, already started):

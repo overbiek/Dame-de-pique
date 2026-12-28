@@ -5523,6 +5523,14 @@ before pushing.
 - Verified in the preview with a fake account and injected events (the local server has no database): ranked, placement,
   searching, cancel, error and logged out, 667x375 and 915x412, 20px root font, Clair. NOT verified: a real match, a phone.
 
+## Rank leaderboard redesign (2026-12-28) - supersedes the old `.lb-table` and fixed `#rank-you-bar`
+- **Built like the Daily board**: `#rank-board-wrap` shares `#daily-board-wrap`'s box, the `.dc-pl` podium, `.daily-rows` list and
+  `.daily-you` pinned row (the short-screen rules are `:is(#s-daily,#s-rank)`); left column is "Your place" (`#rank-mine`).
+- Equal MMR shares a place (the client computes it from the sorted rows, as the server's `RANK()` does outside the top 100).
+  Your pinned row is taken from the list when you are in it, else from `you`. No server change.
+- Verified with injected rows (no local database): top three, list, outside the top 100, empty, error, logged out, never
+  played; 667x375 and 915x412. NOT verified: real data, a real phone.
+
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres
   compiled to WASM, `npm i` in a scratch folder OUTSIDE the repo). Make a copy of `db.js`

@@ -5735,3 +5735,12 @@ Rules:
   `afbeeldingen/World Tour/North America/local portraits/<cc>/`. The Dominican Republic lacks `dom_26`; Jamaica, Cuba, Canada and the USA
   have no pictures yet, so those five countries still show the one generic local.
 - Two presets were added: `solid` (keeps the shoulders of a grey shirt whole) and `white` (trims haze round white hair without peeling).
+
+## Shown names: one of a kind, no spaces (2026-12-28)
+- The sign-in `username` already had both rules. The DISPLAY name (`accounts.nickname`) now does too: no whitespace or invisible
+  characters (`NAME_BLANKS`), NFKC-normalised, and not equal (ignoring capitals) to another account's display name OR username.
+- Check and write run under one advisory lock (`withNameLock`, `db.js`). `createAccount` / `updateProfile` return null when the
+  name is taken. **Existing shared or spaced names are left alone**: a name is only checked when it changes, so avatar-only saves
+  still work. At signup a remembered name that is taken or spaced falls back to the username.
+- Not covered: the name a client sends when creating or joining a room is not re-checked. No word filter, report or block (owner
+  chose to start small).

@@ -642,13 +642,46 @@ function toPublic(row) {
   return { id: row.id, username: row.username, nickname: row.nickname, avatar: row.avatar, email: row.email || null };
 }
 
-async function createAccount({ username, passwordHash, nickname, avatar }) {
-  const { rows } = await pool.query(
-    `INSERT INTO accounts (username, username_lower, password_hash, nickname, avatar)
-     VALUES ($1, lower($1), $2, $3, $4) RETURNING *`,
-    [username, passwordHash, nickname, avatar]
+// The name other players see is one of a kind: no two accounts show the same one, and nobody can show another
+// account's sign-in name (capitals ignored). The lock makes check-then-write safe when two people save at once.
+// Names that were already shared before this rule are left alone until their owner picks a new one.
+async function withNameLock(fn) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock(7312001)');
+    const out = await fn(client);
+    await client.query('COMMIT');
+    return out;
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+async function nameTaken(client, name, accountId) {
+  const { rows } = await client.query(
+    `SELECT 1 FROM accounts
+      WHERE id <> $2::int AND (lower(nickname) = lower($1::text) OR username_lower = lower($1::text)) LIMIT 1`,
+    [name, accountId]
   );
-  return rows[0];
+  return rows.length > 0;
+}
+
+// null when the username is already in use, as a sign-in name or as somebody's shown name.
+async function createAccount({ username, passwordHash, nickname, avatar }) {
+  return withNameLock(async (client) => {
+    if (await nameTaken(client, username, 0)) return null;
+    const nick = await nameTaken(client, nickname, 0) ? username : nickname;
+    const { rows } = await client.query(
+      `INSERT INTO accounts (username, username_lower, password_hash, nickname, avatar)
+       VALUES ($1, lower($1), $2, $3, $4) RETURNING *`,
+      [username, passwordHash, nick, avatar]
+    );
+    return rows[0];
+  });
 }
 
 async function findAccountByUsername(username) {
@@ -681,12 +714,18 @@ async function deleteSession(token) {
   await pool.query(`DELETE FROM sessions WHERE token = $1`, [token]);
 }
 
-async function updateProfile(accountId, { nickname, avatar }) {
-  const { rows } = await pool.query(
-    `UPDATE accounts SET nickname = $2, avatar = $3 WHERE id = $1 RETURNING *`,
-    [accountId, nickname, avatar]
-  );
-  return rows[0];
+// null when `renamed` and the new name is taken. An unchanged name is never re-checked, so saving an avatar still
+// works for someone whose old name is shared.
+async function updateProfile(accountId, { nickname, avatar, renamed }) {
+  const write = async (db) => {
+    const { rows } = await db.query(
+      `UPDATE accounts SET nickname = $2, avatar = $3 WHERE id = $1 RETURNING *`,
+      [accountId, nickname, avatar]
+    );
+    return rows[0];
+  };
+  if (!renamed) return write(pool);
+  return withNameLock(async (client) => await nameTaken(client, nickname, accountId) ? null : write(client));
 }
 
 // ── Password recovery ─────────────────────────────────────────

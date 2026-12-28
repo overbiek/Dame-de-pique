@@ -36,6 +36,9 @@ if (DB_ENABLED) {
   console.log('Accounts: DATABASE_URL not set, account system disabled (guest play still works)');
 }
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
+// The name other players see: no spaces, and no invisible characters that would let one name pass for another.
+const NAME_BLANKS = /[\s\p{Cc}\p{Cf}\u115F\u1160\u2800\u3164\uFFA0]/u;
+function cleanName(v) { return String(v || '').normalize('NFKC').trim().slice(0, 16); }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const loginAttempts = new Map(); // username_lower -> { count, resetAt }
 function loginRateLimited(usernameLower) {
@@ -12774,7 +12777,9 @@ io.on('connection', (socket) => {
     // Optional recovery email, so a new account can use password reset from day one.
     const signupEmail = String(email || '').trim().toLowerCase();
     const p = String(password || '');
-    const nick = String(nickname || u).trim().slice(0, 16) || u;
+    // The signup form has no name field: this is whatever the device remembered, so a bad one just becomes the username.
+    let nick = cleanName(nickname || u);
+    if (!nick || NAME_BLANKS.test(nick)) nick = u;
     if (!USERNAME_RE.test(u)) {
       return socket.emit('authError', { msg: 'Username must be 3-20 characters: letters, numbers, underscore only.' });
     }
@@ -12792,6 +12797,7 @@ io.on('connection', (socket) => {
       }
       const passwordHash = await bcrypt.hash(p, 10);
       let account = await db.createAccount({ username: u, passwordHash, nickname: nick, avatar: startingAvatar(avatar) });
+      if (!account) return socket.emit('authError', { msg: 'That username is already taken.' });
       if (signupEmail) {
         // Two signups racing for the same address can still lose to the unique
         // index; the account is already made, so keep it without the email.
@@ -12851,8 +12857,8 @@ io.on('connection', (socket) => {
 
   socket.on('updateProfile', async ({ token, nickname, avatar }) => {
     if (!DB_ENABLED || !token) return;
-    const nick = String(nickname || '').trim().slice(0, 16);
-    if (!nick) return socket.emit('authError', { msg: 'Pick a nickname first.' });
+    const raw = String(nickname || '').trim().slice(0, 16);
+    if (!raw) return socket.emit('authError', { msg: 'Pick a nickname first.' });
     try {
       const account = await db.findAccountByToken(token);
       if (!account) return socket.emit('authError', { msg: 'Your session expired — log in again.' });
@@ -12871,7 +12877,11 @@ io.on('connection', (socket) => {
         // "not a catalog item, so fine".
         if (found ? !found.unlocked : isCampaignAvatarId(finalAvatar)) finalAvatar = account.avatar;
       }
-      const updated = await db.updateProfile(account.id, { nickname: nick, avatar: finalAvatar });
+      const renamed = raw !== account.nickname;
+      const nick = renamed ? cleanName(raw) : account.nickname;
+      if (renamed && (!nick || NAME_BLANKS.test(nick))) return socket.emit('authError', { msg: 'Names can\'t contain spaces.' });
+      const updated = await db.updateProfile(account.id, { nickname: nick, avatar: finalAvatar, renamed });
+      if (!updated) return socket.emit('authError', { msg: 'That name is already taken.' });
       socket.emit('authOk', { token, account: db.toPublic(updated) });
     } catch (e) {
       console.error('updateProfile error:', e.message);

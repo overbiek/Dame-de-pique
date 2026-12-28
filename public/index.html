@@ -13614,6 +13614,7 @@ socket.on('profileCosmeticsError',d=>{
 function savePersonal(){
   const n=$('pv-name').value.trim().slice(0,16);
   if(!n){ toast('err-personal','Pick a nickname first.'); $('pv-name').focus(); return; }
+  if(/\s/.test(n)&&n!==(account?account.nickname:profile.name)){ toast('err-personal',"Names can't contain spaces."); $('pv-name').focus(); return; }
   tourEvent('saved');
   if(account){
     lastAuthAction='update';
@@ -15145,6 +15146,7 @@ socket.on('authError',d=>{
   if(lastAuthAction==='requestReset') toast('err-reset-request',d.msg);
   else if(lastAuthAction==='resetPassword') toast('err-reset-new',d.msg);
   else if(lastAuthAction==='deleteAccount') toast('err-delete',d.msg);
+  else if(lastAuthAction==='update') showBanner(d.msg,{dot:'info',ms:6000});   // a refused name: the signup form (err-auth) is hidden here
   else if(lastAuthAction==='updateEmail') showBanner(d.msg,{dot:'info',ms:6000});   // the email card is in the narrow rail: no room for an inline error
   else toast('err-auth',d.msg);
 });

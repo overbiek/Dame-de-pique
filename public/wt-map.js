@@ -166,12 +166,11 @@ const CSS=`#wtmap{
 #wtmap .lnode.boss .in{width:66px;height:66px;font-size:22px}
 #wtmap .lnode.boss .in::after{background:radial-gradient(120% 120% at 35% 25%,rgba(var(--brass-rgb),.32),#0D2E25 70%)}
 #wtmap .lnode.boss .lb{color:var(--brass-hi)}
-#wtmap .lnode.sealed .in{width:62px;height:62px;filter:none}
+#wtmap .lnode.sealed .in{filter:none}
 #wtmap .lnode.sealed .in::before,#wtmap .lnode.sealed .in::after{display:none}
-#wtmap .lnode.sealed.boss .in{width:74px;height:74px}
 #wtmap .lnode.sealed .in img.seal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));pointer-events:none}
-#wtmap .lnode.sealed .in b{position:relative;margin-top:-3px;font-family:var(--serif);font-weight:700;font-size:20px;line-height:1;color:#FFF3D0;-webkit-text-stroke:3px #160e02;paint-order:stroke fill;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-#wtmap .lnode.sealed.boss .in b{font-size:24px}
+#wtmap .lnode.sealed .in b{position:relative;margin-top:-3px;font-family:var(--serif);font-weight:700;font-size:18px;line-height:1;color:#FFF3D0;-webkit-text-stroke:3px #160e02;paint-order:stroke fill;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#wtmap .lnode.sealed.boss .in b{font-size:22px}
 #wtmap .lnode.sealed:active .in{transform:scale(.94)}
 #wtmap #wm-lvlModal{position:absolute;inset:0;z-index:8;background:rgba(2,6,5,.5);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #wtmap #wm-lvlModal.show{opacity:1;pointer-events:auto}
@@ -569,8 +568,8 @@ function nodeSVG(n,state,cc,gold){
   const num=(fill,weight)=>w?crown(fill)+'<text y="8" text-anchor="middle" font-family="IBM Plex Mono,monospace" '+weight+' font-size="14" fill="'+fill+'">9</text>'
     :'<text y="1" dominant-baseline="central" text-anchor="middle" font-family="IBM Plex Mono,monospace" '+weight+' font-size="'+(n>9?13:15)+'" fill="'+fill+'">'+n+'</text>';
   if(seal){
-    s+='<image href="'+seal+'" x="-24" y="-24" width="48" height="48"/>'
-      +'<text y="-1" dominant-baseline="central" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="'+(n>9?14:17)+'" fill="#FFF3D0" stroke="#160e02" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+n+'</text>';
+    s+='<image href="'+seal+'" x="-20" y="-20" width="40" height="40"/>'
+      +'<text y="-1" dominant-baseline="central" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="'+(n>9?13:15)+'" fill="#FFF3D0" stroke="#160e02" stroke-width="3" paint-order="stroke" stroke-linejoin="round">'+n+'</text>';
   }else if(state==='done'){
     s+='<polygon points="'+octPts(21,22.5)+'" fill="url(#wmBrassG)" stroke="#5a4520" stroke-width="1.2"/><polygon points="'+octPts(16.5,22.5)+'" fill="none" stroke="#5a4520" stroke-width=".9"/>'+num('#2a1e08','font-weight="600"');
   }else if(state==='cur'){

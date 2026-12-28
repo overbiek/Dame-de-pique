@@ -5695,8 +5695,11 @@ Rules:
   It is now called before the seat is cleared, and both daily writers copy `accountId` before their awaits.
 - Tested on the real server with PGlite (one real hand, 415 rows, 667x375 and 915x412). NOT tested on a phone or against Railway's Postgres.
 
-## South American local portraits: seven of ten countries (2026-12-28)
-- col ven sur bra ecu per bol have their 27 seats (`WT_LOCALS`, the client list, `locals/<cc>/`). Sources:
-  `afbeeldingen/World Tour/South America/local portraits/<cc>/`. Chile has only 2 raw pictures, Uruguay and Argentina none: they stay generic.
-- Cut with `WT_CUTOUT=model`; the per-portrait fixes are in `TUNED` in `make_local.py`. New `WT_CAPLINE` / `WT_CAP_TOL`: a cap the colour of
+## South American local portraits: all ten countries (2026-12-28)
+- All ten countries have their 27 seats (`WT_LOCALS`, the client list, `locals/<cc>/`). Sources:
+  `afbeeldingen/World Tour/South America/local portraits/<cc>/`.
+- Cut with `WT_CUTOUT=model`; the per-portrait fixes are in `TUNED` in `make_local.py`. `WT_CAPLINE` / `WT_CAP_TOL`: a cap the colour of
   the backdrop is only removed on a close match above that height (`cap`, `cap2` settings).
+- `WT_PEEL` (settings `peel*`) removes the soft grey haze beside dark or coloured hair by growing the backdrop into low-colour pixels near
+  its brightness. It eats grey and white hair and beards, and grey or patterned clothes unless limited (`WT_PEEL_SPLIT`, `WT_BODY`), so look at
+  each picture at full size. Grey clothes without haze: `grey-wide`.

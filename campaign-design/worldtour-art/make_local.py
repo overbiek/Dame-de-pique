@@ -85,6 +85,12 @@ def cutout_model(img):
     if os.environ.get('WT_HOLES'):                          # also clear backdrop shut in by a scarf, curls or a hoop earring
         size = np.bincount(lab.ravel()); size[0] = 0
         bgm |= np.isin(lab, np.nonzero(size > int(os.environ['WT_HOLES']))[0]) & (res < tol * 0.8)
+    peel = float(os.environ.get('WT_PEEL', '0'))             # soft grey haze beside dark hair: grow the backdrop into low-colour pixels within this brightness
+    if peel:                                                 # of it, above WT_PEEL_SPLIT. Dark hair and skin stop it. NOT for grey or white hair.
+        chroma = sm.max(-1) - sm.min(-1)
+        soft = ((chroma < (model.max(-1) - model.min(-1)) + float(os.environ.get('WT_PEEL_CHROMA', '16')))
+                & (np.abs(sm.mean(-1) - model.mean(-1)) < peel) & (ys < float(os.environ.get('WT_PEEL_SPLIT', '0.82')) * h))
+        bgm = ndi.binary_dilation(bgm, iterations=-1, mask=soft | bgm)
     bg = Image.fromarray(np.where(bgm, 255, 0).astype(np.uint8), 'L').filter(ImageFilter.MaxFilter(3))
     alpha = ImageChops.invert(bg).filter(ImageFilter.GaussianBlur(1.3))
     solid = alpha.point(lambda v: 255 if v > 128 else 0).copy()
@@ -148,8 +154,22 @@ SETTINGS = {
     'cap2': dict(WT_TOL_TOP='30', WT_TOL='12', WT_SPLIT='0.72', WT_CAPLINE='0.40', WT_CAP_TOL='6', WT_HOLES='300'),
     'cap3': dict(WT_TOL_TOP='36', WT_TOL='15', WT_SPLIT='0.72', WT_CAPLINE='0.42', WT_CAP_TOL='8'),
     'denim': dict(WT_TOL_TOP='28', WT_SPLIT='0.60', WT_TOL='8', WT_HOLES='300'),
+    # soft haze beside dark hair, peeled away (WT_PEEL, see cutout_model); '-up' variants stop above the shoulders
+    'peel': dict(WT_TOL_TOP='26', WT_TOL='12', WT_SPLIT='0.80', WT_HOLES='300', WT_PEEL='55'),
+    'peel-up': dict(WT_TOL_TOP='26', WT_TOL='12', WT_SPLIT='0.80', WT_HOLES='300', WT_PEEL='75', WT_PEEL_CHROMA='20', WT_PEEL_SPLIT='0.64'),
+    'peel-up+body': dict(WT_TOL_TOP='26', WT_TOL='12', WT_SPLIT='0.80', WT_HOLES='300', WT_PEEL='75', WT_PEEL_CHROMA='20', WT_PEEL_SPLIT='0.64', WT_BODY='0.74'),
+    'peel-warm': dict(WT_TOL_TOP='26', WT_TOL='12', WT_SPLIT='0.80', WT_HOLES='300', WT_PEEL='90', WT_PEEL_CHROMA='32', WT_PEEL_SPLIT='0.64'),
+    'grey-peel': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70', WT_PEEL='75', WT_PEEL_CHROMA='20', WT_PEEL_SPLIT='0.60'),
+    'grey-wide': dict(WT_TOL_TOP='26', WT_TOL='9', WT_SPLIT='0.55', WT_NOBOTTOM='1', WT_BODY='0.70'),
+    'nobottom': dict(WT_TOL_TOP='26', WT_TOL='15', WT_SPLIT='0.80', WT_NOBOTTOM='1'),
 }
 TUNED = {
+    'chl': {'02': 'peel', '04': 'peel', '08': 'peel', '10': 'peel-up', '14': 'peel-up', '16': 'peel-up', '18': 'peel-up', '19': 'grey-wide', '20': 'peel-up+body',
+            '21': 'peel-up', '24': 'peel-up', '25': 'peel-up'},
+    'ury': {'02': 'grey-peel', '04': 'peel-up', '06': 'peel-warm', '08': 'peel', '12': 'peel-up', '16': 'peel-up', '18': 'peel-up', '20': 'peel-up',
+            '22': 'grey-wide', '23': 'nobottom', '26': 'peel-up'},
+    'arg': {'01': 'peel-up', '02': 'peel-up', '04': 'peel-up', '07': 'grey-wide', '08': 'peel', '12': 'peel-up', '14': 'peel-up', '17': 'grey-wide',
+            '18': 'peel-up', '21': 'grey-wide', '25': 'grey-wide', '26': 'peel-warm'},
     'col': {'02': 'wide', '04': 'wide', '07': 'wide', '08': 'wide', '10': 'wider', '18': 'hair', '22': 'wide', '26': 'hair+body', '27': 'sa-champ'},
     'ven': {'02': 'wide+body', '04': 'wide', '08': 'grey', '14': 'wide', '16': 'hair', '22': 'cap'},
     'sur': {'12': 'hair', '21': 'grey', '24': 'wide', '27': 'sa-champ'},

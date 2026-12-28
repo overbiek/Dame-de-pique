@@ -12135,7 +12135,15 @@ function renderCampaignResult(){
     }
     campaignMaybeShow(d.levelId,queue.shift(),runNext);
   };
-  runNext();
+  // After a Gold the medal gets to pop and shine before a story box covers it. "Back to the Map" waits meanwhile, or the
+  // table's story would be skipped.
+  const story=queue.some(t=>campaignCuesFor(d.levelId,t).some(c=>!campaignSeenCues.has(c.id)));
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(d.gold&&story&&!still){
+    const back=$('f-campaign-return');
+    back.style.pointerEvents='none';
+    setTimeout(()=>{ back.style.pointerEvents=''; runNext(); },2600);
+  }else runNext();
 }
 
 // Drives every "roll the number upward" moment (Campaign's credit/score

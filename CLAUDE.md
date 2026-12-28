@@ -5250,7 +5250,7 @@ before pushing.
 - **`public/privacy.html` and `public/delete-account.html` are deliberately MINIMAL** - only what
   the Play Store and GDPR need (operator and contact, what is collected and why, who it is shared with,
   retention and how to delete, the user's rights; plus the in-app and by-email deletion steps). The
-  operator (Robin Overbeeke, Belgium) and the public contact address (damedepique@gmail.com) are filled
+  operator (Robin Overbeeke, Belgium) and the public contact address (damedepiquegame@gmail.com) are filled
   in (2026-10-15); change them in privacy.html (lines 28-29, 59) and delete-account.html (line 34). Backup retention, children, security and
   a "last updated" date were left out on request. They describe what the game really stores (Railway
   hosts it, Resend sends reset emails, Google Fonts is requested by the page) - update them if that
@@ -5744,3 +5744,11 @@ Rules:
   still work. At signup a remembered name that is taken or spaced falls back to the username.
 - Not covered: the name a client sends when creating or joining a room is not re-checked. No word filter, report or block (owner
   chose to start small).
+
+## Password reset email goes through a Google Apps Script (2026-12-28)
+- The script lives on `damedepiquegame@gmail.com` and reads its secret from Script properties (`MAIL_SECRET`), not from the code.
+- `MAIL_URL` + `MAIL_SECRET` (Railway) point at a web app on the game's Gmail account: `doPost` checks the secret, calls
+  `MailApp.sendEmail` and answers `ok` (100 recipients a day). `RESEND_API_KEY` is the fallback; Resend without a verified domain
+  only delivers to its own account. `PUBLIC_URL` must be set (no trailing slash) or the reset link points at localhost.
+- Changing the script: Deploy, Manage deployments, edit, New version (keeps the same address).
+- Tested end to end on PGlite with a stand-in script. NOT tested with real Google or a real inbox.

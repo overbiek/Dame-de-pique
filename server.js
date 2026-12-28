@@ -55,14 +55,19 @@ function recordLoginAttempt(usernameLower, failed) {
   loginAttempts.set(usernameLower, rec);
 }
 
-// ── Password reset email (optional — only active if RESEND_API_KEY is
-// set, same DB_ENABLED-style gating as the account system itself) ──
-// Uses Resend's plain HTTP API via Node's built-in fetch (Node >=18, see
-// package.json's engines field) rather than an SDK dependency — one POST,
-// no new package to install or keep updated. Swap the fetch call for
-// another provider's REST API later without touching any caller; nothing
-// outside this function knows which provider sends the email.
-const EMAIL_ENABLED = !!process.env.RESEND_API_KEY;
+// ── Password reset email (optional — same DB_ENABLED-style gating as the
+// account system itself) ──
+// Two ways to send, both one HTTPS POST through Node's built-in fetch (no
+// package; Railway blocks ordinary mail login on its cheaper plans):
+//  1. MAIL_URL + MAIL_SECRET: a Google Apps Script web app on the game's Gmail
+//     account (free, 100 a day, no domain needed). The script answers "ok".
+//  2. RESEND_API_KEY: Resend. Without a verified domain in RESEND_FROM it only
+//     delivers to the Resend account's own address.
+// The first wins when both are set. Nothing outside this function knows which.
+const MAIL_URL = process.env.MAIL_URL || '';
+const MAIL_SECRET = process.env.MAIL_SECRET || '';
+const SCRIPT_MAIL = !!(MAIL_URL && MAIL_SECRET);
+const EMAIL_ENABLED = SCRIPT_MAIL || !!process.env.RESEND_API_KEY;
 // Set this in Railway's env vars to your deployed origin (e.g.
 // https://dameDepique.up.railway.app or a custom domain) once you have
 // one — it's what the reset link in the email points back at. Falls back
@@ -80,7 +85,27 @@ async function sendPasswordResetEmail(to, resetUrl) {
     console.log(`[email disabled] password reset link for ${to}: ${resetUrl}`);
     return false;
   }
+  const subject = 'Reset your Dame de Pique password';
+  const text = `Someone (hopefully you) asked to reset the password on your Dame de Pique account.\n\n`
+    + `Reset it here — this link works once and expires in 1 hour:\n${resetUrl}\n\n`
+    + `If you didn't request this, you can ignore this email — your password hasn't changed.`;
   try {
+    if (SCRIPT_MAIL) {
+      // Apps Script answers with a redirect, which fetch follows by itself. A wrong secret says "no"; a script that
+      // is not shared with "Anyone" returns a Google sign-in page. Neither the address nor the secret is logged.
+      const res = await fetch(MAIL_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret: MAIL_SECRET, to, subject, text }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const answer = (await res.text()).trim();
+      if (!res.ok || answer !== 'ok') {
+        console.error('sendPasswordResetEmail: mail script returned', res.status, answer.slice(0, 80));
+        return false;
+      }
+      return true;
+    }
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -90,10 +115,8 @@ async function sendPasswordResetEmail(to, resetUrl) {
       body: JSON.stringify({
         from: RESEND_FROM,
         to: [to],
-        subject: 'Reset your Dame de Pique password',
-        text: `Someone (hopefully you) asked to reset the password on your Dame de Pique account.\n\n`
-          + `Reset it here — this link works once and expires in 1 hour:\n${resetUrl}\n\n`
-          + `If you didn't request this, you can ignore this email — your password hasn't changed.`,
+        subject,
+        text,
       }),
     });
     if (!res.ok) {

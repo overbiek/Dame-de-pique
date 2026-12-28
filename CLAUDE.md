@@ -5505,6 +5505,16 @@ before pushing.
 - No server change. **Verified** on the real server with PGlite (played / not played / guest / long name / profile tap), 667x375 and 915x412 at
   16/18/20px, a tall desktop window, contrast in all eight themes. NOT verified: a real phone.
 
+## Casual Play screen redesign (2026-12-28) - supersedes the Blitz notes about the 2x2 `.seg-grid` picker and the profile chip
+- **Same flat card language as Statistics, My Account, the menu and the Daily screen.** Rail: ‹ Menu, title, the player card
+  (`#casual-chip`, `.cs-me`, opens My Account), How to play. Body (`.cs-main`): a "New game" card (the four match lengths in ONE
+  row, `.cs-len`, then Create) and a "Join a friend" card (`#cs-join`, hidden offline). Ids `rounds-4..16`, `f-code`,
+  `casual-ready`, `casual-noprofile`, `err-landing` are unchanged.
+- `#err-landing` sits at the TOP of `.cs-main` (below the cards it was off screen with large text). `.seg-btn` and
+  `.profile-chip` are gone, also from the `.deco-box` selector lists.
+- Verified against the local server (guest): create with a picked length, a wrong code, offline and no-profile states,
+  667x375 and 915x412, 16-20px root font, Clair. NOT verified: a real phone.
+
 ## Testing convention
 - **Real Postgres without installing anything: PGlite** (`@electric-sql/pglite`, Postgres
   compiled to WASM, `npm i` in a scratch folder OUTSIDE the repo). Make a copy of `db.js`

@@ -333,9 +333,7 @@
 .codebox,
 .pod,
 .profile-hero,
-.profile-chip,
 .acct-chip,
-.seg-btn,
 .avatar-opt{position:relative;overflow:hidden;isolation:isolate}
 
 .deco-box::before,.deco-box::after,
@@ -345,9 +343,7 @@
 .codebox::before,.codebox::after,
 .pod::before,.pod::after,
 .profile-hero::before,.profile-hero::after,
-.profile-chip::before,.profile-chip::after,
 .acct-chip::before,.acct-chip::after,
-.seg-btn::before,.seg-btn::after,
 .avatar-opt::before,.avatar-opt::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;
 }
@@ -359,9 +355,7 @@
 .codebox::before,
 .pod::before,
 .profile-hero::before,
-.profile-chip::before,
 .acct-chip::before,
-.seg-btn::before,
 .avatar-opt::before{
   inset:0;
   /* rounded in its own right rather than relying on the host's
@@ -385,16 +379,14 @@
 .codebox::after,
 .pod::after,
 .profile-hero::after,
-.profile-chip::after,
 .acct-chip::after,
-.seg-btn::after,
 .avatar-opt::after{
   inset:var(--deco-inset,6px);border-radius:inherit;
   border:1px solid var(--deco-frame);
 }
 /* compact controls: a 6px inset inside a ~40px pill reads as a cramped
    double border, so they take a tighter one */
-.acct-toptab,.profile-chip,.acct-chip,.seg-btn,.avatar-opt,.slot{--deco-inset:3px}
+.acct-toptab,.acct-chip,.avatar-opt,.slot{--deco-inset:3px}
 /* the featured menu tile and any opt-in .deco-primary get the brighter frame */
 .deco-box.deco-primary::after,
 .tile.primary::after{border-color:var(--deco-frame-strong)}
@@ -1057,55 +1049,40 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .pill-tag{font-size:.56rem;font-weight:800;letter-spacing:.05em;padding:2px 7px;
   border-radius:999px;text-transform:uppercase;white-space:nowrap}
 .pill-tag.soon{background:rgba(var(--ddp-gloss-rgb),.07);color:var(--faint);border:1px solid var(--line)}
-/* ══ Match-length grid (Casual Play) ══
-   A 2x2 grid of cards, not a thin segmented row — the four choices are
-   the single most consequential decision on this screen, so they get
-   real touch targets instead of a compact pill row. Deliberately still
-   .seg-btn on the button (not a new class): .seg-btn is one of the
-   classes wired into the shared .deco-box vignette/frame treatment
-   (see the selector lists ~line 225-301) — renaming it would silently
-   drop that treatment, the same trap .theme-swatch-btn hit once
-   already. Only the container is new (.seg-grid replaces .seg). */
-.seg-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
-.seg-btn{
-  min-width:0;font:inherit;color:var(--faint);appearance:none;cursor:pointer;
-  padding:10px 6px;border-radius:13px;text-align:center;line-height:1.2;
-  background:rgba(var(--ddp-gloss-rgb),.04);border:1px solid var(--line);
-  transition:border-color .18s,background .18s,color .18s;
-  touch-action:manipulation;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-}
-.seg-btn:hover{border-color:rgba(var(--ddp-brass-rgb),.35)}
-.seg-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.seg-btn.active{
-  color:var(--cream);background:rgba(var(--ddp-brass-rgb),.16);
-  border-color:rgba(var(--ddp-brass-rgb),.45);
-}
-.seg-btn b{display:block;font-family:var(--font-num);font-variant-numeric:tabular-nums;
-  font-size:1.05rem;font-weight:700;color:inherit}
-.seg-btn i{display:block;font-style:normal;font-size:.62rem;opacity:.8;margin-top:1px}
-.seg-label{font-size:.72rem;color:var(--faint);margin-bottom:6px;text-align:left}
-/* cards are bigger than the old pill — the 3px compact inset from the
-   shared list at ~line 301 reads as a cramped double border here, same
-   reasoning as .stat-card staying off that list */
-.seg-grid .seg-btn{--deco-inset:5px}
-
-/* Selection state beyond colour (accessibility — colour-only active
-   state on a brass-tinted background is a real contrast gap) plus a
-   relative-length cue so "this one's longer" reads without parsing the
-   minute estimates. em, not i, for the dots deliberately: .seg-btn i
-   above targets the bare subtitle tag, and reusing it for the dots
-   would pull display:block/font-size/opacity onto every pip. */
-.seg-check{
-  position:absolute;top:6px;right:6px;width:15px;height:15px;border-radius:50%;
-  background:var(--gold);color:var(--ddp-on-brass);font-size:.58rem;font-weight:700;
-  font-style:normal;display:flex;align-items:center;justify-content:center;
-  opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s;
-}
-.seg-btn.active .seg-check{opacity:1;transform:scale(1)}
-.seg-dots{display:flex;gap:4px;margin:2px 0 1px;justify-content:center}
-.seg-dots em{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.28;font-style:normal}
-.seg-dots em.on{opacity:.95}
+/* ══ Casual Play ══ Same flat card language as Statistics, My Account, the menu and the Daily screen:
+   the player card in the rail, a "New game" card (four match lengths and Create) and a "Join a friend" card. */
+.cs-me{display:flex;align-items:center;gap:11px;width:100%;margin-bottom:14px;padding:11px 13px;border-radius:14px;
+  font:inherit;color:inherit;text-align:left;appearance:none;cursor:pointer;touch-action:manipulation;
+  background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line)}
+.cs-me:hover{border-color:rgba(var(--ddp-brass-rgb),.55)}
+.cs-me:active{background:rgba(var(--ddp-brass-rgb),.12)}
+.cs-me>span:nth-child(2){flex:1;min-width:0}
+.cs-me b,.cs-me small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-me b{font:600 1.08rem/1.25 'Playfair Display',serif;color:var(--cream)}
+.cs-me small{font-size:.74rem;line-height:1.35;color:var(--muted)}
+.cs-main{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
+#casual-ready>*+*{margin-top:10px}
+.cs-main>.note{margin:0}
+.cs-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-bottom:9px}
+.cs-head small{font-size:.75rem;color:var(--muted)}
+.cs-lens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.cs-len{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 3px 9px;border-radius:12px;
+  font:inherit;color:var(--cream);text-align:center;appearance:none;cursor:pointer;touch-action:manipulation;
+  background:rgba(var(--ddp-gloss-rgb),.045);border:1px solid var(--line);transition:border-color .18s,background .18s}
+.cs-len:hover{border-color:rgba(var(--ddp-brass-rgb),.55)}
+.cs-len:focus-visible,.cs-me:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-3px}
+.cs-len.active{background:linear-gradient(150deg,rgba(var(--ddp-brass-rgb),.3),rgba(var(--ddp-brass-rgb),.09));
+  border-color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold-hi)}
+.cs-len>span:nth-child(2){white-space:nowrap;font-size:.7rem;color:var(--muted)}
+.cs-len b{font:700 1.6rem/1.1 'Playfair Display',serif;font-variant-numeric:lining-nums;color:var(--gold-hi)}
+.cs-len i{font-style:normal;font-size:.82rem;font-weight:600;line-height:1.35}
+.cs-len small{font-size:.68rem;line-height:1.3;color:var(--muted);white-space:nowrap}
+/* the choice is not told by colour alone */
+.cs-check{position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--gold-hi);color:var(--ddp-on-brass);
+  font-size:.56rem;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0}
+.cs-len.active .cs-check{opacity:1}
+.cs-empty p{margin:6px 0 12px;font-size:.86rem;color:var(--muted)}
+@media (orientation:portrait) and (max-width:460px){ .cs-lens{grid-template-columns:1fr 1fr} }
 
 /* ══ Daily Challenge ══ */
 /* The leaderboard is the screen: a podium for the top three, the rest in a list, your own place pinned under it. Your score and
@@ -1235,7 +1212,7 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .friends-chip.offline .fc-dot{background:#e0a23b;box-shadow:0 0 0 3px rgba(224,162,59,.22)}
 /* Offline mode: only Casual Play works, so the rest of the menu is greyed out. */
 html.net-down #s-menu :is(.mm-card:not(.primary),.mm-link,.mm-id,#mm-inbox){opacity:.32;filter:grayscale(1)}
-html.net-down #casual-ready .or, html.net-down #casual-ready .or ~ *{display:none}
+html.net-down #cs-join{display:none}
 #casual-offline-note{display:none;margin:6px 0 0;text-align:center;font-size:.75rem;color:var(--muted)}
 html.net-down #casual-offline-note{display:block}
 /* the menu and Casual Play already say "Offline mode"; the pill stays for games in progress */
@@ -1679,17 +1656,6 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
 .avatar.tap,.slot-name.tap{cursor:pointer;touch-action:manipulation}
 .avatar.tap:active,.slot-name.tap:active{opacity:.8}
 
-.profile-chip{
-  display:flex;align-items:center;gap:10px;width:100%;
-  font:inherit;text-align:left;color:inherit;appearance:none;cursor:pointer;
-  padding:9px 13px;border-radius:14px;margin-bottom:18px;
-  background:rgba(var(--ddp-brass-rgb),.08);border:1px solid rgba(var(--ddp-brass-rgb),.22);
-  transition:border-color .18s,background .18s;
-}
-.profile-chip:hover{border-color:rgba(var(--ddp-brass-rgb),.4);background:rgba(var(--ddp-brass-rgb),.13)}
-.profile-chip-name{flex:1;min-width:0;font-weight:600;color:var(--cream);font-size:.92rem;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.profile-chip-edit{font-size:.72rem;color:var(--faint)}
 .avatar-preview{
   width:60px;height:60px;border-radius:50%;flex:0 0 auto;
   display:grid;place-items:center;font-size:1.7rem;cursor:pointer;
@@ -4687,7 +4653,6 @@ html.landscape-mode #s-shop.screen.active>.center-wrap>#shop-content{padding-lef
 html.landscape-mode .screen.active .empty-state{padding:6px 6px 4px}
 html.landscape-mode .screen.active .empty-icon{font-size:1.7rem;margin-bottom:6px}
 html.landscape-mode .screen.active .empty-state p{max-width:none}
-html.landscape-mode .screen.active .profile-chip{margin-bottom:10px}
 html.landscape-mode .screen.active .or{margin:12px 0}
 html.landscape-mode .screen.active .acct-tabs{margin-bottom:8px}
 /* the extra width buys a third column of stat cards instead of a longer
@@ -4864,6 +4829,14 @@ html.landscape-mode #s-landing>.center-wrap>#casual-chip{
   margin:14px 0 0;
 }
 html.landscape-mode #s-landing>.center-wrap>.exit-row{grid-row:6}
+@media (max-height:400px),(max-width:760px){
+  html.landscape-mode #s-landing .cs-me{margin-top:8px;padding:8px 10px;gap:9px}
+  html.landscape-mode #s-landing .cs-main .sx-card{padding:9px 11px}
+  html.landscape-mode #s-landing .cs-head{margin-bottom:6px}
+  html.landscape-mode #s-landing .cs-lens{gap:6px;margin-bottom:7px}
+  html.landscape-mode #s-landing .cs-len{padding:6px 2px}
+  html.landscape-mode #s-landing #casual-ready>*+*{margin-top:7px}
+}
 
 /* ── Daily Challenge: an even half/half split, not the narrow rail ──
    Every other rail screen has a small header cluster and one wide body
@@ -7140,76 +7113,55 @@ html.wt-av .dealer-badge{z-index:3}
     <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.35rem,5.6vw,1.8rem);font-weight:600;color:var(--gold-hi)">Casual Play</h2>
     <p class="tagline">Friends and AI &middot; pick up and play</p>
 
-    <!-- Direct child of .center-wrap now, not nested in #casual-ready —
-         that's what lets landscape pull it into the rail (see the
-         html.landscape-mode #s-landing block). Portrait needs no change
-         at all: as a plain block-flow sibling sitting right after
-         .tagline it renders in exactly the same visual position it held
-         before, just one level shallower in the DOM. Visibility is no
-         longer piggybacked on #casual-ready's display toggle — goCasual()
-         now sets #casual-chip's display directly (see JS changes). -->
-    <button class="profile-chip" id="casual-chip" onclick="goPersonal()" style="display:none">
-      <span class="avatar sm" id="cp-avatar">👤</span>
-      <span class="profile-chip-name" id="cp-name"></span>
-      <span class="profile-chip-edit">Edit</span>
+    <button class="cs-me" id="casual-chip" onclick="goPersonal()" style="display:none">
+      <span class="mm-av" id="cp-avatar">👤</span>
+      <span><b id="cp-name"></b><small>Playing as &middot; tap to edit</small></span>
+      <span class="mm-go"></span>
     </button>
 
-    <div id="casual-noprofile" style="display:none">
-      <div class="empty-state">
-        <div class="empty-icon">👤</div>
-        <h3>Set up your profile first</h3>
-        <p>Pick a nickname once in Personal and it'll follow you into every
-           game mode &mdash; casual, ranked, all of it.</p>
+    <div class="cs-main">
+      <!-- first, so a refused join is seen without scrolling -->
+      <div id="err-landing" class="note bad" style="display:none"></div>
+      <div id="casual-noprofile" class="sx-card cs-empty" style="display:none">
+        <div class="sx-h">Set up your profile first</div>
+        <p>Pick a nickname once in My Account and it follows you into every game mode.</p>
+        <button class="btn btn-primary btn-block" onclick="goPersonal()">Set up profile</button>
       </div>
-      <button class="btn btn-primary btn-block" onclick="goPersonal()" style="margin-top:6px">Set up profile</button>
-    </div>
 
-    <div id="casual-ready" style="display:none">
-      <!-- Match length. Only affects a game you CREATE — joining by code
-           takes whatever length the host picked, so this sits directly
-           above "Create a game" rather than at the top of the screen.
-           2x2 grid, not a segmented row — see the .seg-grid comment in
-           <style> for why. The 4 options are the four the server accepts
-           (ROUND_OPTIONS, both client and server) — adding a 5th needs
-           both updated together or it silently falls back to 16. -->
-      <div class="stack">
-        <p class="seg-label">Match length</p>
-        <div class="seg-grid" id="rounds-seg">
-          <button class="seg-btn" id="rounds-4" onclick="pickRounds(4)">
-            <span class="seg-check">&check;</span><b>4 hands</b>
-            <span class="seg-dots"><em class="on"></em><em></em><em></em><em></em></span>
-            <i>Blitz &middot; ~10 min</i>
-          </button>
-          <button class="seg-btn" id="rounds-8" onclick="pickRounds(8)">
-            <span class="seg-check">&check;</span><b>8 hands</b>
-            <span class="seg-dots"><em class="on"></em><em class="on"></em><em></em><em></em></span>
-            <i>Short &middot; ~20 min</i>
-          </button>
-          <button class="seg-btn" id="rounds-12" onclick="pickRounds(12)">
-            <span class="seg-check">&check;</span><b>12 hands</b>
-            <span class="seg-dots"><em class="on"></em><em class="on"></em><em class="on"></em><em></em></span>
-            <i>Medium &middot; ~30 min</i>
-          </button>
-          <button class="seg-btn" id="rounds-16" onclick="pickRounds(16)">
-            <span class="seg-check">&check;</span><b>16 hands</b>
-            <span class="seg-dots"><em class="on"></em><em class="on"></em><em class="on"></em><em class="on"></em></span>
-            <i>Full &middot; ~45 min</i>
-          </button>
+      <div id="casual-ready" style="display:none">
+        <!-- Match length only affects a game you CREATE (joining takes the host's), so it shares a card with
+             Create. The four options are the server's ROUND_OPTIONS: adding one needs both sides. -->
+        <div class="sx-card">
+          <div class="cs-head"><span class="sx-h">New game</span><small>Friends, computers or both</small></div>
+          <div class="cs-lens" id="rounds-seg">
+            <button class="cs-len" id="rounds-4" onclick="pickRounds(4)">
+              <span class="cs-check">&check;</span><span><b>4</b> hands</span>
+              <i>Blitz</i><small>~10 min</small>
+            </button>
+            <button class="cs-len" id="rounds-8" onclick="pickRounds(8)">
+              <span class="cs-check">&check;</span><span><b>8</b> hands</span>
+              <i>Short</i><small>~20 min</small>
+            </button>
+            <button class="cs-len" id="rounds-12" onclick="pickRounds(12)">
+              <span class="cs-check">&check;</span><span><b>12</b> hands</span>
+              <i>Medium</i><small>~30 min</small>
+            </button>
+            <button class="cs-len" id="rounds-16" onclick="pickRounds(16)">
+              <span class="cs-check">&check;</span><span><b>16</b> hands</span>
+              <i>Full</i><small>~45 min</small>
+            </button>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="doCreate()">Create a game</button>
+          <p id="casual-offline-note">Offline: add the computers in the lobby &middot; not counted in stats or credits</p>
         </div>
-      </div>
 
-      <div class="stack">
-        <button class="btn btn-primary btn-block" onclick="doCreate()">Create a game</button>
-        <p id="casual-offline-note">Offline: add the computers in the lobby &middot; not counted in stats or credits</p>
-      </div>
-
-      <div class="or">or join one</div>
-
-      <div class="stack">
-        <div class="row">
-          <input class="grow" type="text" id="f-code" placeholder="Room code" maxlength="5"
-                 style="text-transform:uppercase;letter-spacing:.16em;font-weight:600"/>
-          <button class="btn" onclick="doJoin()">Join</button>
+        <div class="sx-card" id="cs-join">
+          <div class="cs-head"><span class="sx-h">Join a friend</span><small>Enter their room code</small></div>
+          <div class="row">
+            <input class="grow" type="text" id="f-code" placeholder="Room code" maxlength="5"
+                   style="text-transform:uppercase;letter-spacing:.16em;font-weight:600"/>
+            <button class="btn" onclick="doJoin()">Join</button>
+          </div>
         </div>
       </div>
     </div>
@@ -7217,7 +7169,6 @@ html.wt-av .dealer-badge{z-index:3}
     <div class="exit-row" style="margin-top:16px">
       <button class="btn btn-ghost btn-sm" onclick="openRules()">How to play</button>
     </div>
-    <div id="err-landing" class="note bad" style="display:none"></div>
   </div>
 </section>
 

@@ -43,6 +43,10 @@ function cleanName(v) { return String(v || '').normalize('NFKC').trim().slice(0,
 let nameAllowed = () => true;
 try { ({ nameAllowed } = require('./names')); }
 catch (e) { if (!/unexpected require/.test(e.message)) throw e; }
+// Game news for every player's inbox (news.json, newest first): add an item and deploy to send it.
+let NEWS = [];
+try { NEWS = require('./news.json'); }
+catch (e) { if (!/unexpected require/.test(e.message)) console.error('news.json:', e.message); }
 // The name a seat shows: what the client sent, unless that is empty or not allowed.
 function seatName(raw, fallback) {
   const n = String(raw || '').trim().slice(0, 16);
@@ -12803,6 +12807,8 @@ function detachAccountSocket(socket) {
 io.on('connection', (socket) => {
 
   // ── Accounts ─────────────────────────────────────────────────
+  socket.on('getNews', () => socket.emit('newsList', { items: NEWS }));
+
   socket.on('signup', async ({ username, password, email, nickname, avatar }) => {
     if (!DB_ENABLED) return socket.emit('authError', { msg: 'Accounts aren\'t set up on this server yet.' });
     const u = String(username || '').trim();
@@ -13926,6 +13932,7 @@ io.on('connection', (socket) => {
   socket.on('createRoom', async ({ name, avatar, accountToken, roundsTotal }) => {
     const clean = seatName(name, 'Player');
     const acct = await lookupAccountByToken(accountToken);
+    if (DB_ENABLED && !acct) return socket.emit('errorMsg', { msg: 'Make an account to play with others.' });
     const G = createRoom(clean, sanitizeAvatar(avatar), acct ? acct.id : null,
                          { roundsTotal: sanitizeRoundsTotal(roundsTotal) });
     const token = makeToken();
@@ -13953,6 +13960,7 @@ io.on('connection', (socket) => {
     if (slot === -1) return socket.emit('errorMsg', { msg: 'That room is full.' });
 
     const acct = await lookupAccountByToken(accountToken);
+    if (DB_ENABLED && !acct) return socket.emit('errorMsg', { msg: 'Make an account to play with others.' });
     // Resolved BEFORE the seat-taken re-check below, not after: every
     // await here is a window in which another socket can claim the same
     // slot, and that check is what closes it. Awaiting anything between

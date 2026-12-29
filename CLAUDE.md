@@ -5778,3 +5778,14 @@ Rules:
 - Signup refuses a bad username, a rename is refused, and a seat name sent with create/join/Daily/Campaign becomes "Player".
 - server.js requires it in a try so the offline engine (no such file) still boots. Accounts that already had such a name
   keep it on leaderboards and friend lists; it is not renamed.
+
+## Game news in the inbox (2026-12-29)
+- `news.json` (repo root, newest first: `id`, `date`, `title`, `text`). To send news: add an item with a NEW id, commit, push.
+- The client asks `getNews` on every (re)connect, and everyone with an account sees it (guests have no inbox) Unread = ids not in localStorage
+  `ddp.newsSeen` (per device); opening the News tab marks them read. Not shown offline.
+
+## What a guest can do (2026-12-29)
+- No inbox, no online rooms (create or join), no Ranked, no Campaign. The server refuses `createRoom` / `joinRoom`
+  without an account when a database is present.
+- Casual for a guest (`isGuest()`) is "Play vs computers": the offline engine on the device, even when online.
+- A shared `?join=` link sends a guest to My Account; signing up or logging in finishes the join (kept 10 minutes).

@@ -1062,6 +1062,7 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .cs-me small{font-size:.74rem;line-height:1.35;color:var(--muted)}
 .cs-main{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
 #casual-ready>*+*{margin-top:10px}
+#casual-ready+#casual-noprofile{margin-top:0}
 .cs-main>.note{margin:0}
 .cs-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-bottom:9px}
 .cs-head small{font-size:.75rem;color:var(--muted)}
@@ -1081,7 +1082,7 @@ input[type=text]::placeholder,input[type=password]::placeholder,input[type=email
 .cs-check{position:absolute;top:-6px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--gold-hi);color:var(--ddp-on-brass);
   font-size:.56rem;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0}
 .cs-len.active .cs-check{opacity:1}
-.cs-empty p{margin:6px 0 12px;font-size:.86rem;color:var(--muted)}
+.cs-empty p{margin:4px 0 8px;font-size:.86rem;color:var(--muted)}
 @media (orientation:portrait) and (max-width:460px){ .cs-lens{grid-template-columns:1fr 1fr} }
 
 /* ══ Ranked ══ Same cards: your rank with the way to the next division, Find match, the leaderboard. */
@@ -1521,6 +1522,12 @@ html.net-down #menu-credits{display:none!important}   /* the Shop needs a connec
 }
 .ib-n.on{display:grid}
 .ib-list{flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ib-news{text-align:left;padding:10px 2px;border-bottom:1px solid var(--line)}
+.ib-news h4{margin:0;font:600 1rem 'Playfair Display',serif;color:var(--cream)}
+.ib-news small{display:block;font-size:.72rem;color:var(--muted)}
+.ib-news p{margin:6px 0 0;font-size:.84rem;line-height:1.5;color:var(--cream);white-space:pre-line}
+.ib-new{margin-right:7px;padding:1px 7px;border-radius:8px;vertical-align:2px;font:700 .6rem 'DM Sans',sans-serif;
+  text-transform:uppercase;background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:var(--ddp-on-brass)}
 .friend-btn:disabled{opacity:.88;cursor:default}
 .ib-list .friend-btn:not(.invite){color:var(--cream);border-color:rgba(var(--ddp-ink-rgb),.35)}
 .ib-list .fs-empty,.inv-list .fs-empty{color:var(--cream);opacity:.82}
@@ -7167,17 +7174,11 @@ html.wt-av .dealer-badge{z-index:3}
     <div class="cs-main">
       <!-- first, so a refused join is seen without scrolling -->
       <div id="err-landing" class="note bad" style="display:none"></div>
-      <div id="casual-noprofile" class="sx-card cs-empty" style="display:none">
-        <div class="sx-h">Set up your profile first</div>
-        <p>Pick a nickname once in My Account and it follows you into every game mode.</p>
-        <button class="btn btn-primary btn-block" onclick="goPersonal()">Set up profile</button>
-      </div>
-
       <div id="casual-ready" style="display:none">
         <!-- Match length only affects a game you CREATE (joining takes the host's), so it shares a card with
              Create. The four options are the server's ROUND_OPTIONS: adding one needs both sides. -->
         <div class="sx-card">
-          <div class="cs-head"><span class="sx-h">New game</span><small>Friends, computers or both</small></div>
+          <div class="cs-head"><span class="sx-h">New game</span><small id="cs-new-sub">Friends, computers or both</small></div>
           <div class="cs-lens" id="rounds-seg">
             <button class="cs-len" id="rounds-4" onclick="pickRounds(4)">
               <span class="cs-check">&check;</span><span><b>4</b> hands</span>
@@ -7196,7 +7197,7 @@ html.wt-av .dealer-badge{z-index:3}
               <i>Full</i><small>~45 min</small>
             </button>
           </div>
-          <button class="btn btn-primary btn-block" onclick="doCreate()">Create a game</button>
+          <button class="btn btn-primary btn-block" id="cs-create" onclick="doCreate()">Create a game</button>
           <p id="casual-offline-note">Offline: add the computers in the lobby &middot; not counted in stats or credits</p>
         </div>
 
@@ -7208,6 +7209,11 @@ html.wt-av .dealer-badge{z-index:3}
             <button class="btn" onclick="doJoin()">Join</button>
           </div>
         </div>
+      </div>
+      <div id="casual-noprofile" class="sx-card cs-empty" style="display:none">
+        <div class="sx-h">Play with friends</div>
+        <p>A free account lets you play online.</p>
+        <button class="btn btn-block" onclick="goPersonal()">Log in or sign up</button>
       </div>
     </div>
 
@@ -9521,13 +9527,21 @@ function offlineIdentity(){
   const last=lastAccount();
   return {name:last.name||'', avatar:last.avatar||''};
 }
+// No account and none being restored: a guest. Guests play the computers on this device; rooms need an account.
+function isGuest(){ return !account&&!accountToken; }
 function goCasual(){
   const id=netDown?offlineIdentity():identity();
-  const has=!!id.name;
+  const has=!!id.name, guest=isGuest();
   // Offline nothing asks for a profile, and editing it (My Account) is not available.
-  $('casual-chip').style.display=has&&!netDown?'flex':'none';
-  $('casual-noprofile').style.display=has||netDown?'none':'block';
-  $('casual-ready').style.display=has||netDown?'block':'none';
+  $('casual-chip').style.display=has&&!netDown&&!guest?'flex':'none';
+  $('casual-noprofile').style.display=guest&&!netDown?'block':'none';
+  $('casual-ready').style.display=has||netDown||guest?'block':'none';
+  $('cs-join').style.display=guest?'none':'';
+  $('cs-new-sub').textContent=guest?'Against the computers':'Friends, computers or both';
+  $('cs-create').textContent=guest?'Play vs computers':'Create a game';
+  const note=$('casual-offline-note');
+  note.style.display=guest&&!netDown?'block':'';
+  note.textContent=netDown?'Offline: add the computers in the lobby · not counted in stats or credits':'Not counted in stats or credits';
   if(has){
     setAvatarInto($('cp-avatar'),id.avatar,id.name);
     $('cp-name').textContent=id.name;
@@ -9536,13 +9550,14 @@ function goCasual(){
   show('landing');
 }
 function doCreate(){
-  if(netDown){ startOffline(); return; }   // no connection: the same lobby, run on this device
+  if(netDown||isGuest()){ startOffline(); return; }   // no connection, or a guest: the same lobby, run on this device
   const id=identity();
   if(!id.name){ goPersonal(); return; }
   socket.emit('createRoom',{name:id.name,avatar:id.avatar||'',
     accountToken:account?accountToken:'',roundsTotal:roundsTotalPref});
 }
 function doJoin(){
+  if(isGuest()){ goPersonal(); return; }
   const c=$('f-code').value.trim().toUpperCase();
   const id=identity();
   if(!id.name){ goPersonal(); return; }
@@ -14532,7 +14547,18 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeCrestPopup()
 var inboxInvites=[], inboxNews=[], inboxFilter='invites';   // var, not let: doLogout (above) resets it and could run before this line
 const INBOX_FILTERS=[['news','News'],['invites','Invites'],['friends','Friend invites']];
 function liveInvites(){ const now=Date.now(); return inboxInvites.filter(i=>i.expiresAt>now); }
-function inboxCounts(){ return {news:inboxNews.length,invites:liveInvites().length,friends:friendRequestsList.length}; }
+const NEWS_SEEN_KEY='ddp.newsSeen';
+function newsSeen(){ try{ return JSON.parse(localStorage.getItem(NEWS_SEEN_KEY))||[]; }catch(e){ return []; } }
+function markNewsSeen(){ try{ localStorage.setItem(NEWS_SEEN_KEY,JSON.stringify(inboxNews.map(n=>n.id))); }catch(e){} }
+// Game news, shown in the inbox (accounts only). Asked for on every (re)connect, so a deploy that adds an
+// item reaches the apps that are already open.
+socket.on('connect',()=>socket.emit('getNews'));
+if(socket.connected) socket.emit('getNews');
+socket.on('newsList',d=>{ inboxNews=(d&&d.items)||[]; updateInboxBadge(); });
+function newsHTML(n,fresh){
+  return `<article class="ib-news"><h4>${fresh?'<span class="ib-new">New</span>':''}${esc(n.title)}</h4><small>${esc(n.date||'')}</small><p>${esc(n.text)}</p></article>`;
+}
+function inboxCounts(){ const seen=newsSeen(); return {news:inboxNews.filter(n=>!seen.includes(n.id)).length,invites:liveInvites().length,friends:friendRequestsList.length}; }
 function updateInboxBadge(){
   const c=inboxCounts(), n=c.news+c.invites+c.friends;
   const b=$('menu-inbox-badge');
@@ -14590,12 +14616,15 @@ function inviteRowHTML(i){
   </div>`;
 }
 function renderInbox(){
+  const seen=newsSeen();
+  if(inboxFilter==='news'&&inboxNews.some(n=>!seen.includes(n.id))){ markNewsSeen(); updateInboxBadge(); return; }  // re-renders
   const c=inboxCounts();
   $('ib-filters').innerHTML=INBOX_FILTERS.map(([k,l])=>
     `<button class="ib-filter${inboxFilter===k?' active':''}" onclick="setInboxFilter('${k}')"><span>${l}</span><span class="ib-n${(k!=='news'&&!account)?'':(c[k]?' on':'')}">${c[k]}</span></button>`).join('');
   let h;
   if(inboxFilter==='news'){
-    h='<div class="fs-empty">No news yet.<br>Updates about the game will show up here.</div>';
+    h=inboxNews.length?inboxNews.map(n=>newsHTML(n,freshNews.includes(n.id))).join('')
+      :'<div class="fs-empty">No news yet.<br>Updates about the game will show up here.</div>';
   }else if(!account){
     h='<div class="fs-empty">Log in to get game invites and friend requests.<br><br><button class="friend-btn invite" onclick="closeInbox();goPersonal()">Log in</button></div>';
   }else if(inboxFilter==='invites'){
@@ -14606,11 +14635,15 @@ function renderInbox(){
   }
   $('ib-list').innerHTML=h;
 }
+// What was unread when the drawer opened keeps its "New" tag until it closes.
+var freshNews=[];
 function setInboxFilter(k){ inboxFilter=k; renderInbox(); }
 function openInbox(filter){
   SFX.play('click');
   hideBanner();
-  const c=inboxCounts();
+  if(isGuest()){ goPersonal(); showBanner('Make an account to get an inbox.',{dot:'gold'}); return; }
+  const c=inboxCounts(), seen=newsSeen();
+  freshNews=inboxNews.filter(n=>!seen.includes(n.id)).map(n=>n.id);
   inboxFilter=filter||(c.invites?'invites':c.friends?'friends':c.news?'news':'invites');
   $('inbox-sheet').classList.add('on');
   renderInbox();
@@ -15151,6 +15184,7 @@ socket.on('authOk',d=>{
   requestCosmetics();
   socket.emit('getFriends',{token:accountToken});
   socket.emit('getFriendRequests',{token:accountToken});
+  updateInboxBadge();   // unread news arrived before the login did
   // The Casual screen may have been painted a moment ago, before this login
   // was restored, and said "log in first" - repaint it now that we know.
   if($('s-landing').classList.contains('active')) goCasual();
@@ -17999,11 +18033,12 @@ function giveUpAutoJoin(clear){
 }
 function tryAutoJoin(){
   if(!pendingJoinCode||autoJoinInFlight||!socket.connected) return;
-  if(Date.now()-pendingJoinAt>120000){ pendingJoinCode=''; return; }   // a stale link must not join later
+  if(Date.now()-pendingJoinAt>600000){ pendingJoinCode=''; return; }   // a stale link must not join later
   if(accountToken&&!account) return;   // login still being restored: authOk/authError will call again
   if(room) return;                     // a saved game is being rejoined: joined/rejoinFailed decide
-  if(!identity().name){                // nobody to seat yet: the Casual screen asks, and a login finishes the join
-    $('f-code').value=pendingJoinCode; goCasual(); return;
+  if(!account){                        // rooms need an account: sign up or log in, and authOk finishes the join
+    if(currentScreenId!=='personal'){ goPersonal(); showBanner('Make an account to join your friend.',{dot:'gold',ms:6000}); }
+    return;
   }
   const id=identity();
   autoJoinInFlight=true;

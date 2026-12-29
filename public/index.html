@@ -3854,38 +3854,49 @@ html.landscape-mode #s-draw .dcw.is-win:has(>.rank-art) .slot-name{color:var(--r
 @keyframes rgTurn{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#rotate-gate .rg-phone{animation:none;transform:rotate(-90deg)}}
 
-/* ══ Settings screen ══ */
-.settings-body{display:flex;flex-direction:column;gap:12px;text-align:left}
-.set-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(var(--ddp-scrim-rgb),.18)}
-.set-card .btn-block{width:100%}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.set-title{font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;letter-spacing:.04em;color:var(--gold-hi)}
-.set-label{display:block;font-size:.8rem;font-weight:600;color:var(--cream);margin-bottom:2px}
-.set-hint{font-size:.76rem;line-height:1.45;color:var(--muted);margin:6px 0 10px}
-.set-hint.set-warn{color:#f3ada4}
-.set-sep{height:1px;background:var(--line);margin:16px 0 14px}
+/* ══ Settings screen ══ Same flat cards as Statistics and Casual Play: Sound on one side,
+   Account and About on the other, each setting a row with a hairline above it. */
+.settings-body .sx-h{margin-bottom:4px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.st-name{font-size:.92rem;font-weight:600;color:var(--cream)}
+.st-sep{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .set-toggle{min-width:64px}
 .set-toggle.on{border-color:var(--gold);color:var(--gold-hi)}
-.set-slider{display:flex;align-items:center;gap:12px;margin-top:12px}
+.set-slider{display:flex;align-items:center;gap:12px;margin-top:6px}
 .set-slider input[type=range]{flex:1;min-width:0;height:34px;margin:0;accent-color:var(--gold);cursor:pointer}
 .set-slider input[type=range]:disabled{opacity:.4;cursor:default}
 .set-val{width:3.2em;text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted)}
-#s-settings .set-card input[type=email],#s-settings .set-card input[type=password]{width:100%;box-sizing:border-box}
-.set-actions{display:flex;gap:6px;flex:0 0 auto}
-.set-listbtn{min-width:40px;padding-left:10px;padding-right:10px;display:inline-flex;align-items:center;justify-content:center}
-.set-listbtn svg{width:18px;height:18px;display:block}
-.set-song{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
-.set-song b{color:var(--cream);font-weight:600}
-#set-email-card .set-hint{margin:2px 0 8px}
-.set-email-ok{margin:6px 0 2px;font-size:.86rem;font-weight:700;color:var(--ddp-pos)}
-#set-email-addr{overflow-wrap:anywhere}
-/* The recovery email lives in the LEFT rail, under the Settings title, at the
-   bottom (rows 4-5 are the rail's auto rows; row 3 is the flexible one). It is a
-   direct child of .center-wrap, so the shared rule would push it into the body
-   column - the id here wins that, and puts the card's own frame back. */
-html.landscape-mode #s-settings.screen.active>.center-wrap>#set-email-card{
-  grid-column:1;grid-row:4 / 6;align-self:end;margin:0 0 2px;
-  overflow:visible;padding:11px;border:1px solid var(--line);
+.st-link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:7px 0;font:inherit;color:var(--cream);
+  text-align:left;appearance:none;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;touch-action:manipulation}
+.st-link>span:first-child{flex:1;min-width:0}
+.st-link b{display:block;font-size:.88rem;font-weight:600;line-height:1.3}
+.st-link small{display:block;font-size:.74rem;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-link small b{display:inline;font-size:inherit;color:var(--gold-hi)}
+.st-link:hover b{color:var(--gold-hi)}
+.st-link:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px;border-radius:8px}
+.st-link.st-first{border-top:0}
+.st-link.st-danger b{color:var(--ddp-neg);color:color-mix(in srgb,var(--ddp-neg) 60%,var(--cream))}
+.st-link:last-child{padding-bottom:0}
+.st-block{border-top:1px solid var(--line);padding:9px 0}
+.st-inline{display:flex;align-items:center;gap:8px}
+.st-inline>input,.st-inline>p{flex:1;min-width:0}
+#set-del-pw{width:100%;box-sizing:border-box}
+.set-label{display:block;font-size:.88rem;font-weight:600;color:var(--cream)}
+.set-hint{font-size:.76rem;line-height:1.45;color:var(--muted);margin:2px 0 8px}
+.set-hint.set-warn{color:#f3ada4}
+.set-email-ok{margin:4px 0 2px;font-size:.84rem;font-weight:700;color:var(--ddp-pos)}
+#set-email-addr{margin:0;overflow-wrap:anywhere}
+html.landscape-mode #s-settings.screen.active>.center-wrap{grid-template-columns:minmax(132px,168px) 1fr}
+html.landscape-mode #s-settings .sx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+#set-about{text-align:left;margin-top:10px}
+/* rows 4-5 are the rail's auto rows; the shared rule would push this into the body column */
+html.landscape-mode #s-settings.screen.active>.center-wrap>#set-about{
+  grid-column:1;grid-row:4 / 6;align-self:end;margin:0 0 2px;overflow:visible;padding:9px 11px;border:1px solid var(--line);
+}
+@media (max-height:400px),(max-width:760px){
+  html.landscape-mode #s-settings .sx-card{padding:9px 11px}
+  html.landscape-mode #s-settings .st-link{min-height:36px;padding:5px 0}
+  html.landscape-mode #s-settings .st-link:last-child{padding-bottom:0}
 }
 /* Song list popup (Settings > Music > list button) */
 .mus-row{
@@ -7057,83 +7068,83 @@ html.wt-av .dealer-badge{z-index:3}
     <!-- ONE body panel: in landscape every direct child of .center-wrap that
          is not rail chrome is placed in the same grid cell, so separate
          sections would stack on top of each other. -->
-    <div class="settings-body">
-      <div class="set-card">
-        <div class="set-row">
-          <div class="set-title">🔊 Sound effects</div>
-          <button class="btn btn-ghost btn-sm set-toggle" id="set-sfx-toggle" onclick="toggleSfxMuted()" aria-pressed="true">On</button>
-        </div>
-        <div class="set-slider">
-          <input type="range" id="set-sfx-vol" min="0" max="100" step="1" value="100"
-                 aria-label="Sound effects volume" oninput="onSfxVolInput(this.value)" onchange="onSfxVolCommit()">
-          <span class="set-val" id="set-sfx-val">100%</span>
-        </div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-row">
-          <div class="set-title">🎵 Music</div>
-          <div class="set-actions">
-            <button class="btn btn-ghost btn-sm set-listbtn" id="set-music-list" onclick="openMusicPicker()" aria-label="Choose the song for Casual and Ranked games" title="Songs">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>
-            </button>
-            <button class="btn btn-ghost btn-sm set-toggle" id="set-music-toggle" onclick="toggleMusicMuted()" aria-pressed="true">On</button>
+    <div class="sx settings-body">
+      <div class="sx-col">
+        <div class="sx-card">
+          <div class="sx-h">Sound</div>
+          <div class="st-row">
+            <span class="st-name">Sound effects</span>
+            <button class="btn btn-ghost btn-sm set-toggle" id="set-sfx-toggle" onclick="toggleSfxMuted()" aria-label="Sound effects" aria-pressed="true">On</button>
           </div>
+          <div class="set-slider">
+            <input type="range" id="set-sfx-vol" min="0" max="100" step="1" value="100"
+                   aria-label="Sound effects volume" oninput="onSfxVolInput(this.value)" onchange="onSfxVolCommit()">
+            <span class="set-val" id="set-sfx-val">100%</span>
+          </div>
+          <div class="st-row st-sep">
+            <span class="st-name">Music</span>
+            <button class="btn btn-ghost btn-sm set-toggle" id="set-music-toggle" onclick="toggleMusicMuted()" aria-label="Music" aria-pressed="true">On</button>
+          </div>
+          <div class="set-slider">
+            <input type="range" id="set-music-vol" min="0" max="100" step="1" value="100"
+                   aria-label="Music volume" oninput="onMusicVolInput(this.value)">
+            <span class="set-val" id="set-music-val">100%</span>
+          </div>
+          <!-- Campaign plays its own music; this song is for the other games -->
+          <button class="st-link" id="set-music-list" onclick="openMusicPicker()">
+            <span><b>Song for Casual, Ranked and Daily</b><small id="set-song-line"></small></span><span class="mm-go"></span>
+          </button>
         </div>
-        <div class="set-slider">
-          <input type="range" id="set-music-vol" min="0" max="100" step="1" value="100"
-                 aria-label="Music volume" oninput="onMusicVolInput(this.value)">
-          <span class="set-val" id="set-music-val">100%</span>
-        </div>
-        <p class="set-song" id="set-song-line"></p>
-        <p class="set-hint">Campaign plays its own music. The song you choose with the list button plays in Casual, Ranked and the Daily Challenge.</p>
       </div>
 
-      <div class="set-card">
-        <div class="set-title">Account</div>
-        <div id="set-account-guest">
-          <p class="set-hint">Log in to set a recovery email or manage your account.</p>
-          <button class="btn btn-ghost btn-block" onclick="goPersonal()">Go to My Account</button>
-        </div>
-        <div id="set-account-user" style="display:none">
-          <button class="btn danger btn-block" id="set-del-open" onclick="openDeleteAccount()">Delete account…</button>
-          <div id="set-del-confirm" style="display:none">
-            <p class="set-hint set-warn">This permanently deletes your account, statistics, credits, purchases, friends and campaign progress. It cannot be undone.</p>
-            <input type="password" id="set-del-pw" autocomplete="current-password" placeholder="Enter your password to confirm">
-            <div class="row" style="margin-top:10px">
-              <button class="btn btn-ghost grow" onclick="cancelDeleteAccount()">Cancel</button>
-              <button class="btn danger grow" onclick="confirmDeleteAccount()">Delete forever</button>
+      <div class="sx-col">
+        <div class="sx-card">
+          <div class="sx-h">Account</div>
+          <button class="st-link st-first" onclick="goPersonal()">
+            <span><b id="set-who"></b><small id="set-who-sub"></small></span><span class="mm-go"></span>
+          </button>
+          <!-- The recovery email, logged-in only. Same ids as before (pv-email), so saveEmail()
+               and the authOk prefill did not change. -->
+          <div id="set-email-card" class="st-block" style="display:none">
+            <label class="set-label" for="pv-email">Recovery email</label>
+            <div id="set-email-edit">
+              <p class="set-hint">Only used to reset a forgotten password.</p>
+              <div class="st-inline">
+                <input type="email" id="pv-email" autocomplete="email" placeholder="you@example.com">
+                <button class="btn btn-ghost" onclick="saveEmail()">Save</button>
+              </div>
             </div>
-            <div id="err-delete" class="note bad" style="display:none"></div>
+            <!-- Once an address is on the account, the box gives way to this -->
+            <div id="set-email-done" style="display:none">
+              <p class="set-email-ok">✓ Address saved successfully</p>
+              <div class="st-inline">
+                <p class="set-hint" id="set-email-addr"></p>
+                <a href="#" class="link-inline" onclick="event.preventDefault();editEmail()">Change</a>
+              </div>
+            </div>
+          </div>
+          <div id="set-account-user" style="display:none">
+            <button class="st-link st-danger" id="set-del-open" onclick="openDeleteAccount()"><span><b>Delete account…</b></span><span class="mm-go"></span></button>
+            <div id="set-del-confirm" class="st-block" style="display:none">
+              <p class="set-hint set-warn">This permanently deletes your account, statistics, credits, purchases, friends and campaign progress. It cannot be undone.</p>
+              <input type="password" id="set-del-pw" autocomplete="current-password" placeholder="Enter your password to confirm">
+              <div class="row" style="margin-top:10px">
+                <button class="btn btn-ghost grow" onclick="cancelDeleteAccount()">Cancel</button>
+                <button class="btn danger grow" onclick="confirmDeleteAccount()">Delete forever</button>
+              </div>
+              <div id="err-delete" class="note bad" style="display:none"></div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="set-card">
-        <div class="set-title">About</div>
-        <button class="btn btn-ghost btn-block" onclick="openPrivacy()">Privacy policy</button>
-        <button class="btn btn-ghost btn-block" onclick="openDeletionInfo()" style="margin-top:10px">How to delete your data</button>
-        <button class="btn btn-ghost btn-block" onclick="openCredits()" style="margin-top:10px">Credits</button>
       </div>
     </div>
 
-    <!-- The recovery email: in landscape it sits in the left rail, bottom, under
-         the Settings title (see #set-email-card in the CSS), which frees the
-         right-hand panel. Same id as before (pv-email), so
-         saveEmail() and the authOk prefill did not change. Logged-in only. -->
-    <div class="set-card" id="set-email-card" style="display:none">
-      <label class="set-label" for="pv-email">Recovery email</label>
-      <div id="set-email-edit">
-        <p class="set-hint">Only used to reset a forgotten password.</p>
-        <input type="email" id="pv-email" autocomplete="email" placeholder="you@example.com">
-        <button class="btn btn-ghost btn-block" onclick="saveEmail()" style="margin-top:8px">Save email</button>
-      </div>
-      <!-- Once an address is on the account, the box gives way to this -->
-      <div id="set-email-done" style="display:none">
-        <p class="set-email-ok">✓ Address saved successfully</p>
-        <p class="set-hint" id="set-email-addr"></p>
-        <a href="#" class="link-inline" onclick="event.preventDefault();editEmail()">Change</a>
-      </div>
+    <!-- About: at the foot of the rail in landscape, so Account keeps the room -->
+    <div class="sx-card" id="set-about">
+      <div class="sx-h">About</div>
+      <button class="st-link st-first" onclick="openPrivacy()"><span><b>Privacy policy</b></span><span class="mm-go"></span></button>
+      <button class="st-link" onclick="openDeletionInfo()"><span><b>How to delete your data</b></span><span class="mm-go"></span></button>
+      <button class="st-link" onclick="openCredits()"><span><b>Credits</b></span><span class="mm-go"></span></button>
     </div>
   </div>
 </section>
@@ -8477,8 +8488,7 @@ function setEquippedSong(id){
 function renderSongLine(){
   const el=$('set-song-line'); if(!el) return;
   const m=songById(equippedSong);
-  el.innerHTML=!account?'Casual &amp; Ranked: log in to unlock songs'
-    :m?`Casual &amp; Ranked: <b>${esc(m.name)}</b>`:'Casual &amp; Ranked: no song chosen';
+  el.innerHTML=!account?'Log in to unlock songs':m?`<b>${esc(m.name)}</b>`:'No song chosen';
 }
 // The catalog entry for a song (state: owned / sold once the House is done /
 // not yet), or null while it has not arrived or for a guest.
@@ -13779,7 +13789,8 @@ function goSettings(){
 }
 function renderSettingsAccount(){
   const on=!!account;
-  $('set-account-guest').style.display=on?'none':'block';
+  $('set-who').textContent=on?account.username:'Not logged in';
+  $('set-who-sub').textContent=on?'Signed in · open My Account':'Log in or sign up in My Account';
   $('set-account-user').style.display=on?'block':'none';
   $('set-email-card').style.display=on?'block':'none';
   if(on&&$('pv-email')) $('pv-email').value=account.email||'';
@@ -13795,7 +13806,7 @@ function openDeleteAccount(){
 }
 function cancelDeleteAccount(){
   $('set-del-confirm').style.display='none';
-  $('set-del-open').style.display='block';
+  $('set-del-open').style.display='';   // the row is a flex row: 'block' drops its arrow under the text
   $('set-del-pw').value='';
   $('err-delete').style.display='none';
 }

@@ -5759,3 +5759,9 @@ Rules:
 
 - The new-password screen names the account the link belongs to (`checkResetToken` -> `resetTokenInfo`), since a phone can be
   logged in to a different one. A password change spends ALL open reset links of the account (`usePasswordResets`).
+
+## Settings screen redesign (2026-12-28) - supersedes the Settings layout notes above
+- Same flat cards as Statistics / Casual (`.sx-card`, `.st-row`, `.st-link`). Rail: Menu, title, About links at the foot
+  (`#set-about`). Body: Sound card (switches, volumes, song row) beside Account card (who you are -> My Account, recovery
+  email, Delete account). The `.set-card` styles are gone; element ids are unchanged except `set-account-guest` (now
+  `set-who` / `set-who-sub`). Fits one screen at 667x375 and 915x412; only the open delete confirmation scrolls.

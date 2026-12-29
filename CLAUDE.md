@@ -5765,3 +5765,16 @@ Rules:
   (`#set-about`). Body: Sound card (switches, volumes, song row) beside Account card (who you are -> My Account, recovery
   email, Delete account). The `.set-card` styles are gone; element ids are unchanged except `set-account-guest` (now
   `set-who` / `set-who-sub`). Fits one screen at 667x375 and 915x412; only the open delete confirmation scrolls.
+
+## Sound sources (checked 2026-12-29)
+- Card samples: Kenney Casino Audio (CC0). Other effects are synthesized in code. `audio/ambience/casino.mp3` is cut from
+  `freesound_community-casino-ambiance-19130` (Pixabay file naming, so Pixabay Content License: commercial use, no credit).
+- Music: made by the owner in Suno. OPEN: commercial use needs a paid plan at the time of making, and the song downloaded
+  through Suno (terms effective 2026-09-03). Free-plan songs are non-commercial only.
+
+## Name filter (2026-12-29)
+- `names.js` (server only): `nameAllowed()` refuses slurs, sexual words and swearing (EN/NL/FR/DE/ES/IT/PT) and names posing
+  as staff. Some words block anywhere, short ambiguous ones only as a whole word, so Hassan, Essex, Dick and Yoshitaka pass.
+- Signup refuses a bad username, a rename is refused, and a seat name sent with create/join/Daily/Campaign becomes "Player".
+- server.js requires it in a try so the offline engine (no such file) still boots. Accounts that already had such a name
+  keep it on leaderboards and friend lists; it is not renamed.

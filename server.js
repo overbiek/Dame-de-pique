@@ -39,6 +39,15 @@ const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 // The name other players see: no spaces, and no invisible characters that would let one name pass for another.
 const NAME_BLANKS = /[\s\p{Cc}\p{Cf}\u115F\u1160\u2800\u3164\uFFA0]/u;
 function cleanName(v) { return String(v || '').normalize('NFKC').trim().slice(0, 16); }
+// The name filter (names.js). The offline engine has no such file and needs none: nobody else sees its names.
+let nameAllowed = () => true;
+try { ({ nameAllowed } = require('./names')); }
+catch (e) { if (!/unexpected require/.test(e.message)) throw e; }
+// The name a seat shows: what the client sent, unless that is empty or not allowed.
+function seatName(raw, fallback) {
+  const n = String(raw || '').trim().slice(0, 16);
+  return n && nameAllowed(n) ? n : fallback;
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const loginAttempts = new Map(); // username_lower -> { count, resetAt }
 function loginRateLimited(usernameLower) {
@@ -12802,10 +12811,11 @@ io.on('connection', (socket) => {
     const p = String(password || '');
     // The signup form has no name field: this is whatever the device remembered, so a bad one just becomes the username.
     let nick = cleanName(nickname || u);
-    if (!nick || NAME_BLANKS.test(nick)) nick = u;
+    if (!nick || NAME_BLANKS.test(nick) || !nameAllowed(nick)) nick = u;
     if (!USERNAME_RE.test(u)) {
       return socket.emit('authError', { msg: 'Username must be 3-20 characters: letters, numbers, underscore only.' });
     }
+    if (!nameAllowed(u)) return socket.emit('authError', { msg: 'That username isn\'t allowed. Pick another.' });
     if (p.length < 6) {
       return socket.emit('authError', { msg: 'Password needs to be at least 6 characters.' });
     }
@@ -12903,6 +12913,7 @@ io.on('connection', (socket) => {
       const renamed = raw !== account.nickname;
       const nick = renamed ? cleanName(raw) : account.nickname;
       if (renamed && (!nick || NAME_BLANKS.test(nick))) return socket.emit('authError', { msg: 'Names can\'t contain spaces.' });
+      if (renamed && !nameAllowed(nick)) return socket.emit('authError', { msg: 'That name isn\'t allowed. Pick another.' });
       const updated = await db.updateProfile(account.id, { nickname: nick, avatar: finalAvatar, renamed });
       if (!updated) return socket.emit('authError', { msg: 'That name is already taken.' });
       socket.emit('authOk', { token, account: db.toPublic(updated) });
@@ -13786,7 +13797,7 @@ io.on('connection', (socket) => {
 
   socket.on('startDailyChallenge', async ({ name, avatar, accountToken }) => {
     const date = dailyDateKey();
-    const clean = String(name || '').trim().slice(0, 16) || 'Player';
+    const clean = seatName(name, 'Player');
     const acct = await lookupAccountByToken(accountToken);
     // One attempt per account per day. The UNIQUE constraint on
     // (account_id, challenge_date) is the real enforcement; this is just
@@ -13900,7 +13911,7 @@ io.on('connection', (socket) => {
           });
         }
       }
-      const clean = String(name || '').trim().slice(0, 16) || acct.nickname || 'Player';
+      const clean = seatName(name, seatName(acct.nickname, 'Player'));
       await dropOlderCampaignHands(acct.id, socket);
       const { G, token } = await createCampaignRoom(clean, sanitizeAvatar(avatar), acct.id, socket.id, level.id);
       socket.join(G.code);
@@ -13913,7 +13924,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('createRoom', async ({ name, avatar, accountToken, roundsTotal }) => {
-    const clean = String(name || '').trim().slice(0, 16) || 'Player';
+    const clean = seatName(name, 'Player');
     const acct = await lookupAccountByToken(accountToken);
     const G = createRoom(clean, sanitizeAvatar(avatar), acct ? acct.id : null,
                          { roundsTotal: sanitizeRoundsTotal(roundsTotal) });
@@ -13950,7 +13961,7 @@ io.on('connection', (socket) => {
     if (!rooms[code] || G.players[slot].connected) return socket.emit('errorMsg', { msg: 'That seat just got taken — try again.' });
 
     const token = makeToken();
-    G.players[slot].name = String(name || '').trim().slice(0, 16) || `Player ${slot + 1}`;
+    G.players[slot].name = seatName(name, `Player ${slot + 1}`);
     G.players[slot].avatar = sanitizeAvatar(avatar);
     G.players[slot].accountId = acct ? acct.id : null;
     Object.assign(G.players[slot], seatCos);

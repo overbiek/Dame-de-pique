@@ -21,14 +21,16 @@ what protects you once strangers are playing.
 | World Tour: Oceania | No movie script yet |
 | Privacy policy, data deletion page, in-app account deletion | Done |
 | Password reset | Done, tested with a real email (sent through the game's Gmail) |
-| Report and block players, name filter, terms of use | Not built |
+| Name filter | Done |
+| Report and block players, terms of use | Not built |
 | Android app and store listing | Not started |
 
 The game runs at `dame-de-pique-production.up.railway.app`.
 
 ## Phase 1 — Safe to hand to a stranger
 
-- [ ] **Report and block players, plus a name filter.** Other players see your
+- [x] **Name filter** for offensive and staff-like names.
+- [ ] **Report and block players.** Other players see your
   name, and Google [requires reporting and blocking](https://support.google.com/googleplay/android-developer/answer/9876937)
   for content made by users.
 - [ ] **Terms of use**, linked from the app next to the privacy policy.

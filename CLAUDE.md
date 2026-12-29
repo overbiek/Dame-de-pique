@@ -5789,3 +5789,9 @@ Rules:
   without an account when a database is present.
 - Casual for a guest (`isGuest()`) is "Play vs computers": the offline engine on the device, even when online.
 - A shared `?join=` link sends a guest to My Account; signing up or logging in finishes the join (kept 10 minutes).
+
+## A cleared campaign table with the next one still locked (2026-12-29)
+- Saving a result and advancing `highest_unlocked_level` are separate writes; a restart or database hiccup between them left the
+  next table locked. `db.getCampaignState` now repairs it from the cleared results (tables 1-500 only; later continents are open
+  in any order). A missed credit reward is not repaired: clearing that table again pays it once.
+- `db.deleteAccount` also clears the migration backup tables (no foreign key). Add any new one to `ACCOUNT_BACKUP_TABLES`.

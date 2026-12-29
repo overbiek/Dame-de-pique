@@ -791,9 +791,15 @@ async function updatePassword(accountId, passwordHash) {
 // Permanently removes an account. Every table that references accounts(id)
 // (sessions, stats, ranked/daily/achievement counters, credits, purchases,
 // cosmetics, campaign progress, friendships and requests, password resets)
-// is declared ON DELETE CASCADE, so this one statement is the whole erase —
+// is declared ON DELETE CASCADE, so deleting that row erases them all —
 // keep new tables on that same rule or deletion silently leaves data behind.
+// The one-time migrations' undo copies have no foreign key, so they are cleared by hand; add any new one here.
+const ACCOUNT_BACKUP_TABLES = ['ranked_rating_backup_v1', 'wt_story_backup_v1', 'wt_story_backup_v2'];
 async function deleteAccount(accountId) {
+  for (const t of ACCOUNT_BACKUP_TABLES) {
+    try { await pool.query(`DELETE FROM ${t} WHERE account_id = $1`, [accountId]); }
+    catch (e) { if (e.code !== '42P01') throw e; }   // 42P01 = no such table (that migration never ran here)
+  }
   const r = await pool.query(`DELETE FROM accounts WHERE id = $1`, [accountId]);
   return r.rowCount === 1;
 }
@@ -1776,6 +1782,16 @@ async function getCampaignState(accountId, maxAttempts, refillMs) {
      FROM campaign_level_results WHERE account_id = $1`,
     [accountId]
   );
+  // The table after a cleared one must be open. Saving a result and opening the next table are separate writes, so a restart or a
+  // database hiccup between them left the next table locked for good. Tables 1-500 are one line, so repair it from the results.
+  // (Past 500 the World Tour continents can be played in any order and are gated by the results themselves: campaignLevelOpen.)
+  const owed = Math.max(0, ...results.filter(r => r.cleared && r.level_id <= 500).map(r => r.level_id + 1));
+  if (owed > p.highest_unlocked_level) {
+    await pool.query(
+      `UPDATE campaign_progress SET highest_unlocked_level = $2::int, updated_at = now()
+       WHERE account_id = $1 AND highest_unlocked_level < $2::int`, [accountId, owed]);
+    p.highest_unlocked_level = owed;
+  }
   const now = Date.now();
   const lastRefill = new Date(p.attempts_last_refill_at).getTime();
   const { available, elapsed: elapsedRefills } = attemptsNow(p.attempts_current, lastRefill, now, maxAttempts, refillMs);

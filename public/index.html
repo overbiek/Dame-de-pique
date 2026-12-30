@@ -11341,6 +11341,8 @@ function wtBlockToCues(id,block){
       cue={text:(mid?'THE '+c[1]:c[1])+': '+you(c[2])};
       if(c[4]) cue.tr=c[4];   // translation shown under a line in another language
       if(mid){ cue.mood=c[3]; cue.look=wtLookFor(mid,country); pairs[mid+'|'+cue.look]=[mid,cue.look]; }
+      // Manila's champion has a name of his own in the script, so he is not found by "Filipino Champion": plain ring until the Keeper's Table is won.
+      if(cc==='PHL'&&(c[1]==='MARCO'||c[1]==='LOCAL CREW LEADER')) cue.face=m===10?'wt_champion_phl':'wt_local_phl_27';
     }else if(c[0]==='h'||c[0]==='b'||(c[0]==='u'&&!WT_PROGRESS_UI.test(c[1]))) cue={text:you(c[1])};
     if(!cue) return;
     if(pending){ cue.bg=pending; pending=null; }
@@ -11630,10 +11632,11 @@ function campaignPrologueStep(){
     box.style.display='block';
     const sp=campaignProlSpeaker(cue.text);
     box.classList.toggle('has-name',!!sp);
-    box.classList.toggle('has-portrait',!!(sp&&sp.id));
+    box.classList.toggle('has-portrait',!!(cue.face||(sp&&sp.id)));
     box.classList.toggle('mine',!!(sp&&sp.id==='player'));
     $('camp-prol-name').textContent=sp?sp.name:'';
-    $('camp-prol-portrait').innerHTML=!(sp&&sp.id)?''
+    $('camp-prol-portrait').innerHTML=cue.face?campaignPortraitHTML(cue.face)
+      :!(sp&&sp.id)?''
       :sp.id==='player'?`<span class="avatar" style="width:100%;height:100%">${avatarHTML(account&&account.avatar,sp.name)}</span>`
       :(wtPortraitHTML(sp.id,cue.mood||WT_PROLOGUE_MOOD[cue.id],cue.look)||campaignPortraitHTML(sp.id));
     $('camp-prol-tr').textContent=cue.tr||'';
